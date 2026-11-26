@@ -28,16 +28,16 @@ The dev's file. Write all of it in the dev's language, every heading and label t
 <1 to 3 lines: what to run or click, and what you should see>
 ```
 
-`ship` ticks the boxes and appends a Report section at the end. It never rewrites the dev's choices.
+`build` ticks the boxes and appends a Report section at the end. It never rewrites the dev's choices.
 
 ## Plan: `.local/plans/<slug>.plan.md`
 
-The agent's file, in English. Everything `ship` and the verifier need, and nothing the code or the brief already says.
+The agent's file, in English. Everything `build` and the verifier need, and nothing the code or the brief already says.
 
 ```markdown
 # <Title>
 Brief: `.local/plans/<slug>.brief.md` · Base: `<base>` · Branch: `<branch>` · Created: <date>
-Executed by the `ship` skill; the brief wins over this plan.
+Executed by the `build` skill; the brief wins over this plan.
 
 ## Checks
 - Fast (each step): `<command>`

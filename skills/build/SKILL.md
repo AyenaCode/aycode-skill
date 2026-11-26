@@ -1,11 +1,11 @@
 ---
-name: ship
+name: build
 description: Take a code task end to end — plan it with the dev, code and commit step by step, simplify, verify independently, report in the dev's language. Typed by the dev to start; resumes a .local/plans/*.plan.md too.
 argument-hint: [the task, or a .local/plans/*.plan.md to resume]
 disable-model-invocation: true
 ---
 
-# Ship
+# Build
 
 Input: `$ARGUMENTS`, a task or a plan path. Empty → the `.local/plans/*.plan.md` whose Status is not all ticked (several → ask the dev which); none → ask for the task and stop.
 
@@ -33,7 +33,7 @@ For each unticked step, in order:
 4. **Review.** Read the step's diff against the quality bar and fix what falls short.
 5. **Commit.** Stage only this step's files and commit with the project's message convention. Tick the step in the plan and in the brief.
 
-Done when every step is ticked and committed. After a context reset, re-read the plan and the brief and continue at the first unticked box. When the session must end first, tell the dev to run `ship` on the plan path to resume.
+Done when every step is ticked and committed. After a context reset, re-read the plan and the brief and continue at the first unticked box. When the session must end first, tell the dev to run `build` on the plan path to resume.
 
 ## 3. Simplify the whole change
 

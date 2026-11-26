@@ -1,6 +1,6 @@
 # Quality bar
 
-Simple by default, fast where it counts, proven by checks. The same bar applies to a design (`planner`), to each step and to the whole diff (`ship`), and to the final judgement (the verifier). Project rules come first; this bar fills the gaps.
+Simple by default, fast where it counts, proven by checks. The same bar applies to a design (`planner`), to each step and to the whole diff (`build`), and to the final judgement (the verifier). Project rules come first; this bar fills the gaps.
 
 ## Reuse
 

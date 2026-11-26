@@ -1,6 +1,6 @@
 ---
 name: planner
-description: Plan a code task without writing it — explore the project, pick the simplest design, then write a short brief in the dev's language and a detailed English plan that the `ship` skill executes. Use when the dev asks for a plan ("plan", "planifie", "fais un plan"), and when `ship` runs it.
+description: Plan a code task without writing it — explore the project, pick the simplest design, then write a short brief in the dev's language and a detailed English plan that the `build` skill executes. Use when the dev asks for a plan ("plan", "planifie", "fais un plan"), and when `build` runs it.
 argument-hint: [the task]
 ---
 
@@ -8,10 +8,10 @@ argument-hint: [the task]
 
 Task: `$ARGUMENTS`. Empty → ask the dev for the task and stop.
 
-You plan; the code comes later, with `ship`. The plan is two files:
+You plan; the code comes later, with `build`. The plan is two files:
 
 - **`.local/plans/<slug>.brief.md`, the dev's.** Short, in the dev's language (the one they write to you in). They read it in a minute, edit it, and give the go.
-- **`.local/plans/<slug>.plan.md`, the agent's.** Detailed, in English. `ship` executes it; the verifier judges the code against it.
+- **`.local/plans/<slug>.plan.md`, the agent's.** Detailed, in English. `build` executes it; the verifier judges the code against it.
 
 The brief decides, the plan executes: wherever they disagree, the brief wins.
 
@@ -35,7 +35,7 @@ Done when both files exist and you hold the open decisions.
 
 Print the brief as written, then the open decisions, each with its options and the recommendation the files already apply. Give both file paths. Ask the dev to answer the decisions and edit the brief if anything is off, then give the go. Code waits for that go:
 
-- **`ship` ran you:** the dev replies with the go, and `ship` continues.
-- **The dev asked for the plan alone:** the go is the dev typing `/aycode:ship <plan path>` (`/ship <plan path>` outside the Claude Code plugin). Print that exact command.
+- **`build` ran you:** the dev replies with the go, and `build` continues.
+- **The dev asked for the plan alone:** the go is the dev typing `/aycode:build <plan path>` (`/build <plan path>` outside the Claude Code plugin). Print that exact command.
 
 An answer that differs from a recommendation → update both files: continue the planning subagent with SendMessage when you can (it keeps its context), else update them yourself.
