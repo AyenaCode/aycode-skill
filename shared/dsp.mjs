@@ -1,7 +1,8 @@
 // Small audio toolbox: noise, envelopes, filters, oscillators, FFT, reverb, WAV and ffmpeg I/O.
 // Everything works on Float64Array mono signals at 48 kHz.
+import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { runBuffer } from './util.mjs';
+import { runBuffer } from './proc.mjs';
 
 export const SR = 48000;
 export const len = (seconds) => Math.max(0, Math.round(seconds * SR));
@@ -223,4 +224,22 @@ export function rmsDb(x, a = 0, z = x.length) {
 	let s = 0;
 	for (let i = a; i < z; i++) s += x[i] * x[i];
 	return 10 * Math.log10(s / Math.max(1, z - a) + 1e-12);
+}
+
+// Read a 16-bit mono WAV written by ffmpeg into a Float32Array.
+export function readWav(file) {
+	const b = readFileSync(file);
+	let o = 12;
+	while (o + 8 <= b.length) {
+		const id = b.toString('ascii', o, o + 4);
+		const size = b.readUInt32LE(o + 4);
+		if (id === 'data') {
+			const n = Math.floor(Math.min(size, b.length - o - 8) / 2);
+			const x = new Float32Array(n);
+			for (let i = 0; i < n; i++) x[i] = b.readInt16LE(o + 8 + i * 2) / 32768;
+			return x;
+		}
+		o += 8 + size + (size & 1);
+	}
+	throw new Error(`WAV illisible : ${file}`);
 }

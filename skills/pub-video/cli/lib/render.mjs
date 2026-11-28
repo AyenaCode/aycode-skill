@@ -2,8 +2,9 @@
 // of several sub-frames (motion blur). Also: stills and contact sheets for visual review.
 import { spawn } from 'node:child_process';
 import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
-import { availableParallelism } from 'node:os';
+import { availableParallelism, freemem } from 'node:os';
 import { basename, dirname, join } from 'node:path';
+import { Blender } from './blend.mjs';
 import { launch, openVideo } from './browser.mjs';
 import { serve } from './server.mjs';
 import { fail, ffmpeg } from './util.mjs';
@@ -11,6 +12,15 @@ import { fail, ffmpeg } from './util.mjs';
 // RGB frames → BT.709 limited-range 4:2:0, tagged, so brand colours survive on every player.
 const TO_709 = 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p';
 const TAGS = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
+// Largest gap, in output pixels, between two sub-frames of the motion blur. Wider gaps show as ghosts.
+const GAP = 3;
+// Browsers that keep this machine busy without choking it: about 3 for 8 threads (each browser also uses
+// a blend thread and an ffmpeg), and never more than the free memory holds (a browser takes ~700 MB).
+export function defaultWorkers() {
+	const byCpu = Math.round(availableParallelism() * 0.375);
+	const byMemory = Math.floor(freemem() / (700 * 2 ** 20));
+	return Math.max(1, Math.min(6, byCpu, byMemory));
+}
 
 // Errors of the page stop a render; a still or a sheet is still drawn, so the problem can be looked at.
 export function reportProblems(v, name, fatal = true) {
@@ -37,7 +47,7 @@ export async function renderVideo(root, name, opts = {}) {
 	const f0 = Math.round((opts.from ?? 0) * fps);
 	const f1 = Math.round((opts.to ?? meta.duration) * fps);
 	const total = f1 - f0;
-	const workers = Math.max(1, Math.min(opts.workers ?? Math.min(6, Math.floor(availableParallelism() / 2)), Math.ceil(total / 24)));
+	const workers = Math.max(1, Math.min(opts.workers ?? defaultWorkers(), Math.ceil(total / 24)));
 	const out = opts.out ?? join(root, 'render', `${name}_video.mp4`);
 	// One parts folder per run: two renders of the same video at once never write into each other's files.
 	// Folders left by a render that was killed are removed.
@@ -54,14 +64,12 @@ export async function renderVideo(root, name, opts = {}) {
 	}
 	await mkdir(tmp, { recursive: true });
 
-	const blur = samples > 1 ? `tmix=frames=${samples},select='not(mod(n+1\\,${samples}))',setpts=N/(${fps}*TB),` : '';
 	const per = Math.ceil(total / workers);
 	const t0 = Date.now();
 	let done = 0;
-	let reused = 0;
+	const count = { reused: 0, single: 0, blurred: 0, subs: 0 };
 	const tick = () => {
 		if (process.stdout.isTTY) process.stdout.write(`\r  ${done}/${total} images`);
-		else if (done % Math.ceil(total / 5) === 0) console.log(`  ${done}/${total} images`);
 	};
 	const parts = [];
 	await Promise.all(
@@ -73,8 +81,8 @@ export async function renderVideo(root, name, opts = {}) {
 			parts[w] = part;
 			const ff = spawn(
 				'ffmpeg',
-				['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps * samples), '-c:v', 'png', '-i', '-',
-					'-vf', `${blur}${TO_709}`, '-c:v', 'libx264', '-profile:v', 'high', '-preset', opts.preset ?? 'slow', '-crf', String(opts.crf ?? 16),
+				['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-',
+					'-vf', TO_709, '-c:v', 'libx264', '-profile:v', 'high', '-preset', opts.preset ?? 'slow', '-crf', String(opts.crf ?? 16),
 					'-g', String(fps * 2), '-bf', '2', '-r', String(fps), ...TAGS, part],
 				{ stdio: ['pipe', 'inherit', 'inherit'] }
 			);
@@ -83,26 +91,50 @@ export async function renderVideo(root, name, opts = {}) {
 			};
 			const browser = await launch();
 			const v = await openVideo(root, name, { server, browser, scale });
-			for (let fr = a; fr < z; fr++) {
-				const at = (s) => (fr + (s / samples) * shutter) / fps;
-				const first = await v.shot(at(0));
-				if (samples === 1) await send(first);
-				else {
-					// Nothing moves between the first and last sub-frame: the frame is still, no need to draw the rest.
-					const last = await v.shot(at(samples - 1));
-					if (first.equals(last)) {
-						reused++;
-						for (let s = 0; s < samples; s++) await send(first);
-					} else {
-						await send(first);
-						for (let s = 1; s < samples - 1; s++) await send(await v.shot(at(s)));
-						await send(last);
+			const probe = await v.page.evaluate(() => typeof window.probe === 'function');
+			const blender = samples > 1 ? new Blender() : null;
+			let prev = null; // { png (Buffer or Promise), still }
+			let written = Promise.resolve();
+			try {
+				for (let fr = a; fr < z; fr++) {
+					const at = (s, k) => (fr + (s / k) * shutter) / fps;
+					// How much this frame needs: nothing new (reuse the previous one), one capture, or sub-frames
+					// spaced at most GAP pixels apart along the fastest motion.
+					let k = samples;
+					let still = false;
+					let reuse = false;
+					if (probe) {
+						const p = await v.page.evaluate(([t0, t1]) => window.probe(t0, t1), [at(0, 1), at(samples - 1, samples)]);
+						still = p.still;
+						reuse = p.same && p.still && prev?.still;
+						k = still ? 1 : Math.min(samples, 1 + Math.ceil((p.px * scale) / GAP));
 					}
+					let png;
+					if (reuse) {
+						png = prev.png;
+						count.reused++;
+					} else if (k === 1) {
+						png = await v.shot(at(0, 1));
+						count.single++;
+					} else {
+						const subs = [];
+						for (let s = 0; s < k; s++) subs.push(await v.shot(at(s, k)));
+						png = blender.blend(subs);
+						count.blurred++;
+						count.subs += k;
+					}
+					prev = { png, still };
+					// Frames go to ffmpeg in order; the blend of this frame runs while the next one is drawn.
+					await written;
+					written = Promise.resolve(png).then(send);
+					done++;
+					tick();
 				}
-				done++;
-				tick();
+				await written;
+			} finally {
+				ff.stdin.end();
+				await blender?.close();
 			}
-			ff.stdin.end();
 			const code = await new Promise((r) => ff.on('close', r));
 			await v.close();
 			await browser.close();
@@ -119,7 +151,8 @@ export async function renderVideo(root, name, opts = {}) {
 	server.close();
 	const secs = (Date.now() - t0) / 1000;
 	if (process.stdout.isTTY) process.stdout.write('\r');
-	console.log(`  ${total} images (${samples} sous-images, ${workers} navigateurs, ${reused} images fixes) en ${secs.toFixed(0)} s → ${out}`);
+	const blurred = count.blurred ? `, ${count.blurred} floutées (${(count.subs / count.blurred).toFixed(1)} sous-images en moyenne)` : '';
+	console.log(`  ${total} images en ${secs.toFixed(0)} s (${workers} navigateurs) : ${count.reused} reprises, ${count.single} nettes${blurred} → ${out}`);
 	return { out, frames: total, meta };
 }
 

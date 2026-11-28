@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { assetRoot, ffmpeg } from './util.mjs';
-import { ABOUT, GAIN } from './sfx.mjs';
+import { ABOUT, GAIN } from '../../../../shared/sfx.mjs';
 
 export const booleans = ['help'];
 const HELP = `pub-video sfx list

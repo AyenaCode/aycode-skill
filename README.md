@@ -10,7 +10,7 @@ Skills pour les agents de code, livrés en plugin Claude Code. Chaque skill a so
 | [`planner`](skills/planner/SKILL.md) | Planifie une tâche de code sans l'écrire. Il écrit un résumé court dans la langue du dev, que le dev peut modifier, et un plan détaillé que `build` exécute. |
 | [`pub-video`](skills/pub-video/SKILL.md) | Fabrique une pub vidéo en motion design pour un produit, à partir de son URL ou de son code. Le skill écrit le concept, le storyboard et la voix off, la fait dire par ta voix clonée (voicebox), cale une musique libre au temps près, pose les bruitages et exporte le `.mp4`. |
 | [`pentester`](skills/pentester/SKILL.md) | Relit le code en pensant comme un attaquant, sans rien attaquer. Couvre le mobile (React Native), les API, le web et l'infra (Docker, Kubernetes, CI). Il écrit un rapport Markdown simple, avec la gravité et le correctif de chaque faille. |
-| [`montage-youtube`](skills/montage-youtube/SKILL.md) | Monte une vidéo YouTube à partir de rushs enregistrés, face caméra ou capture d'écran commentée. Il coupe les silences, les hésitations et les reprises, nettoie la voix, puis exporte le `.mp4` et ses sous-titres `.srt`. Une vidéo de référence peut fixer le rythme. |
+| [`montage-youtube`](skills/montage-youtube/SKILL.md) | Monte une vidéo YouTube à partir de rushs enregistrés, face caméra ou capture d'écran commentée. Il coupe les silences, les hésitations et les reprises, nettoie la voix, puis exporte le `.mp4`, ses sous-titres `.srt` et le montage en projet `.otio`, à retoucher dans Kdenlive (25.04 et plus) ou DaVinci Resolve. Une vidéo de référence peut fixer le rythme. |
 | [`video-verticale`](skills/video-verticale/SKILL.md) | Fabrique une vidéo verticale pour Reels, TikTok et Shorts, à partir d'un sujet (motion design) ou d'un enregistrement vertical. Il dérushe, incruste des sous-titres animés mot à mot, ajoute un titre d'accroche, des zooms sur les coupes, une musique baissée sous la voix et des bruitages, puis exporte le `.mp4` et sa couverture. |
 | [`refonte-youtube`](skills/refonte-youtube/SKILL.md) | Refait une ancienne vidéo YouTube en version pro et animée. Il transcrit l'ancienne vidéo et réécrit un script plus accrocheur. Il le fait dire par ta voix clonée (voicebox), redécoupe les images sur cette voix, incruste les mots forts et ajoute des séquences en motion design, une musique libre et des bruitages. Il exporte ensuite le `.mp4`, ses sous-titres `.srt` et ses chapitres YouTube. Il sait aussi faire une vidéo nouvelle sur un sujet, sans tournage. |
 | [`publish-youtube`](skills/publish-youtube/SKILL.md) | Produit la vidéo YouTube du jour, de 8 à 10 minutes, sans tournage. Il cherche un sujet qui a de la demande et fait écrire le script, que tu valides. Puis il fait fabriquer la vidéo par `refonte-youtube` et `pub-video` : ta voix clonée, des captures des sources, des séquences animées avec personnages et objets, et la musique. Il te livre la vidéo avec ses titres, sa description et ses chapitres. `refonte <vidéo>` refait une ancienne vidéo de la chaîne. |
@@ -90,10 +90,10 @@ Les règles du projet (`CLAUDE.md`, `AGENTS.md`) passent avant celles des skills
 
 ### Prérequis
 
-- Les skills `montage-youtube` et `pub-video`, fournis avec le plugin : il reprend leur montage, leur transcription, leur musique, leurs bruitages et leur mixage
+- Les skills `montage-youtube` (dérushage) et `pub-video` (motion design, musique, bruitages), fournis avec le plugin. La transcription, le mixage, les bruitages et les polices viennent du dossier commun `shared/` du plugin
 - FFmpeg avec libass (sous-titres incrustés), comme celui des paquets Ubuntu ou Homebrew
 
-À chaque usage, le skill lance `install.sh`, sans sudo. Ce script met la commande `video-verticale` dans `~/.local/bin` et installe aussi ses deux skills frères quand ils sont à côté. Ensuite, `video-verticale doctor` vérifie que tout est en place, skills frères compris. La police des sous-titres (Montserrat Black par défaut) se télécharge depuis Google Fonts dans chaque projet.
+À chaque usage, le skill lance `install.sh`, sans sudo. Ce script met la commande `video-verticale` dans `~/.local/bin` et installe aussi les commandes `montage-youtube` et `pub-video` quand leurs skills sont à côté. Ensuite, `video-verticale doctor` vérifie que tout est en place, ces deux commandes comprises. La police des sous-titres (Montserrat Black par défaut) se télécharge depuis Google Fonts dans chaque projet.
 
 ## refonte-youtube
 
@@ -109,12 +109,12 @@ Les règles du projet (`CLAUDE.md`, `AGENTS.md`) passent avant celles des skills
 
 ### Prérequis
 
-- Les skills `montage-youtube`, `pub-video` et `video-verticale`, fournis avec le plugin : il reprend leur transcription, leur voix clonée, leurs bruitages, leur musique et leurs séquences animées
+- Le skill `pub-video`, fourni avec le plugin, pour les séquences animées, la musique et les bruitages. La transcription, la voix clonée, le mixage et les polices viennent du dossier commun `shared/` du plugin
 - FFmpeg avec libass, et whisper.cpp (comme pour `montage-youtube`)
 - [voicebox](https://github.com/jamiepine/voicebox), avec le profil de ta voix clonée
 - Optionnel : `yt-dlp`, pour partir d'un lien
 
-À chaque usage, le skill lance `install.sh`, sans sudo. Ce script met la commande `refonte-youtube` dans `~/.local/bin` et installe aussi ses trois skills frères quand ils sont à côté. Ensuite, `refonte-youtube doctor` vérifie que tout est en place.
+À chaque usage, le skill lance `install.sh`, sans sudo. Ce script met la commande `refonte-youtube` dans `~/.local/bin` et installe aussi les commandes des skills vidéo voisins. Ensuite, `refonte-youtube doctor` vérifie que tout est en place.
 
 ## publish
 
@@ -189,6 +189,10 @@ Tout est noté dans `immersif.md`, à la racine du projet, qui sert aussi de mé
 
 `pilote` (`skills/site-immersif/pilote/pilote.mjs`) garde un navigateur ouvert entre deux commandes et rend un retour compact : les éléments à l'écran avec une référence courte (`@e3 [button] "Commencer"`), ce qui apparaît et disparaît après chaque action, des planches d'images filmées pendant un geste et des mesures (fluidité, réaction, décalages, scripts trop lents). `--visible` ouvre une vraie fenêtre qui utilise ta carte graphique, pour des mesures 3D réalistes. `analyse <url>` relève la recette d'un site de référence. `node skills/site-immersif/pilote/pilote.mjs aide` liste les commandes.
 - Recommandé : les skills spécialisés, que le skill te propose d'installer quand la techno choisie en a besoin. Ce sont les skills officiels [GSAP](https://github.com/greensock/gsap-skills) et [Motion](https://motion.dev/docs/ai-kit), et des skills communautaires pour Three.js, WebGPU et les shaders, dont la liste est dans [`references/techno.md`](skills/site-immersif/references/techno.md)
+
+## Code commun des skills vidéo
+
+Le dossier `shared/` regroupe ce que plusieurs skills vidéo utilisent : la transcription (whisper.cpp), la voix clonée (voicebox), les mesures de parole, le mixage et le mastering, les bruitages, le traitement du son et les polices des sous-titres. Une correction faite là profite à tous les skills. Il est livré avec le plugin : un skill vidéo copié seul, sans ce dossier, ne fonctionne pas.
 
 ## Licence
 

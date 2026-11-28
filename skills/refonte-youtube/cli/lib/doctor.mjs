@@ -1,12 +1,14 @@
 // doctor: check every tool the skill relies on and say how to install what is missing.
-import { join } from 'node:path';
-import { installHint, montage, pub, SIBLINGS, skillDir } from './freres.mjs';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { connect } from '../../../../shared/voicebox.mjs';
+import { findWhisper } from '../../../../shared/whisper.mjs';
 import { run, SKILL, which } from './util.mjs';
 
 export const booleans = ['help'];
 const HELP = `refonte-youtube doctor
-    Vérifie Node, FFmpeg (libx264, libass, zoompan, amultiply…), whisper.cpp, les skills montage-youtube,
-    pub-video et video-verticale dont ce skill reprend des briques, puis yt-dlp et voicebox (selon la demande).`;
+    Vérifie Node, FFmpeg (libx264, libass, zoompan, amultiply…), whisper.cpp, la commande pub-video (séquences
+    animées, musique, bruitages), puis yt-dlp et voicebox (selon la demande).`;
 
 export default async function (_cmd, a) {
 	if (a.help) return console.log(HELP);
@@ -29,26 +31,24 @@ export default async function (_cmd, a) {
 	}
 	add(!(await run('ffprobe', ['-version'])).code, 'ffprobe', '', 'Il est fourni avec FFmpeg.');
 
-	const dirs = {};
-	for (const s of SIBLINGS) {
-		dirs[s] = await skillDir(s);
-		add(!!dirs[s], `skill ${s}`, dirs[s], `${installHint(s)}.`);
-	}
-	const mu = dirs['montage-youtube'] ? await montage.util().catch(() => null) : null;
-	const wh = mu ? await mu.findWhisper() : null;
+	const wh = await findWhisper();
 	add(!!wh, 'whisper.cpp (transcription)', wh ? `${wh.bin} · ${wh.model.split('/').pop()}` : '', 'Lance « montage-youtube doctor » : il dit comment l’installer.');
 	add(!!(await which('refonte-youtube')), 'commande refonte-youtube', 'dans le PATH', `Lance : bash ${join(SKILL, 'install.sh')}`);
+	add(!!(await which('pub-video')), 'commande pub-video (séquences, musique, bruitages)', 'dans le PATH', `Lance : bash ${join(SKILL, '..', 'pub-video', 'install.sh')} (plugin aycode complet).`);
 
 	// Needed only for some requests: a link to download, a cloned voice.
 	add(!!(await which('yt-dlp')), 'yt-dlp (vidéo donnée par un lien)', 'installé', 'Pour un lien : https://github.com/yt-dlp/yt-dlp (sinon, donne le fichier vidéo).', true);
-	const vb = dirs['pub-video'] ? await pub.voicebox().catch(() => null) : null;
-	const server = vb ? await vb.connect() : { url: null };
+	const server = await connect().catch(() => ({ url: null }));
 	add(!!server.url, 'voicebox (voix clonée)', server.url, 'Lance l’application voicebox ou son conteneur, puis « pub-video voice profils ».', true);
 
 	const w = Math.max(...rows.map((r) => r[1].length));
 	for (const [s, n, d] of rows) console.log(`${s} ${n.padEnd(w)}  ${d ?? ''}`);
 	console.log(`\nDossier du skill : ${SKILL}`);
-	for (const s of SIBLINGS) if (dirs[s]) console.log(`Skill ${s.padEnd(16)}: ${dirs[s]}`);
+	// The motion sequences follow pub-video's references: say where the video skills are.
+	for (const s of ['pub-video', 'video-verticale', 'montage-youtube']) {
+		const dir = resolve(SKILL, '..', s);
+		if (existsSync(join(dir, 'SKILL.md'))) console.log(`Skill ${s.padEnd(16)}: ${dir}`);
+	}
 	console.log(missing ? `\n${missing} élément(s) à installer.` : '\nTout le nécessaire est installé.');
 	if (missing) process.exitCode = 1;
 }

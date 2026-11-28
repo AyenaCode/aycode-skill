@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { dur, ffmpeg, findProject, fmt, loudness, num, probe, readWav, run, tc, which, writeJson, loadProject } from './util.mjs';
 import { energy, islands, levels } from './signal.mjs';
-import { transcribe } from './whisper.mjs';
+import { transcribe } from '../../../../shared/whisper.mjs';
 
 export const booleans = ['help', 'appliquer'];
 const HELP = `montage-youtube ref <url | fichier> [--de 0] [--duree 300] [--lang auto] [--appliquer]

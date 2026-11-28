@@ -5,7 +5,7 @@
 // from its text (estimate), which is what `plan` does before the voice exists.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { pub } from './freres.mjs';
+import { syllables } from '../../../../shared/parole.mjs';
 import { loadVoices, RATE, takeFor } from './voix.mjs';
 import { bare, probe, wordsOf } from './util.mjs';
 
@@ -73,7 +73,6 @@ export async function buildTimeline(root, cfg, lines, { estimate = false } = {})
 	const F = cfg.sortie.fps;
 	const voices = loadVoices(root);
 	const mots = loadMots(root);
-	const { syllables } = await pub.voice();
 	const old = cfg.source?.video ?? null;
 	// Length of each video the passages come from: the old one, or another video of the user.
 	const lengths = new Map(old ? [[old, cfg.source.duree]] : []);

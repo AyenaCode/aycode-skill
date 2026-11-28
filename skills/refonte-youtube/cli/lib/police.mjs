@@ -1,12 +1,12 @@
 // police: the font of the burned texts. libass reads TTF/OTF and finds a face by the family name written in
-// the file: video-verticale fetches it from Google Fonts and reads that name; here it is recorded in
-// refonte.json and checked on a rendered frame.
+// the file: the shared font module fetches it from Google Fonts and reads that name; here it is recorded
+// in refonte.json and checked on a rendered frame.
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { sampleAss } from './ass.mjs';
-import { vv } from './freres.mjs';
-import { loadConfig, num, projectRoot, run, saveConfig } from './util.mjs';
+import { download, facesPicked } from '../../../../shared/police.mjs';
+import { loadConfig, num, projectRoot, saveConfig } from './util.mjs';
 
 export const booleans = ['help'];
 const HELP = `refonte-youtube police "<famille>" [--graisse 800]
@@ -14,7 +14,6 @@ const HELP = `refonte-youtube police "<famille>" [--graisse 800]
     (style.police) et vérifie que le rendu l'utilise vraiment. Une graisse épaisse (700 à 900) se lit le mieux.`;
 
 export async function setFont(root, cfg, family, weight) {
-	const { download } = await vv.police();
 	const f = await download(root, family, weight);
 	cfg.style.police = f.name;
 	cfg.style.fichier_police = f.file;
@@ -31,11 +30,8 @@ export async function checkFont(root, cfg) {
 	const { largeur: W, hauteur: H } = cfg.sortie;
 	await mkdir(join(root, 'work'), { recursive: true });
 	await writeFile(join(root, 'work', 'police-test.ass'), sampleAss(cfg, W, H));
-	const r = await run('ffmpeg', ['-hide_banner', '-nostdin', '-f', 'lavfi', '-i', `color=black:s=${W}x${H}:d=0.1`, '-vf', 'ass=filename=work/police-test.ass:fontsdir=fonts', '-frames:v', '1', '-f', 'null', '-'], { cwd: root });
-	const picked = [...r.err.matchAll(/fontselect: \(([^,]+), \d+, \d+\) -> ([^,]+),/g)].map((m) => ({ asked: m[1], file: m[2] }));
-	// A face loaded from fonts/ is logged by its PostScript name; a system face by its absolute path.
-	const wrong = picked.filter((p) => p.file.startsWith('/'));
-	if (r.code) return { ok: false, why: `ffmpeg ne rend pas le texte : ${r.err.trim().split('\n').pop()}` };
+	const { failed, picked, wrong } = await facesPicked(root, 'work/police-test.ass', W, H);
+	if (failed) return { ok: false, why: `ffmpeg ne rend pas le texte : ${failed}` };
 	if (wrong.length) return { ok: false, why: `libass n'a pas trouvé « ${st.police} » dans fonts/ et prend ${wrong[0].file}. Relance « refonte-youtube police "<famille>" ».` };
 	return { ok: true, picked };
 }

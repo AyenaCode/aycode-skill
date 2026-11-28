@@ -288,6 +288,7 @@ pub-video sheet <vidéo> --every 0.25 --from 4 --to 8  # une image tous les quar
 pub-video sheet <vidéo>                              # 3 moments par scène
 pub-video sheet <vidéo> --transitions --guides       # autour de chaque changement de scène, avec la zone sûre
 pub-video preview <vidéo>                            # vidéo demi-taille avec le son, en 20 s environ
+pub-video preview <vidéo> --scene <nom>              # la même chose pour une seule scène (ou --from 4 --to 8)
 ```
 
 Ouvre chaque planche avec l'outil de lecture d'image. Une scène se juge sur ses images, jamais sur son code.

@@ -6,7 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { buildAss } from './ass.mjs';
 import { mixAll } from './audio.mjs';
-import { pub } from './freres.mjs';
+import { syllables } from '../../../../shared/parole.mjs';
 import { checkFont } from './police.mjs';
 import { loadScript } from './script.mjs';
 import { buildTimeline } from './timeline.mjs';
@@ -173,7 +173,6 @@ export default async function (cmd, a) {
 
 	// 6. Subtitles and chapters, next to the final export.
 	if (final) {
-		const { syllables } = await pub.voice();
 		await writeFile(join(root, 'exports', `${cfg.nom}.srt`), subtitles(tl, syllables));
 		const ch = tl.chapters.map((c) => `${chapterTime(c.at)} ${c.title}`);
 		if (ch.length && tl.chapters[0].at > 0) ch.unshift('0:00 Intro');

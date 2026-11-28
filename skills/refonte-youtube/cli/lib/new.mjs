@@ -4,7 +4,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
-import { montage } from './freres.mjs';
+import { transcribe } from '../../../../shared/whisper.mjs';
 import { setFont } from './police.mjs';
 import { dur, ffmpeg, num, parseTc, probe, run, saveConfig, SKILL, tc, which, writeJson } from './util.mjs';
 
@@ -72,7 +72,6 @@ export default async function (_cmd, a) {
 	if (src.audio) {
 		console.log('Transcription (whisper.cpp)… plusieurs minutes pour une vidéo longue.');
 		await ffmpeg(['-i', video, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', join(root, 'work', 'source-16k.wav')]);
-		const { transcribe } = await montage.whisper();
 		// recale: whisper dates words late; a passage cut from these times would lose its first syllable. Under
 		// music the voice has no silence to measure on, and the times stay as transcribed.
 		const t = await transcribe(join(root, 'work', 'source-16k.wav'), join(root, 'work', 'source'), { lang, recale: true });

@@ -1,6 +1,31 @@
 // Transcription with whisper.cpp: one entry per word, with its start time and confidence.
-import { existsSync } from 'node:fs';
-import { findWhisper, readJson, readWav, run, THREADS } from './util.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+import { cpus, homedir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
+import { readWav } from './dsp.mjs';
+import { run, which } from './proc.mjs';
+
+export const THREADS = Math.max(1, Math.min(8, cpus().length - 1));
+const readJson = (f) => JSON.parse(readFileSync(f, 'utf8'));
+
+// whisper.cpp and its model: from WHISPER_CLI / WHISPER_MODEL, the PATH, or ~/whisper.cpp.
+export async function findWhisper() {
+	const home = homedir();
+	const bins = [process.env.WHISPER_CLI, await which('whisper-cli'), join(home, 'whisper.cpp/build/bin/whisper-cli')].filter(Boolean);
+	const bin = bins.find((p) => existsSync(p));
+	const names = ['large-v3-turbo', 'large-v3-turbo-q8_0', 'large-v3-turbo-q5_0', 'large-v3', 'medium', 'small', 'base'];
+	const dirs = [join(home, 'whisper.cpp/models'), bin ? resolve(dirname(bin), '../../models') : null].filter(Boolean);
+	const models = [process.env.WHISPER_MODEL, ...names.flatMap((m) => dirs.map((d) => join(d, `ggml-${m}.bin`)))].filter(Boolean);
+	const model = models.find((p) => existsSync(p));
+	return bin && model ? { bin, model, dtw: dtwPreset(model) } : null;
+}
+// Model file → DTW preset name of whisper.cpp ("ggml-large-v3-turbo-q5_0.bin" → "large.v3.turbo").
+export function dtwPreset(model) {
+	const m = basename(model).replace(/^ggml-/, '').replace(/\.bin$/, '').replace(/-q\d+_\d+$/, '');
+	const known = { tiny: 'tiny', 'tiny.en': 'tiny.en', base: 'base', 'base.en': 'base.en', small: 'small', 'small.en': 'small.en', medium: 'medium', 'medium.en': 'medium.en', 'large-v1': 'large.v1', large: 'large.v1', 'large-v2': 'large.v2', 'large-v3': 'large.v3', 'large-v3-turbo': 'large.v3.turbo' };
+	return known[m] ?? null;
+}
+
 
 // DTW timestamps follow the voice closely; without a DTW preset for the model, the token offsets
 // are used instead and can be off by a second.

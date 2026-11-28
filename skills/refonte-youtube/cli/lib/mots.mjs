@@ -4,7 +4,7 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { voiceTrack } from './audio.mjs';
-import { montage } from './freres.mjs';
+import { transcribe } from '../../../../shared/whisper.mjs';
 import { loadScript } from './script.mjs';
 import { buildTimeline, loadMots } from './timeline.mjs';
 import { bare, loadConfig, pad, projectRoot, wordsOf, writeJson } from './util.mjs';
@@ -43,7 +43,6 @@ export default async function (_cmd, a) {
 	await mkdir(work, { recursive: true });
 	console.log(`Transcription de la piste de voix (${Math.round(tl.duration / 60)} min)…`);
 	const wav = await voiceTrack(tl, join(work, 'voix-16k.wav'), 16000);
-	const { transcribe } = await montage.whisper();
 	// recale: whisper dates words late (0.13 to 0.24 s on six voice-overs); without it the keywords land after
 	// their word.
 	const { words, lag } = await transcribe(wav, join(work, 'voix'), { lang: cfg.langue || 'auto', recale: true });

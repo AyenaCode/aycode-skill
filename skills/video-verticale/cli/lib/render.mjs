@@ -4,7 +4,8 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { buildAss } from './ass.mjs';
-import { pub } from './freres.mjs';
+import { buildAudio, master } from '../../../../shared/audio.mjs';
+import { FX } from '../../../../shared/sfx.mjs';
 import { checkFont } from './police.mjs';
 import { dur, ffmpeg, fmt, loadConfig, loadWords, loudness, probe, projectRoot, rateOf, run, writeJson } from './util.mjs';
 
@@ -94,8 +95,6 @@ export function zoomExpr(zooms = [], F) {
 // Music bed and sound effects under the voice, with pub-video's mixer: the music drops by `baisse` dB
 // while the voice speaks. Then one gain to the target loudness and a peak limiter.
 async function mix(root, cfg, duration, kind, hasVoice) {
-	const { buildAudio, master } = await pub.audio();
-	const { FX } = await pub.sfx();
 	const dir = join(root, 'audio', 'sfx');
 	const real = existsSync(dir) ? readdirSync(dir).map((f) => f.replace(/\.[^.]+$/, '')) : [];
 	const unknown = [...new Set(cfg.bruitages.filter((c) => !FX[c.type] && !real.includes(c.type)).map((c) => c.type))];

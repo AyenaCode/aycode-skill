@@ -5,17 +5,19 @@ import { join } from 'node:path';
 import { projectRoot, videoFile, num, ffmpeg, run, fmt } from './util.mjs';
 import { openVideo } from './browser.mjs';
 import { renderVideo, reportProblems } from './render.mjs';
-import { buildAudio, master } from './audio.mjs';
-import { decode } from './dsp.mjs';
+import { buildAudio, master } from '../../../../shared/audio.mjs';
+import { decode } from '../../../../shared/dsp.mjs';
 
 export const booleans = ['help', 'no-blur', 'skip-video', 'no-voice'];
-const HELP = `pub-video preview <vidéo>
+const HELP = `pub-video preview <vidéo> [--scene <nom>] [--from 2 --to 4]
     Rendu rapide (demi-taille, sans flou) avec le son, dans render/<vidéo>_apercu.mp4. Pour juger le rythme.
+    --scene : seulement cette scène (avec ses transitions), dans render/<vidéo>_apercu_<scène>.mp4.
+    --from / --to : seulement ce passage, en secondes. Après une retouche, refais juste ce qui a changé.
 pub-video build <vidéo> [--samples 8] [--no-blur] [--workers 6] [--skip-video] [--no-voice]
                         [--music-gain 0.8] [--sfx-gain 1.1] [--duck 8] [--lufs -14]
-    Rendu final : flou de mouvement (8 sous-images par image), son masterisé, export dans exports/.
+    Rendu final : flou de mouvement (jusqu'à 8 sous-images, seulement sur ce qui bouge vite), son masterisé, export dans exports/.
     --skip-video : garde les images du dernier rendu et refait seulement le son (après un réglage de mixage).
-    --samples 16 : flou plus lisse pour des mouvements très rapides (deux fois plus long).
+    --samples 16 : flou plus lisse sur les mouvements très rapides (plus long sur ces images-là seulement).
     Si audio/voix/<vidéo>.json existe (écrit par « pub-video voice mix »), la voix est mixée et la musique baisse sous elle.`;
 
 export async function probe(file) {
@@ -35,6 +37,19 @@ export default async function (cmd, a) {
 	reportProblems(page, name);
 	const meta = page.meta;
 	await page.close();
+	// A part of the video only (preview): one scene with its transitions, or a time range.
+	let part = null;
+	if (preview && (a.scene || a.from !== undefined || a.to !== undefined)) {
+		if (a.scene) {
+			const sc = meta.scenes.find((s) => s.name === a.scene);
+			if (!sc) throw new Error(`scène « ${a.scene} » introuvable. Scènes : ${meta.scenes.map((s) => s.name).join(', ')}.`);
+			part = { from: Math.max(0, sc.start - sc.pre), to: Math.min(meta.duration, sc.end + sc.post), tag: a.scene };
+		} else part = { from: Math.max(0, num(a.from, 0)), to: Math.min(meta.duration, num(a.to, meta.duration)), tag: `${fmt(num(a.from, 0), 1)}-${fmt(num(a.to, meta.duration), 1)}s` };
+		part.from = Math.round(part.from * meta.fps) / meta.fps;
+		part.to = Math.round(part.to * meta.fps) / meta.fps;
+		if (part.to <= part.from) throw new Error('passage vide : --to doit être après --from.');
+		part.tag = part.tag.replace(/[^\p{L}\p{N}._-]+/gu, '-');
+	}
 	for (const w of meta.warnings) console.log(`  attention : ${w}`);
 
 	// Sound
@@ -67,23 +82,27 @@ export default async function (cmd, a) {
 	}
 
 	// Picture
-	const video = join(root, 'render', preview ? `${name}_apercu_video.mp4` : `${name}_video.mp4`);
+	const suffix = part ? `_apercu_${part.tag}` : preview ? '_apercu' : '';
+	const video = join(root, 'render', `${name}${suffix || ''}_video.mp4`);
 	if (a['skip-video'] && existsSync(video)) console.log('  images : rendu précédent conservé');
-	else if (preview) await renderVideo(root, name, { out: video, scale: 0.5, samples: 1, crf: 26, preset: 'veryfast', workers: a.workers ? num(a.workers) : undefined });
+	else if (preview) await renderVideo(root, name, { out: video, scale: 0.5, samples: 1, crf: 26, preset: 'veryfast', workers: a.workers ? num(a.workers) : undefined, from: part?.from, to: part?.to });
 	else await renderVideo(root, name, { out: video, samples: a['no-blur'] ? 1 : num(a.samples, 8), workers: a.workers ? num(a.workers) : undefined });
 
 	// One file
 	const dur = Number.isInteger(meta.duration) ? String(meta.duration) : fmt(meta.duration, 1);
 	await mkdir(join(root, 'exports'), { recursive: true });
-	const out = preview ? join(root, 'render', `${name}_apercu.mp4`) : join(root, 'exports', `${name}-${dur}s_${voice.length ? 'avec-voix' : 'sans-voix'}.mp4`);
+	const out = preview ? join(root, 'render', `${name}${suffix}.mp4`) : join(root, 'exports', `${name}-${dur}s_${voice.length ? 'avec-voix' : 'sans-voix'}.mp4`);
 	// No -shortest: the AAC track can end a fraction of a frame early, and it would cut the last image.
-	await ffmpeg(['-i', video, '-i', wav, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-movflags', '+faststart', out]);
+	// A part takes the same stretch of the mastered sound.
+	const cut = part ? ['-ss', String(part.from), '-t', String(part.to - part.from)] : [];
+	await ffmpeg(['-i', video, ...cut, '-i', wav, '-map', '0:v', '-map', '1:a', ...(part ? ['-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k'] : ['-c', 'copy']), '-movflags', '+faststart', out]);
 
 	// Verify what was written
 	const p = await probe(out);
 	const frames = Number(p.v.nb_read_frames);
 	const bad = [];
-	if (frames !== Math.round(meta.duration * meta.fps)) bad.push(`${frames} images au lieu de ${Math.round(meta.duration * meta.fps)}`);
+	const want = Math.round((part ? part.to - part.from : meta.duration) * meta.fps);
+	if (frames !== want) bad.push(`${frames} images au lieu de ${want}`);
 	if (!preview && (p.v.width !== meta.w || p.v.height !== meta.h)) bad.push(`taille ${p.v.width}×${p.v.height} au lieu de ${meta.w}×${meta.h}`);
 	if (p.v.pix_fmt !== 'yuv420p' || p.v.color_space !== 'bt709') bad.push(`format ${p.v.pix_fmt}/${p.v.color_space} au lieu de yuv420p/bt709`);
 	if (!p.a) bad.push('pas de piste son');

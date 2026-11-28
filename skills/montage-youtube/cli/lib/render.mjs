@@ -3,10 +3,12 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { dur, ffmpeg, fmt, loadAnalysis, loadProject, loudness, projectRoot, run, SYNC, writeJson } from './util.mjs';
 import { makePlan, report } from './plan.mjs';
+import { writeOtio } from './otio.mjs';
 
 export const booleans = ['help'];
 const HELP = `montage-youtube preview   aperçu rapide (petite taille) → exports/<nom>_apercu.mp4
 montage-youtube build     export final pour YouTube   → exports/<nom>.mp4
+                          + le montage à retoucher     → exports/<nom>.otio (Kdenlive 25.04+, DaVinci Resolve)
     Coupe les rushs selon montage.md, à l'image près, puis nettoie la voix (grave parasite, souffle,
     sifflantes, écarts de volume) et la règle à ${'-14'} LUFS. La vidéo n'est encodée qu'une fois ; le son
     est traité d'un seul tenant, donc l'image et la voix restent synchrones jusqu'au bout.`;
@@ -97,6 +99,39 @@ export default async function (cmd, a) {
 	console.log(`  ${dur(Number(v.duration))}, ${frames} images (attendu ${plan.frames}), écart image/son ${fmt(gap * 1000, 0)} ms, ${W}×${H}`);
 	console.log(`  voix : ${fmt(lv.lufs)} LUFS, crête ${fmt(lv.peak)} dB${nr ? `, nettoyage ${proj.reglages.nettoyage}` : ', sans nettoyage'} · rendu en ${dur((Date.now() - t0) / 1000)}`);
 	if (!ok) throw new Error('le fichier exporté ne correspond pas au plan (nombre d’images ou synchronisation).');
+	if (final) console.log(`  montage à retoucher : ${exportOtio(root, proj, plan, F, den, num)} (rushs d'origine, son brut sans nettoyage)`);
+}
+
+// The same cut as a project for a video editor: one clip per kept piece of a rush, picture and sound on
+// their own tracks, the muted stretches left as holes in the sound track.
+export function exportOtio(root, proj, plan, F, den, num) {
+	const video = [];
+	const audio = [];
+	for (const s of plan.segments) {
+		const file = proj.sources[s.src].file;
+		video.push({ file, start: s.f0, len: s.f1 - s.f0 });
+		// Muted stretches, in frames, cut out of this piece.
+		let at = s.f0;
+		const holes = plan.mutes
+			.filter((m) => m.src === s.src)
+			.map((m) => [Math.max(s.f0, Math.round(m.a * F)), Math.min(s.f1, Math.round(m.b * F))])
+			.filter(([a, b]) => b > a)
+			.sort((x, y) => x[0] - y[0]);
+		for (const [a, b] of holes) {
+			if (a > at) audio.push({ file, start: at, len: a - at });
+			audio.push({ gap: b - Math.max(a, at) });
+			at = Math.max(at, b);
+		}
+		if (s.f1 > at) audio.push({ file, start: at, len: s.f1 - at });
+	}
+	return writeOtio(join(root, 'exports', `${proj.nom}.otio`), {
+		name: proj.nom,
+		rate: num / den,
+		tracks: [
+			{ kind: 'Video', name: 'Image', items: video },
+			{ kind: 'Audio', name: 'Voix', items: audio }
+		]
+	});
 }
 
 // One fixed gain to the target loudness, then a true-peak limiter (run at 192 kHz), then AAC. The level is

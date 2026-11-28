@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { run, ffmpeg, which, findWhisper, fmt, num } from './util.mjs';
 import { analyse } from './music.mjs';
-import { loudness } from './audio.mjs';
+import { loudness } from '../../../../shared/audio.mjs';
 
 export const booleans = ['help', 'no-speech'];
 const HELP = `pub-video ref <url | fichier> [--out references] [--lang auto] [--no-speech]

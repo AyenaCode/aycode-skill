@@ -83,6 +83,8 @@ Envoie-lui le chemin de l'aperçu (`exports/<nom>_apercu.mp4`), le bilan de `pla
 
 `montage-youtube build`.
 
+`build` écrit aussi `exports/<nom>.otio` : le même montage en projet modifiable, qui pointe vers les rushs d'origine. Kdenlive (25.04 et plus) et DaVinci Resolve l'ouvrent ; le son y est brut, sans le nettoyage.
+
 **Fini quand** `build` affiche OK : nombre d'images égal à l'attendu, écart image/son d'une image au plus, voix à −14 LUFS (à 0,5 près).
 
 ### 8. Sous-titres
@@ -95,7 +97,7 @@ Lis [`references/sous-titres.md`](references/sous-titres.md).
 
 Écris `README.md` dans le projet : rushs, réglages, référence, commandes pour refaire le montage. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
 
-1. Les fichiers livrés, chemins complets : la vidéo et ses sous-titres.
+1. Les fichiers livrés, chemins complets : la vidéo, ses sous-titres, et le projet `.otio` pour retoucher les coupes à la main dans Kdenlive ou DaVinci Resolve.
 2. Le bilan : durée avant et après, ce qui a été coupé (reprises, hésitations, pauses), ce qui a été gardé exprès.
 3. Ce que lui seul peut juger : les coupes à écouter, l'orthographe des noms.
 4. Les sous-titres se téléversent dans YouTube Studio, rubrique Sous-titres, avec le fichier `.srt`.

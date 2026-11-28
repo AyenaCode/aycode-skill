@@ -11,7 +11,7 @@ command -v node >/dev/null || { echo "Node.js manque. Installe-le (version 20 ou
 mkdir -p "$BIN"
 chmod +x "$SKILL/cli/video-verticale.mjs"
 ln -sfn "$SKILL/cli/video-verticale.mjs" "$BIN/video-verticale"
-# Siblings: their install.sh points their commands at the same version. A missing tool is reported, not fatal.
+# montage-youtube and pub-video: their install.sh points their commands at the same version. A missing tool is reported, not fatal.
 for s in montage-youtube pub-video; do
 	if [ -f "$SKILL/../$s/install.sh" ]; then bash "$SKILL/../$s/install.sh" || true; fi
 done

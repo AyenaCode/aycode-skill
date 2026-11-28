@@ -14,7 +14,8 @@ const HELP = `pub-video check <vidéo> [--json]
       source     API non déterministes, transitions CSS, ressources distantes, animations hors timeline
       structure  trous entre scènes, scènes hors du temps musical, fin vide, repères son
       polices    texte rendu avec une police du système au lieu d'un fichier du projet
-      lecture    texte affiché trop peu de temps pour être lu, texte trop petit
+      accroche   rien à lire dans la première seconde
+      lecture    texte affiché trop peu de temps pour être lu, texte trop petit, trop de mots à la fois
       zones      texte à lire hors de la zone sûre de la plateforme
       collisions deux textes l'un sur l'autre
       visibilité texte caché derrière un élément, ou sans contraste avec son fond
@@ -278,6 +279,18 @@ export default async function (_cmd, a) {
 		});
 		return list;
 	});
+
+	// The hook: something to read within the first second, or the viewer scrolls on.
+	const copy = blocks.filter((b) => !b.device && words(b.text));
+	const firstRead = Math.min(...copy.map((b) => spans[b.id][0]?.a ?? Infinity));
+	if (copy.length && firstRead > 1 + 1e-6) add('warn', 'accroche', `premier texte lisible à ${Number.isFinite(firstRead) ? `${fmt(firstRead, 1)} s` : 'aucun moment'} : l'accroche doit se lire dans la première seconde.`);
+	// Too many words at once: the eye does not know where to start.
+	let crowd = { n: 0, t: 0 };
+	times.forEach((t, i) => {
+		const n = copy.reduce((s, b) => s + (live(b, i) ? words(b.text) : 0), 0);
+		if (n > crowd.n) crowd = { n, t };
+	});
+	if (crowd.n > 14) add('warn', 'lecture', `${crowd.n} mots lisibles en même temps à ${fmt(crowd.t, 1)} s : trop pour un écran de téléphone. Vise 7 mots au plus, 14 au maximum.`);
 
 	for (const b of blocks) {
 		const sp = spans[b.id];

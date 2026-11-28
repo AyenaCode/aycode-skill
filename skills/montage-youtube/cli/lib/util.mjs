@@ -1,12 +1,13 @@
 // Shared helpers: paths, arguments, child processes, project files, time formats, tool discovery.
-import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cpus, homedir } from 'node:os';
 
 export const SKILL = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-export const THREADS = Math.max(1, Math.min(8, cpus().length - 1));
+export { run, ffmpeg, which } from '../../../../shared/proc.mjs';
+import { run, which } from '../../../../shared/proc.mjs';
+export { findWhisper, dtwPreset, THREADS } from '../../../../shared/whisper.mjs';
+export { readWav } from '../../../../shared/dsp.mjs';
 
 // Arguments: positionals plus --key value / --flag. Returns { _: [...], key: value }.
 export function parseArgs(argv, booleans = []) {
@@ -30,27 +31,6 @@ export function fail(msg) {
 	process.exit(1);
 }
 
-// Run a command; resolves with { code, out, err }.
-export function run(cmd, args, { cwd } = {}) {
-	return new Promise((res) => {
-		const p = spawn(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
-		let out = '';
-		let err = '';
-		p.stdout.on('data', (d) => (out += d));
-		p.stderr.on('data', (d) => (err += d));
-		p.on('error', (e) => res({ code: 127, out, err: String(e.message) }));
-		p.on('close', (code) => res({ code, out, err }));
-	});
-}
-export async function ffmpeg(args) {
-	const r = await run('ffmpeg', ['-hide_banner', '-nostdin', '-loglevel', 'error', '-y', ...args]);
-	if (r.code) throw new Error(`ffmpeg a échoué :\n${r.err.trim().split('\n').slice(-6).join('\n')}`);
-	return r;
-}
-export async function which(cmd) {
-	const r = await run('bash', ['-lc', `command -v ${cmd}`]);
-	return r.code ? null : r.out.trim().split('\n').pop();
-}
 
 // ---- Project ----
 // A project is the folder that holds projet.json. Walk up from the current folder to find it.
@@ -139,23 +119,6 @@ export function outputRate(fps) {
 	const [n, d] = RATES.reduce((best, r) => (Math.abs(r[0] / r[1] - f) < Math.abs(best[0] / best[1] - f) ? r : best));
 	return { num: n, den: d, fps: n / d, expr: `${n}/${d}` };
 }
-// Read a 16-bit mono WAV written by ffmpeg into a Float32Array.
-export function readWav(file) {
-	const b = readFileSync(file);
-	let o = 12;
-	while (o + 8 <= b.length) {
-		const id = b.toString('ascii', o, o + 4);
-		const size = b.readUInt32LE(o + 4);
-		if (id === 'data') {
-			const n = Math.floor(Math.min(size, b.length - o - 8) / 2);
-			const x = new Float32Array(n);
-			for (let i = 0; i < n; i++) x[i] = b.readInt16LE(o + 8 + i * 2) / 32768;
-			return x;
-		}
-		o += 8 + size + (size & 1);
-	}
-	throw new Error(`WAV illisible : ${file}`);
-}
 // Integrated loudness and true peak of a file's audio (EBU R128).
 export async function loudness(file) {
 	const r = await run('ffmpeg', ['-hide_banner', '-nostats', '-i', file, '-map', '0:a:0', '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-']);
@@ -163,20 +126,3 @@ export async function loudness(file) {
 	return { lufs: Number(/I:\s+(-?[\d.]+) LUFS/.exec(sum)?.[1]), peak: Number(/Peak:\s+(-?[\d.]+) dBFS/.exec(sum)?.[1]), lra: Number(/LRA:\s+([\d.]+) LU/.exec(sum)?.[1]) };
 }
 
-// ---- whisper.cpp ----
-export async function findWhisper() {
-	const home = homedir();
-	const bins = [process.env.WHISPER_CLI, await which('whisper-cli'), join(home, 'whisper.cpp/build/bin/whisper-cli')].filter(Boolean);
-	const bin = bins.find((p) => existsSync(p));
-	const names = ['large-v3-turbo', 'large-v3-turbo-q8_0', 'large-v3-turbo-q5_0', 'large-v3', 'medium', 'small', 'base'];
-	const dirs = [join(home, 'whisper.cpp/models'), bin ? resolve(dirname(bin), '../../models') : null].filter(Boolean);
-	const models = [process.env.WHISPER_MODEL, ...names.flatMap((m) => dirs.map((d) => join(d, `ggml-${m}.bin`)))].filter(Boolean);
-	const model = models.find((p) => existsSync(p));
-	return bin && model ? { bin, model, dtw: dtwPreset(model) } : null;
-}
-// Model file → DTW preset name of whisper.cpp ("ggml-large-v3-turbo-q5_0.bin" → "large.v3.turbo").
-export function dtwPreset(model) {
-	const m = basename(model).replace(/^ggml-/, '').replace(/\.bin$/, '').replace(/-q\d+_\d+$/, '');
-	const known = { tiny: 'tiny', 'tiny.en': 'tiny.en', base: 'base', 'base.en': 'base.en', small: 'small', 'small.en': 'small.en', medium: 'medium', 'medium.en': 'medium.en', 'large-v1': 'large.v1', large: 'large.v1', 'large-v2': 'large.v2', 'large-v3': 'large.v3', 'large-v3-turbo': 'large.v3.turbo' };
-	return known[m] ?? null;
-}

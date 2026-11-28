@@ -1,7 +1,8 @@
 // new: create a dressing project around an edited video. mots: read its words again.
 import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { montage } from './freres.mjs';
+import { readWav } from '../../../../shared/dsp.mjs';
+import { transcribe } from '../../../../shared/whisper.mjs';
 import { checkFont, download } from './police.mjs';
 import { dur, ffmpeg, fmt, loadConfig, outputRate, probe, projectRoot, readJson, saveConfig, SKILL, tc, writeJson } from './util.mjs';
 
@@ -124,7 +125,6 @@ export async function readSource(root, cfg) {
 		if (cfg.source.voix || m.audio) {
 			const wav = join(root, 'work', 'voix.wav');
 			await ffmpeg(['-i', voice, '-map', '0:a:0', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', wav]);
-			const { transcribe } = await montage.whisper();
 			// recale: whisper dates words late (0.13 to 0.24 s on six voice-overs); the delay is measured on
 			// this voice and taken off, so a subtitle lights up on its word.
 			const r = await transcribe(wav, join(root, 'work', 'voix'), { lang: cfg.lang, recale: true });
@@ -133,7 +133,6 @@ export async function readSource(root, cfg) {
 			if (lag) console.log(`  mots avancés de ${fmt(lag, 2)} s : la transcription les datait en retard sur la voix.`);
 			words = r.words.map((w, i, ws) => ({ t: w.t, a: round(w.a), b: round(Math.min(ws[i + 1]?.a ?? m.duration, w.a + 0.9)), p: Math.round((w.p ?? 1) * 100) / 100 }));
 			// whisper writes words over silence ("you", "Thank you."): a word with no sound under it goes.
-			const { readWav } = await montage.util();
 			const x = readWav(wav);
 			// The window starts before the word: the time of a word before a silence is often late.
 			const heard = (w) => {

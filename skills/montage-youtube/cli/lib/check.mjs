@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ffmpeg, loadAnalysis, projectRoot, readJson, tc, writeJson } from './util.mjs';
 import { HOP, loadDb } from './signal.mjs';
-import { transcribe } from './whisper.mjs';
+import { transcribe } from '../../../../shared/whisper.mjs';
 
 export const booleans = ['help', 'final'];
 const HELP = `montage-youtube check [--final]

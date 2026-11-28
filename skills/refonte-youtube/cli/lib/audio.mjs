@@ -7,7 +7,8 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { pub } from './freres.mjs';
+import { master } from '../../../../shared/audio.mjs';
+import { FX, GAIN } from '../../../../shared/sfx.mjs';
 import { ffmpeg, loudness, probe, SR, writeMonoWav } from './util.mjs';
 
 // Sample index of a time, on the same grid for every bus.
@@ -36,7 +37,6 @@ export async function voiceTrack(tl, out, rate = SR) {
 export async function sfxBus(root, tl, cfg, work) {
 	const cues = tl.sfx;
 	if (!cues.length) return null;
-	const { FX, GAIN } = await pub.sfx();
 	const dir = join(root, 'audio', 'sfx');
 	const real = {};
 	if (existsSync(dir)) for (const f of readdirSync(dir)) {
@@ -172,7 +172,6 @@ export async function mixAll(root, tl, cfg, work) {
 	parts.push(bus.length > 1 ? `${bus.join('')}amix=inputs=${bus.length}:normalize=0:duration=first:dropout_transition=0[out]` : '[v]anull[out]');
 	const mix = join(work, 'mix.wav');
 	await ffmpeg([...inputs, '-filter_complex', parts.join(';'), '-map', '[out]', '-c:a', 'pcm_f32le', mix]);
-	const { master } = await pub.audio();
 	const out = join(work, 'son.m4a');
 	const m = await master(mix, out, { target: cfg.mixage.lufs ?? -14, ceiling: -1.5 });
 	return { file: out, voice: vLv.lufs, under, baisse: music ? cfg.mixage.baisse ?? 10 : null, musicStops: music?.stops ?? null, sfx: sfx?.count ?? 0, master: m.after };

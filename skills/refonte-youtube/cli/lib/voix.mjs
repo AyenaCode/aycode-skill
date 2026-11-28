@@ -4,7 +4,8 @@
 import { existsSync } from 'node:fs';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { pub } from './freres.mjs';
+import { syllables, voiced } from '../../../../shared/parole.mjs';
+import * as vb from '../../../../shared/voicebox.mjs';
 import { loadScript } from './script.mjs';
 import { ffmpeg, fmt, hash, loadConfig, loudness, num, pad, probe, projectRoot, readJson, saveConfig, writeJson } from './util.mjs';
 
@@ -73,7 +74,6 @@ export default async function (_cmd, a) {
 
 	const { lines, errors } = loadScript(root);
 	if (errors.length) throw new Error(`script.md à corriger d'abord :\n  ${errors.join('\n  ')}`);
-	const vb = await pub.voicebox();
 	const server = await vb.connect(a.url === true ? undefined : a.url);
 	if (!server.url) throw new Error(`voicebox ne répond pas (essayé : ${server.tried.join(', ')}). Lance l'application voicebox ou son conteneur Docker, ou donne son adresse avec --url.`);
 	const list = await vb.profiles(server);
@@ -83,7 +83,6 @@ export default async function (_cmd, a) {
 	const engine = cfg.voix.moteur || profile.default_engine || undefined;
 	const why = engine && vb.engineProblem(engine, language);
 	if (why) throw new Error(`${why}. Choisis un autre moteur avec --moteur (qwen ou chatterbox parlent français).`);
-	const { voiced, syllables } = await pub.voice();
 	const ctx = { vb, server, profile, language, engine, engineAsked: cfg.voix.moteur || undefined, tempo, voiced, syllables };
 
 	await mkdir(join(root, 'voix'), { recursive: true });

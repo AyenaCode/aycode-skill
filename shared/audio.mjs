@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { SR, len, reseed, mixInto, norm, lowpass, reverb, resample, decode, writeWav, rmsDb } from './dsp.mjs';
 import { FX, GAIN } from './sfx.mjs';
-import { ffmpeg, run } from './util.mjs';
+import { ffmpeg, run } from './proc.mjs';
 
 const db = (x) => 10 ** (x / 20);
 

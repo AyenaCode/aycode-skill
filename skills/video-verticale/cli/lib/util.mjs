@@ -1,10 +1,11 @@
 // Shared helpers: paths, arguments, child processes, project files, time formats, media probing.
-import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const SKILL = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+export { run, ffmpeg, which } from '../../../../shared/proc.mjs';
+import { run, ffmpeg, which } from '../../../../shared/proc.mjs';
 
 // Arguments: positionals plus --key value / --flag. Returns { _: [...], key: value }.
 export function parseArgs(argv, booleans = []) {
@@ -28,28 +29,6 @@ export function fail(msg) {
 	process.exit(1);
 }
 
-// Run a command; resolves with { code, out, err }.
-export function run(cmd, args, { cwd } = {}) {
-	return new Promise((res) => {
-		const p = spawn(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
-		let out = '';
-		let err = '';
-		p.stdout.on('data', (d) => (out += d));
-		p.stderr.on('data', (d) => (err += d));
-		p.on('error', (e) => res({ code: 127, out, err: String(e.message) }));
-		p.on('close', (code) => res({ code, out, err }));
-	});
-}
-// ffmpeg with the given log level; a failure throws with the last lines of its log.
-export async function ffmpeg(args, { cwd, level = 'error' } = {}) {
-	const r = await run('ffmpeg', ['-hide_banner', '-nostdin', '-loglevel', level, '-y', ...args], { cwd });
-	if (r.code) throw new Error(`ffmpeg a échoué :\n${r.err.trim().split('\n').slice(-6).join('\n')}`);
-	return r;
-}
-export async function which(cmd) {
-	const r = await run('bash', ['-lc', `command -v ${cmd}`]);
-	return r.code ? null : r.out.trim().split('\n').pop();
-}
 
 // ---- Project ----
 // A project is the folder that holds verticale.json. Walk up from the current folder to find it.

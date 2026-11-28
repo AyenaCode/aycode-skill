@@ -4,7 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { dur, ffmpeg, fmt, loadProject, projectRoot, readJson, readWav, run, SYNC, SYNC_VERSION, writeJson } from './util.mjs';
 import { activeTime, energy, HOP, islands, levels, saveDb } from './signal.mjs';
-import { transcribe } from './whisper.mjs';
+import { transcribe } from '../../../../shared/whisper.mjs';
 import { montageText } from './montage.mjs';
 
 export const booleans = ['help', 'force', 'retranscrire'];

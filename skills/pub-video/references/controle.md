@@ -69,9 +69,10 @@ Compare enfin avec la liste « Signes d'une vidéo générée » de [`mouvement.
 
 ```
 pub-video preview <vidéo>
+pub-video preview <vidéo> --scene <nom>   # après une retouche : seulement cette scène, avec ses transitions
 ```
 
-Demi-taille, sans flou, 20 secondes de calcul. Extrais-en des images pour vérifier le calage sur la musique : l'image de la révélation doit être celle du temps annoncé par `music fit`.
+Demi-taille, sans flou, 20 secondes de calcul (quelques secondes pour une scène). Après une retouche, refais l'aperçu de la scène touchée, pas de toute la vidéo. Extrais-en des images pour vérifier le calage sur la musique : l'image de la révélation doit être celle du temps annoncé par `music fit`.
 
 ## 3. Après le rendu final
 

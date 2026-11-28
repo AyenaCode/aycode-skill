@@ -101,7 +101,7 @@ pub-video stills <vidéo> <t> --scale 1 --out exports/<vidéo>_couverture.png   
 pub-video voice guide <vidéo>    # mode manuel : sous-titres .srt et vidéo guide pour enregistrer la voix
 ```
 
-Si le système arrête le rendu faute de mémoire, relance-le avec moins de navigateurs (`--workers 3`, puis 2).
+Le rendu ne dessine que ce qui change : une image identique à la précédente est reprise, une image sans mouvement est capturée une fois, et seuls les mouvements rapides reçoivent des sous-images de flou. Le nombre de navigateurs suit la machine (processeur et mémoire libre). Si le système arrête quand même le rendu faute de mémoire, relance-le avec `--workers 2`, puis 1.
 
 **Fini quand** `build` affiche la taille, le nombre d'images et le niveau sonore attendus sans erreur, et que tu as regardé trois images extraites du fichier exporté (début, révélation, fin).
 

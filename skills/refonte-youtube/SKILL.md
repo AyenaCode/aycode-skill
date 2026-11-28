@@ -34,7 +34,7 @@ Chaque étape finit sur un critère vérifiable. Passe à la suivante quand il e
 
 ### 0. Outils
 
-`bash ${CLAUDE_SKILL_DIR}/install.sh` (sans sudo, rapide une fois tout installé). Il pointe la commande `refonte-youtube` sur cette version du skill et installe les commandes de ses trois skills frères quand ils sont à côté. Puis il lance les `doctor`. Un outil système absent (FFmpeg, whisper.cpp) se demande à l'utilisateur, avec la commande que `doctor` affiche. `yt-dlp` et voicebox sont marqués `--` quand ils manquent : `yt-dlp` sert seulement pour un lien, voicebox pour la voix clonée.
+`bash ${CLAUDE_SKILL_DIR}/install.sh` (sans sudo, rapide une fois tout installé). Il pointe la commande `refonte-youtube` sur cette version du skill et installe les commandes des skills vidéo voisins (`pub-video`, `video-verticale`, `montage-youtube`). Puis il lance les `doctor`. Un outil système absent (FFmpeg, whisper.cpp) se demande à l'utilisateur, avec la commande que `doctor` affiche. `yt-dlp` et voicebox sont marqués `--` quand ils manquent : `yt-dlp` sert seulement pour un lien, voicebox pour la voix clonée.
 
 **Fini quand** `refonte-youtube doctor` écrit « Tout le nécessaire est installé », et que voicebox répond si la voix clonée est demandée.
 

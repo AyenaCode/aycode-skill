@@ -162,6 +162,105 @@ function render(t) {
 	for (const sc of scenes) if (sc.on) for (const fn of sc.hooks) fn(t - sc.start, t);
 }
 
+// ---- Change probe (read by the renderer) ------------------------------------------------------
+// For each frame the renderer asks two things, so it draws only what is needed: is this frame the
+// same as the previous one (then it is reused), and how far does anything travel while the shutter
+// is open (no motion: one capture; fast motion: more sub-frames for the motion blur).
+// What changed is read from the DOM itself, so tweens, frame() hooks and plugins are all seen.
+const touched = new Map(); // element → { attrs: Set of attribute names, content: its children changed }
+let watcher = null;
+let lastSig = null;
+// Pixels a canvas, video or frame draws change without touching the DOM: never call such a page still.
+let blind = false;
+function note(records) {
+	for (const r of records) {
+		const el = r.type === 'characterData' ? r.target.parentElement : r.target;
+		if (!el) continue;
+		let e = touched.get(el);
+		if (!e) touched.set(el, (e = { attrs: new Set(), content: false }));
+		if (r.type === 'attributes') e.attrs.add(r.attributeName);
+		else e.content = true;
+	}
+}
+// Everything that ever changed, as it stands now. Two equal signatures mean two identical frames.
+function signature() {
+	note(watcher.takeRecords());
+	const parts = [];
+	for (const [el, e] of touched) {
+		if (!el.isConnected) continue;
+		for (const a of e.attrs) parts.push(el.getAttribute(a));
+		if (e.content) parts.push(el.innerHTML);
+	}
+	return parts.join('\u0001');
+}
+// Boxes of every element on screen, to measure how far things move, and the shapes that cut or draw
+// elements without moving their box (a circle or wipe reveal, a line being drawn).
+function boxes() {
+	const els = [];
+	const rects = [];
+	// Scenes on screen, and what sits on the stage outside any scene (the panels of a wipe transition).
+	const hidden = new Set(scenes.filter((s) => !s.on).map((s) => s.el));
+	for (const top of stage.children) {
+		if (hidden.has(top)) continue;
+		for (const el of [top, ...top.getElementsByTagName('*')]) {
+			els.push(el);
+			rects.push(el.getBoundingClientRect());
+		}
+	}
+	const shapes = new Map();
+	for (const el of touched.keys()) {
+		if (!el.isConnected) continue;
+		const cs = getComputedStyle(el);
+		if (cs.display === 'none') continue;
+		const clip = cs.clipPath;
+		const dash = cs.strokeDashoffset;
+		if ((clip && clip !== 'none') || (dash && dash !== '0px')) {
+			const r = el.getBoundingClientRect();
+			shapes.set(el, { text: `${clip} ${dash}`, size: Math.max(r.width, r.height) });
+		}
+	}
+	return { els, rects, shapes, on: scenes.map((s) => (s.on ? 1 : 0)).join('') };
+}
+// Numbers of a CSS value, percentages turned into pixels of the element's larger side.
+const lengths = (text, size) => [...text.matchAll(/(-?\d*\.?\d+)(%?)/g)].map((m) => (m[2] ? (Number(m[1]) * size) / 100 : Number(m[1])));
+// Largest move, in CSS pixels, of an element's edges (or of a shape's edge) between two sets of boxes.
+function travel(a, z) {
+	if (a.on !== z.on) return Infinity; // a cut inside the shutter: blend it like before
+	let px = 0;
+	const n = Math.min(a.els.length, z.els.length);
+	for (let i = 0; i < n; i++) {
+		if (a.els[i] !== z.els[i]) continue;
+		const p = a.rects[i];
+		const q = z.rects[i];
+		// An element that appears or disappears is not a motion.
+		if (!p.width || !p.height || !q.width || !q.height) continue;
+		px = Math.max(px, Math.abs(p.left - q.left), Math.abs(p.top - q.top), Math.abs(p.right - q.right), Math.abs(p.bottom - q.bottom));
+	}
+	for (const [el, p] of a.shapes) {
+		const q = z.shapes.get(el);
+		if (!q || p.text === q.text) continue;
+		const u = lengths(p.text, p.size);
+		const v = lengths(q.text, q.size);
+		if (u.length !== v.length) return Infinity;
+		for (let i = 0; i < u.length; i++) px = Math.max(px, Math.abs(u[i] - v[i]));
+	}
+	return px;
+}
+// t0: the frame's first sub-frame, t1: its last. Call once per frame, in order.
+// same: the frame at t0 is identical to the one at the previous call's t0.
+// still: nothing changes between t0 and t1. px: the largest move between t0 and t1 (CSS pixels).
+function probe(t0, t1) {
+	render(t0);
+	const sig0 = signature();
+	const same = !blind && sig0 === lastSig;
+	lastSig = sig0;
+	if (t1 <= t0) return { same, still: !blind, px: 0 };
+	const a = boxes();
+	render(t1);
+	const still = !blind && signature() === sig0;
+	return { same, still, px: still ? 0 : travel(a, boxes()) };
+}
+
 // ---- Finish ----------------------------------------------------------------------------------
 async function loadImages() {
 	const urls = new Set();
@@ -197,6 +296,10 @@ export async function done() {
 	for (const c of cues) if (c.t >= C.duration || c.t < 0) notes.warnings.push(`repère son « ${c.type} » à ${c.t} s, hors de la vidéo.`);
 
 	window.render = render;
+	window.probe = probe;
+	blind = !!stage.querySelector('canvas, video, iframe');
+	watcher = new MutationObserver(note);
+	watcher.observe(stage, { subtree: true, attributes: true, childList: true, characterData: true });
 	window.META = {
 		engine: 2, w: C.w, h: C.h, fps: C.fps, bpm: C.bpm, duration: C.duration, safe: C.safe, margins: C.margins, music: C.music,
 		scenes: scenes.map((s) => ({ name: s.name, start: s.start, end: s.end, pre: s.pre, post: s.post })),

@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join, relative, resolve } from 'node:path';
-import { decode, fft } from './dsp.mjs';
+import { decode, fft } from '../../../../shared/dsp.mjs';
 import { assetRoot, projectRoot, fmt, pad, num } from './util.mjs';
 
 export const booleans = ['help', 'bars', 'json', 'sfx'];
