@@ -12,7 +12,7 @@ const COMMANDS = {
 	voix: ['voix.mjs', 'voix --profil <nom> : dit chaque réplique avec la voix clonée (voicebox)'],
 	mots: ['mots.mjs', 'mots : transcrit la voix générée, cale les mots forts, signale les prises ratées'],
 	police: ['police.mjs', 'police "<famille>" : police des textes incrustés (Google Fonts)'],
-	sequence: ['sequence.mjs', 'sequence <nom> fiche|finir [--fond] · sequence statut : fiche d’une séquence animée ; rendu, découpe et contrôle de ses parties, file de rendus'],
+	sequence: ['sequence.mjs', 'sequence <nom> fiche|finir [--fond] · sequence statut : fiche d’une séquence animée ; rendu, découpe et contrôle de ses parties, file de rendus ; <nom>-9x16 : sa version verticale'],
 	apercu: ['render.mjs', 'apercu [--estime] : aperçu rapide avec le son'],
 	build: ['render.mjs', 'build : export final, sous-titres .srt et chapitres YouTube'],
 	help: [null, 'cette aide ; « help script » : la syntaxe de script.md']

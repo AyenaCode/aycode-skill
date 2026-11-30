@@ -103,6 +103,24 @@ refonte-youtube sequence statut
 
 **Les objets** : ceux de `gestes.js` (bulle, coche, flèche, sol, halo), les pictogrammes de `K.icon`, les maquettes `K.phone`, `K.browser`, `K.terminal`, et ceux de `assets/objets.js`.
 
-## 4. Critère de fin
+## 4. Version 9:16 d'une séquence (Shorts)
+
+Les Shorts que `video-verticale` tire de la vidéo publiée refont ses séquences en vertical au lieu de les recadrer. La version 9:16 de `<nom>` s'appelle `<nom>-9x16`. Elle garde les parties, les temps et les mots de la séquence. Elle diffère sur trois points :
+
+- elle n'a aucun mot fort, parce que les sous-titres de `video-verticale` portent la voix ;
+- sa page fait 1080 × 1920 ;
+- ses parties vont dans `motion/<nom>-9x16-<n>.mp4`.
+
+La vidéo publiée reste intacte : ces commandes n'écrivent ni dans `refonte.json` ni dans `brief.md`, et le projet motion est le dossier voisin en `-motion` quand `refonte.json` ne le nomme pas. Les étapes de la section 2 s'appliquent avec ce nom :
+
+1. `refonte-youtube sequence <nom>-9x16 fiche`.
+2. `pub-video new . --fiche fiches/<nom>-9x16.json` depuis le projet motion.
+3. Les scènes. Relis le storyboard et les objets de `videos/<nom>.html`, puis recompose chaque partie pour un écran vertical : une idée par écran, empilée de haut en bas, et le texte en gros. Les règles de la section 2 restent, sauf celle des mots forts. Celle-ci est remplacée par une bande à laisser libre de tout texte et de tout objet, y 1180 à 1440 : c'est là que passent les sous-titres. Reste aussi dans la zone sûre des plateformes, que le moteur donne en `--safe-*`.
+4. `pub-video check <nom>-9x16`, puis sa planche.
+5. `refonte-youtube sequence <nom>-9x16 finir --fond`, puis `statut`.
+
+**Fini quand** `statut` montre « OK <nom>-9x16 », et que la ligne est recopiée dans « Séquences 9:16 » du `brief.md` des extraits.
+
+## 5. Critère de fin
 
 Chaque `[motion …]` du script a son fichier dans `motion/`, `refonte-youtube sequence statut` ne montre que des lignes OK, `plan` ne signale plus de séquence introuvable ni plus courte que sa réplique, et chaque séquence a sa ligne dans « Séquences animées » de `brief.md`.

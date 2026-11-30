@@ -1,13 +1,13 @@
 // refonte-youtube sequence: fiche from a small project, keyword band, cut and measures on a synthetic export.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { motZone } from '../lib/ass.mjs';
 import { loadScript } from '../lib/script.mjs';
 import { buildTimeline, loadMots } from '../lib/timeline.mjs';
-import { addJob, assetIndex, cutAndMeasure, cutArgs, defects, ficheData, ficheText, freezes, lockHolder, noteBrief, runQueue, statusLines } from '../lib/sequence.mjs';
+import sequence, { addJob, assetIndex, baseOf, BANDE_SOUS_TITRES, cutAndMeasure, cutArgs, defects, ficheData, ficheText, ficheVerticale, freezes, lockHolder, noteBrief, runQueue, statusLines } from '../lib/sequence.mjs';
 import { ffmpeg } from '../lib/util.mjs';
 
 const STYLE = { police: 'Montserrat ExtraBold', accent: '#FFD60A', texte: '#FFFFFF', texte_sur_accent: '#111111', fond: '#0B0C10', majuscules: true, position_mots: 'bas' };
@@ -15,8 +15,8 @@ const CFG = { nom: 't', langue: 'fr', source: null, sortie: { largeur: 1920, hau
 
 // A project with three parts of « seq » (1 → 2 chained, an image, then 3), another sequence after it, and one whose
 // name only starts like it. Voice takes and their transcribed words are given, so no estimate is involved.
-function project() {
-	const root = mkdtempSync(join(tmpdir(), 'refonte-seq-'));
+function project(root = mkdtempSync(join(tmpdir(), 'refonte-seq-'))) {
+	mkdirSync(root, { recursive: true });
 	const takes = {
 		a: ['Un deux trois quatre.', 1.5, [['Un', 0], ['deux', 0.3], ['trois', 0.6], ['quatre.', 0.9]]],
 		b: ['Cinq six.', 1.0, [['Cinq', 0], ['six.', 0.4]]],
@@ -299,5 +299,59 @@ test('render queue: statut shows the latest job of each sequence only', async ()
 		assert.ok(lines.every((l) => !l.includes('DÉFAUT')));
 	} finally {
 		rmSync(dirname(dir), { recursive: true });
+	}
+});
+
+test('vertical version: the name says it, the fiche keeps the parts on a 1080×1920 page', async () => {
+	assert.equal(baseOf('seq-9x16'), 'seq');
+	assert.equal(baseOf('seq'), null);
+	assert.equal(baseOf('-9x16'), null);
+	const root = project();
+	try {
+		const f = await fiche(root);
+		const v = ficheVerticale(f);
+		assert.equal(v.nom, 'seq-9x16');
+		assert.deepEqual([v.largeur, v.hauteur], [1080, 1920]);
+		assert.deepEqual(v.parties.map((p) => [p.n, p.debut, p.fin, p.texte, p.coupeFranche]), f.parties.map((p) => [p.n, p.debut, p.fin, p.texte, p.coupeFranche]));
+		assert.deepEqual(v.parties.map((p) => p.mots), f.parties.map((p) => p.mots));
+		assert.ok(f.parties.some((p) => p.motsForts.length), 'the 16:9 fiche has keywords');
+		assert.ok(v.parties.every((p) => !p.motsForts.length));
+		assert.deepEqual(v.zoneMots, BANDE_SOUS_TITRES);
+		assert.deepEqual([v.images, v.duree, v.bars, v.fps], [f.images, f.duree, f.bars, f.fps]);
+	} finally {
+		rmSync(root, { recursive: true });
+	}
+});
+
+test('vertical version: fiche found in the -motion folder beside the project, refonte.json left as it is', async () => {
+	const parent = mkdtempSync(join(tmpdir(), 'refonte-9x16-'));
+	const cwd = process.cwd();
+	const log = console.log;
+	try {
+		const root = project(join(parent, 'demo-youtube'));
+		const motion = join(parent, 'demo-motion');
+		const other = join(parent, 'autre-motion');
+		for (const m of [motion, other]) {
+			mkdirSync(join(m, 'videos'), { recursive: true });
+			writeFileSync(join(m, 'theme.css'), '');
+		}
+		const before = readFileSync(join(root, 'refonte.json'), 'utf8');
+		process.chdir(root);
+		console.log = () => {};
+		await sequence('sequence', { _: ['seq-9x16', 'fiche'] });
+		const v = JSON.parse(readFileSync(join(motion, 'fiches', 'seq-9x16.json'), 'utf8'));
+		assert.equal(v.nom, 'seq-9x16');
+		assert.deepEqual(v.parties.map((p) => p.fin), [58, 101, 150]);
+		// --motion for a vertical version is used, not kept.
+		await sequence('sequence', { _: ['seq-9x16', 'fiche'], motion: other });
+		assert.ok(existsSync(join(other, 'fiches', 'seq-9x16.json')));
+		assert.equal(readFileSync(join(root, 'refonte.json'), 'utf8'), before);
+		// The sequence itself still keeps its --motion in refonte.json, as before.
+		await sequence('sequence', { _: ['seq', 'fiche'], motion: other });
+		assert.equal(JSON.parse(readFileSync(join(root, 'refonte.json'), 'utf8')).motion.projet, '../autre-motion');
+	} finally {
+		console.log = log;
+		process.chdir(cwd);
+		rmSync(parent, { recursive: true });
 	}
 });

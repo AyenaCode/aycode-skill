@@ -1,11 +1,14 @@
 // sequence: one animated sequence of the video, made as a page of the motion project (pub-video) and cut into
 // parts at the boundaries of its lines ([motion <nom>-1], [motion <nom>-2]… in script.md). « fiche » writes what
 // the page needs to follow the voice; « finir » renders the page, cuts it, measures each part and notes it, now or
-// through the render queue of the motion project (« finir --fond », « statut »).
+// through the render queue of the motion project (« finir --fond », « statut »). A sequence named <nom>-9x16 is the
+// vertical version of <nom>, for the Shorts that video-verticale cuts from the published video: same parts, same
+// times, a 1080×1920 page, parts in motion/<nom>-9x16-<n>.mp4, and nothing written into refonte.json or brief.md.
 import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
+import { projetMotion } from '../../../../shared/atelier.mjs';
 import { SR, decode, rmsDb } from '../../../../shared/dsp.mjs';
 import { CUT_DB } from '../../../../shared/audio.mjs';
 import { exportsOf } from '../../../../shared/esm.mjs';
@@ -28,7 +31,25 @@ refonte-youtube sequence <nom> finir [--fond]
     --fond : met la séquence dans la file de rendus du projet motion et rend la main tout de suite ; les rendus passent
     un par un, sans modèle (journal : <motion>/render/file.log).
 refonte-youtube sequence statut
-    Une ligne par séquence, son dernier rendu : en attente, en cours, fait (avec « OK … » ou ses lignes « DÉFAUT … »), ou ÉCHEC.`;
+    Une ligne par séquence, son dernier rendu : en attente, en cours, fait (avec « OK … » ou ses lignes « DÉFAUT … »), ou ÉCHEC.
+refonte-youtube sequence <nom>-9x16 fiche | finir [--fond]
+    La version verticale (1080×1920) de la séquence <nom>, pour les Shorts : mêmes parties et mêmes temps, sans mot fort,
+    la bande des sous-titres de video-verticale (y 1180–1440) à laisser libre. finir découpe dans motion/<nom>-9x16-<n>.mp4.
+    Elle n'écrit ni dans refonte.json ni dans brief.md. Sans --motion, le projet motion est celui de refonte.json, sinon
+    le dossier voisin qui finit par -motion.`;
+
+// The vertical version of a sequence: its name ends with this.
+const VERTICAL = '-9x16';
+// The band video-verticale's subtitles take on a 1080×1920 frame (centre at 0.68 of the height): the page keeps it free.
+export const BANDE_SOUS_TITRES = { haut: 1180, bas: 1440 };
+// « intro-9x16 » → « intro »; null for a sequence that is not a vertical version.
+export const baseOf = (nom) => (nom.endsWith(VERTICAL) && nom.length > VERTICAL.length ? nom.slice(0, -VERTICAL.length) : null);
+
+// The fiche of the vertical version, from the fiche of the sequence: the same parts, frames and words, a 1080×1920
+// page, no keyword (the subtitles carry the words), and the subtitle band as the zone to keep free.
+export function ficheVerticale(fiche) {
+	return { ...fiche, nom: `${fiche.nom}${VERTICAL}`, largeur: 1080, hauteur: 1920, zoneMots: { ...BANDE_SOUS_TITRES }, parties: fiche.parties.map((p) => ({ ...p, motsForts: [] })) };
+}
 
 // A refonte sequence has no music: its beat grid only counts its length.
 const BPM = 120;
@@ -136,20 +157,21 @@ export function ficheText(fiche, assets) {
 }
 
 // The motion project: given once with --motion, then read from refonte.json (kept relative, so a copied pair of
-// projects still points at its own motion project).
-function motionProject(root, cfg, asked) {
+// projects still points at its own motion project), else the -motion folder beside the project. `save: false` leaves
+// refonte.json as it is: a published video's project is only read by its vertical versions.
+function motionProject(root, cfg, asked, { save = true } = {}) {
 	if (asked && asked !== true) {
 		const dir = resolve(String(asked));
 		if (!existsSync(join(dir, 'videos')) || !existsSync(join(dir, 'theme.css'))) throw new Error(`${dir} n'est pas un projet pub-video (il lui faut videos/ et theme.css).`);
 		const rel = relative(root, dir);
-		if (cfg.motion?.projet !== rel) {
+		if (save && cfg.motion?.projet !== rel) {
 			cfg.motion = { ...cfg.motion, projet: rel };
 			saveConfig(root, cfg);
 		}
 		return dir;
 	}
-	if (!cfg.motion?.projet) throw new Error('donne le projet pub-video des séquences : --motion <dossier> (gardé ensuite dans refonte.json).');
-	const dir = resolve(root, cfg.motion.projet);
+	const dir = projetMotion(root, cfg);
+	if (!dir) throw new Error('donne le projet pub-video des séquences : --motion <dossier> (gardé ensuite dans refonte.json).');
 	if (!existsSync(dir)) throw new Error(`le projet motion ${dir} (refonte.json, motion.projet) n'existe pas : redonne-le avec --motion <dossier>.`);
 	return dir;
 }
@@ -271,9 +293,11 @@ function readFiche(motion, nom) {
 }
 
 async function finir(root, cfg, nom, motion) {
+	// A vertical version follows the lines of its sequence: the timeline is read under the base name.
+	const base = baseOf(nom) ?? nom;
 	const fiche = readFiche(motion, nom);
 	const bornes = (f) => [0, ...f.parties.map((p) => p.fin)].join(' ');
-	const before = (await currentFiche(root, cfg, nom)).fiche;
+	const before = (await currentFiche(root, cfg, base)).fiche;
 	if (bornes(before) !== bornes(fiche)) throw new Error(`la fiche de ${nom} ne suit plus script.md (images ${bornes(fiche)} → ${bornes(before)}) : relance « refonte-youtube sequence ${nom} fiche » et recale la page.`);
 
 	const pv = await pubVideo();
@@ -287,16 +311,17 @@ async function finir(root, cfg, nom, motion) {
 	await mkdir(join(root, 'motion'), { recursive: true });
 	const list = defects(fiche, await cutAndMeasure(fiche, src, join(root, 'motion')));
 	// The parts as `plan` now places them: same lengths as the fiche, and no alert on their lines.
-	const { tl } = await currentFiche(root, cfg, nom);
-	for (const { it, n } of partsOf(tl, nom)) {
+	const { tl } = await currentFiche(root, cfg, base);
+	for (const { it, n } of partsOf(tl, base)) {
 		const p = fiche.parties.find((q) => q.n === n);
 		const t = p.debut / fiche.fps;
 		if (it.frames !== p.fin - p.debut) list.push({ t, partie: `${nom}-${n}`, cause: `plan lui donne ${it.frames} images, la fiche ${p.fin - p.debut}` });
 		for (const note of it.notes) list.push({ t, partie: `${nom}-${n}`, cause: `plan : ${note}` });
 	}
 
+	// The published video's brief.md stays as it is: the extracts brief takes the vertical version's result line.
 	const brief = join(root, 'brief.md');
-	if (existsSync(brief)) {
+	if (existsSync(brief) && base === nom) {
 		const sizes = fiche.parties.map((p) => p.fin - p.debut).join(' · ');
 		const verdict = list.length ? `${list.length} défaut(s) : ${list.map((d) => `${d.cause} (${d.partie})`).join(' ; ')}` : 'OK';
 		const line = `- **${nom}** — finie le ${new Date().toISOString().slice(0, 10)} : ${fiche.parties.length} parties (${sizes} images), ${fmt(fiche.duree, 2)} s, motion/${nom}-1…${fiche.parties.length}.mp4 ; ${verdict}`;
@@ -406,24 +431,27 @@ export default async function (_cmd, a) {
 	const root = projectRoot();
 	const cfg = loadConfig(root);
 	if (nom === 'statut') return console.log(statusLines(queueDir(motionProject(root, cfg, a.motion))).join('\n'));
-	// The runner started by « finir --fond ».
+	// The runner started by « finir --fond ». It only reads where the queue is: « fiche » already kept the motion project.
 	if (nom === 'file') {
-		return runQueue(queueDir(motionProject(root, cfg, a.motion)), (job) => {
+		return runQueue(queueDir(motionProject(root, cfg, a.motion, { save: false })), (job) => {
 			const c = loadConfig(job.projet);
 			return finir(job.projet, c, job.nom, motionProject(job.projet, c));
 		});
 	}
 	if (!/^[\p{L}\p{N}_-]+$/u.test(nom)) throw new Error(`nom de séquence « ${nom} » : lettres, chiffres, - et _ seulement.`);
+	const base = baseOf(nom);
 	if (action === 'fiche') {
-		const motion = motionProject(root, cfg, a.motion);
-		const { fiche } = await currentFiche(root, cfg, nom);
+		const motion = motionProject(root, cfg, a.motion, { save: !base });
+		const { fiche: own } = await currentFiche(root, cfg, base ?? nom);
+		const fiche = base ? ficheVerticale(own) : own;
 		await mkdir(join(motion, 'fiches'), { recursive: true });
 		writeJson(join(motion, 'fiches', `${nom}.json`), fiche);
-		console.log(`Fiche ${nom} → ${relative(process.cwd(), join(motion, 'fiches', `${nom}.json`))}\n${ficheText(fiche, assetIndex(motion))}`);
+		const band = base ? `\nVersion 9:16 : laisse libre de tout texte la bande des sous-titres, y ${BANDE_SOUS_TITRES.haut}–${BANDE_SOUS_TITRES.bas}.` : '';
+		console.log(`Fiche ${nom} → ${relative(process.cwd(), join(motion, 'fiches', `${nom}.json`))}\n${ficheText(fiche, assetIndex(motion))}${band}`);
 		return;
 	}
 	if (action === 'finir' && a.fond) {
-		const motion = motionProject(root, cfg, a.motion);
+		const motion = motionProject(root, cfg, a.motion, { save: !base });
 		readFiche(motion, nom);
 		const dir = queueDir(motion);
 		addJob(dir, nom, root);
@@ -433,7 +461,7 @@ export default async function (_cmd, a) {
 		return;
 	}
 	if (action === 'finir') {
-		const lines = await finir(root, cfg, nom, motionProject(root, cfg, a.motion));
+		const lines = await finir(root, cfg, nom, motionProject(root, cfg, a.motion, { save: !base }));
 		console.log(lines.join('\n'));
 		if (lines[0].startsWith('DÉFAUT')) process.exitCode = 1;
 		return;
