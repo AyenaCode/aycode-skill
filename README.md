@@ -38,13 +38,15 @@ Les skills s'appellent ensuite avec `/aycode:<skill>`, par exemple `/aycode:pent
 
 Pour recevoir les mises à jour, active la mise à jour automatique dans `/plugin` > Marketplaces > `aycode`. Sinon, lance `claude plugin update aycode@aycode`.
 
+Dans Claude Code, installe le plugin plutôt que `npx skills` : seul le plugin livre le dossier commun `shared/` et l'agent `verifier`. Si tu as déjà installé les skills avec `npx skills`, retire-les d'abord (`npx skills remove -g <skills>`), sinon chaque skill apparaît deux fois.
+
 ### Autres agents de code (Codex, Cursor, OpenCode…)
 
 ```bash
 npx skills add AyenaCode/aycode-skill
 ```
 
-Ajoute `-g` pour tous tes projets, ou `--skill pentester` pour un seul skill. Les skills vidéo sont faits pour Claude Code : ailleurs, lance toi-même leur `install.sh` avant le premier usage.
+Ajoute `-g` pour tous tes projets, ou `--skill pentester` pour un seul skill. Les skills vidéo sont faits pour Claude Code : ailleurs, lance toi-même leur `install.sh` avant le premier usage. `npx skills` n'installe pas le dossier commun `shared/`, sans lequel les skills vidéo ne marchent pas : copie celui du dépôt à côté du dossier `skills/` où ils sont installés (`~/.agents/shared` avec `-g`).
 
 ## build et planner
 
