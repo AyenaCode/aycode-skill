@@ -1,0 +1,35 @@
+/* Texts shared by hand-written pages (gestes.js), first the sequences of a refonte-youtube video: the accent sticker
+   (DÉFI, RETIENS…), the big words, the question mark. A page sets their size and keeps its own overrides after this file. */
+.sticker {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	gap: 14px;
+	padding: 6px 30px 10px;
+	border-radius: 22px;
+	background: var(--accent);
+	color: var(--brand-ink);
+	font-family: var(--font-display);
+	font-weight: 800;
+	font-size: 56px;
+	line-height: 1.05;
+	letter-spacing: 0.03em;
+	white-space: nowrap;
+	box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.8);
+}
+.gros {
+	font-family: var(--font-display);
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+	line-height: 1;
+	color: #ffffff;
+}
+/* A big question mark in the accent: texte(el, 'point-q', '?', cx, y, { fontSize: '230px' }). */
+.point-q {
+	font-family: var(--font-display);
+	font-weight: 800;
+	line-height: 1;
+	color: var(--accent);
+	text-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+}

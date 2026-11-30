@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8" />
+<title>__TITLE__</title>
+<link rel="stylesheet" href="/engine/base.css" />
+<link rel="stylesheet" href="/engine/gestes.css" />
+<link rel="stylesheet" href="../theme.css" />
+<style>
+/* Sequence « __NOM__ » of a refonte-youtube video. Storyboard: what each part shows, and why, in a few lines.
+   While a keyword shows, its band of the frame stays empty (y __ZONE__ at most). */
+.stage { background: var(--bg); }
+.scene { overflow: visible; }
+</style>
+</head>
+<body>
+<script type="application/json" id="fiche">__FICHE__</script>
+<script type="module">
+import { setup } from '/engine/engine.js';
+import * as K from '/engine/kit.js';
+import { animateur, placer, sequence, texte, sol, halo, coche, bulle, fleche } from '/engine/gestes.js';
+__IMPORTS__
+const { gsap, scene, cue, rnd, h, done, W, H, DURATION } = await setup({
+	format: '__FORMAT__',
+	fps: __FPS__,
+	bpm: 120, // no music: the beat grid only counts the length
+	bars: __BARS__,
+	safe: 'universal',
+	music: null // the video's voice and music play over the sequence
+});
+// P: the part boundaries (seconds). mot('words'): the second the voice says them, written as the fiche shows them.
+const { P, mot, couleurs } = sequence();
+const SOL = __SOL__; // the floor line, above the keyword band
+
+__SCENES__
+await done();
+</script>
+</body>
+</html>

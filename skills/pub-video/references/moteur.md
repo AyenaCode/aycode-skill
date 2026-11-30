@@ -4,6 +4,8 @@ Une vidéo est une page `videos/<nom>.html`. Elle déclare des scènes sur une t
 
 Un exemple complet qui utilise chaque brique : `pub-video doctor` affiche le dossier du skill, et sa démo est dans `demo/videos/demo.html`. C'est une démonstration technique d'un produit inventé. Lis-la pour la syntaxe, pas pour le style.
 
+Les gestes, les personnages et les objets qui reviennent d'une vidéo à l'autre (animateur, `placer`, bulle, coche, flèche, sol, halo) sont dans [`gestes.md`](gestes.md). Une séquence de vidéo `refonte-youtube` part de son squelette (`pub-video new . --fiche fiches/<nom>.json`) et lit ici seulement la section qui lui manque.
+
 ## Sommaire
 
 1. Squelette d'une page

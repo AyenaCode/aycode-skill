@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>gestes · essai</title>
+<link rel="stylesheet" href="/engine/base.css" />
+<link rel="stylesheet" href="/engine/gestes.css" />
+<link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+<script type="application/json" id="fiche">{"nom":"gestes","fps":30,"largeur":1920,"hauteur":1080,"images":90,"bars":2,"zoneMots":{"haut":880,"bas":1013},"style":{"fond":"#0B0C10","accent":"#FFD60A","texte":"#FFFFFF","texte_sur_accent":"#111111","police":"X"},"parties":[{"n":1,"debut":0,"fin":45,"mots":[{"t":"Il","a":0.2},{"t":"pose","a":0.4},{"t":"dix","a":0.8}],"motsForts":[],"coupeFranche":false},{"n":2,"debut":45,"fin":90,"mots":[{"t":"puis","a":1.6},{"t":"dix","a":2.2},{"t":"questions.","a":2.5}],"motsForts":[],"coupeFranche":true}]}</script>
+<script type="module">
+// Every object and gesture of gestes.js once; what the test reads goes in window.ESSAI.
+import { setup } from '/engine/engine.js';
+import { animateur, placer, sequence, texte, sol, halo, coche, bulle, fleche } from '/engine/gestes.js';
+
+const { scene, done } = await setup({ format: '16:9', bars: 2, music: null });
+const { P, mot, couleurs } = sequence();
+const perso = { svg: '<svg viewBox="0 0 100 200" width="100%" height="100%"><rect x="20" y="20" width="60" height="170" fill="#36C36C"/></svg>', w: 100, h: 200, pieds: [40, 190], membres: () => ({}) };
+const essai = { P, couleurs, mots: [mot('dix'), mot('dix', 2), mot('dix questions'), mot('Il pose')] };
+try {
+	mot('absent');
+} catch (e) {
+	essai.absent = e.message;
+}
+scene('essai', 0, 4, (el, s) => {
+	const { va, oscille, tasse, trace } = animateur(s);
+	essai.halo = halo(el).className;
+	essai.sol = sol(el, 820).dataset.deco;
+	const t = texte(el, 'sticker', 'RETIENS', 960, 92);
+	const r = t.getBoundingClientRect();
+	essai.texte = [Math.round(r.left + r.width / 2), r.top]; // offsetWidth is whole pixels
+	const droit = placer(el, perso, [500, 820], 2);
+	const gauche = placer(el, perso, [1400, 820], 2, true);
+	essai.pieds = [droit.pt(40, 190), gauche.pt(40, 190), gauche.pt(80, 190)];
+	essai.coche = [coche(64).includes('<circle'), coche(64, { fond: '#FFD60A' }).includes('<circle')];
+	const b = bulle(el, 200, 200, 300, 120, [[[60, 120], [100, 120], [40, 170]]], { stroke: '#111111' });
+	essai.bulle = [b.dans.dataset.deco, b.dans.querySelectorAll('.pointe').length];
+	const f = fleche(el, [900, 440], [1300, 600]);
+	essai.fleche = [f.corps.getAttribute('d').startsWith('M900.0 440.0Q'), f.pointe.getAttribute('d').includes('L1300.0 600.0L')];
+	trace([f.corps], 0.5, 0.2);
+	const o = h2(el, 'o');
+	oscille(o, { rotation: 12 }, 1, { dur: 0.1, fois: 2 });
+	const q = h2(el, 'q');
+	tasse(q, 2, { k: 0.8, dur: 0.1, retour: 0.3 });
+	va(q, { x: 50 }, 3, 0.2);
+	window.CIBLES = { o, q, corps: f.corps };
+});
+function h2(el, id) {
+	const d = document.createElement('div');
+	d.className = 'abs';
+	d.id = id;
+	Object.assign(d.style, { left: '100px', top: '600px', width: '80px', height: '80px', background: '#888888' });
+	el.appendChild(d);
+	return d;
+}
+window.ESSAI = essai;
+await done();
+</script>
+</body>
+</html>

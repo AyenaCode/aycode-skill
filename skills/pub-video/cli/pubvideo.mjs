@@ -4,7 +4,7 @@ import { parseArgs, fail } from './lib/util.mjs';
 
 const COMMANDS = {
 	doctor: ['doctor.mjs', 'vérifie les outils installés (ajoute --selftest pour un rendu d’essai)'],
-	new: ['new.mjs', 'new <dossier> : crée un projet de pub'],
+	new: ['new.mjs', 'new <dossier> : crée un projet de pub ; --fiche : squelette d’une séquence refonte-youtube'],
 	capture: ['capture.mjs', 'capture <url…> : captures d’écran en lecture seule + couleurs, polices, textes du site'],
 	font: ['font.mjs', 'font "<famille>" : télécharge une police Google Fonts dans assets/fonts'],
 	ref: ['ref.mjs', 'ref <url|fichier> : analyse une vidéo de référence (rythme, plans, texte parlé)'],
@@ -12,7 +12,7 @@ const COMMANDS = {
 	sfx: ['sfxcmd.mjs', 'sfx list|get : bruitages disponibles, ou téléchargement d’un vrai bruitage'],
 	stills: ['view.mjs', 'stills <vidéo> <t1,t2,…> : images fixes à ces secondes'],
 	sheet: ['view.mjs', 'sheet <vidéo> [--scenes|--transitions|--every 0.5|--times …] : planche de contrôle'],
-	check: ['check.mjs', 'check <vidéo> : contrôles automatiques (zones sûres, lisibilité, déterminisme…)'],
+	check: ['check.mjs', 'check <vidéo> : contrôles automatiques (zones sûres, lisibilité, déterminisme… ; avec une fiche : mots forts, son aux coupes)'],
 	preview: ['build.mjs', 'preview <vidéo> : rendu rapide demi-taille avec le son'],
 	build: ['build.mjs', 'build <vidéo> : rendu final, son, mastering, export'],
 	voice: ['voice.mjs', 'voice check|guide|profils|synth|mix : durée des répliques, guide d’enregistrement, voix de synthèse, mixage'],
