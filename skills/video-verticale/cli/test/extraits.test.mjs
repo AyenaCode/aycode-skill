@@ -1,4 +1,4 @@
-// video-verticale extraits: which local project made a published video, and reading yt-dlp's answer.
+// video-verticale short: which local project made a published video, and reading yt-dlp's answer.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -141,5 +141,5 @@ test('couper: --de or --a given without a value shows the usage, never line 1', 
 		console.log = log;
 	}
 	assert.equal(out.length, 2);
-	for (const m of out) assert.match(m, /^video-verticale extraits new/);
+	for (const m of out) assert.match(m, /^video-verticale short new/);
 });

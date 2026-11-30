@@ -2,7 +2,7 @@
 
 But : 3 à 5 Shorts de 30 à 60 s. Chacun est un moment de la vidéo qui se comprend seul et dont la première phrase accroche dès la première seconde. On ne prend des extraits que des vidéos de l'utilisateur.
 
-Deux cas, que `extraits new` décide :
+Deux cas, que `short new` décide :
 
 - **Projet retrouvé** : la vidéo a été fabriquée sur ce PC par `refonte-youtube`, pour la vidéo du jour de `publish-youtube` ou pour une refonte. On repart de ses fichiers. Lis aussi la section « Projet retrouvé » en fin de fichier.
 - **Vidéo introuvable** : `montage-youtube` la transcrit, chaque moment se coupe entre deux mots, puis se recadre.
@@ -24,10 +24,10 @@ L'étape 0 du `SKILL.md`. Pour un lien, il faut `yt-dlp` : `doctor` le marque `-
 
 ## E1. Retrouver la vidéo
 
-Depuis l'atelier : `video-verticale extraits new projets/<sujet>-extraits <fichier | lien>`. `<sujet>` est un mot-clé court, en minuscules, sans espace. La commande dit l'un de ces trois cas :
+Depuis l'atelier : `video-verticale short new projets/<sujet>-extraits <fichier | lien>`. `<sujet>` est un mot-clé court, en minuscules, sans espace. La commande dit l'un de ces trois cas :
 
 - **Projet retrouvé** : suis la section « Projet retrouvé ».
-- **À CONFIRMER** : seule la durée correspond. Demande à l'utilisateur si la vidéo est bien celle du projet nommé. S'il répond non, efface le dossier des extraits et refais `extraits new` avec `--projet aucun`.
+- **À CONFIRMER** : seule la durée correspond. Demande à l'utilisateur si la vidéo est bien celle du projet nommé. S'il répond non, efface le dossier des extraits et refais `short new` avec `--projet aucun`.
 - **Introuvable** : lance les deux commandes que `new` affiche, `montage-youtube new` puis `montage-youtube analyse`. Elles prennent plusieurs minutes pour une vidéo de 10 min : lance-les en arrière-plan.
   - Seules ces deux commandes de `montage-youtube` servent. Elles écrivent `montage/montage.md`, la vidéo phrase par phrase avec ses temps (`P001`, `P002`…), et la planche `montage/work/rush-1_planche.png`.
   - Le mode « visage » ou « écran » qu'annonce `analyse` ne décide pas du cadrage : une vidéo en motion design y passe pour « visage ».
@@ -76,7 +76,7 @@ Pour une vidéo introuvable, coche la case avec « sans objet ». Pour un projet
 Pour chaque moment, depuis le dossier des extraits :
 
 ```
-video-verticale extraits couper <n> --de P012 --a P019 [--cadre flou | 0.5]
+video-verticale short couper <n> --de P012 --a P019 [--cadre flou | 0.5]
 ```
 
 La coupe va dans `coupes/<n>.mp4`, en 1080 × 1920, et sa planche dans `coupes/<n>-planche.png`, avec une image toutes les 2 s. Coupe d'abord avec `flou`, la valeur par défaut, puis ouvre la planche : l'image entière s'y voit au centre. Choisis ensuite le cadrage, un seul par moment :
@@ -151,7 +151,7 @@ La vidéo a son projet `refonte-youtube` (`projets/<date>-<sujet>-youtube` ou `p
   - `finir --fond` met la séquence dans la file de rendus. Suis-la avec `refonte-youtube sequence statut`, lancé sans `--motion`.
   - Recopie sa ligne dans « Séquences 9:16 ».
   - Une séquence sans version 9:16 passe entière sur fond flou, et `couper` le signale. Garde-la ainsi seulement si l'utilisateur le préfère, et note-le.
-- **E5, couper** : `video-verticale extraits couper <n> --de <réplique> --a <réplique>`.
+- **E5, couper** : `video-verticale short couper <n> --de <réplique> --a <réplique>`.
   - `refonte-youtube vertical` refait le passage en 1080 × 1920 depuis les fichiers du projet : les séquences dans leur version 9:16, les autres images entières sur fond flou, les captures hautes en défilement, les cartons sur leur fond uni.
   - Il n'incruste aucun texte et ne met pas de musique. Le son est la voix, avec les bruitages des séquences.
   - La voix seule va dans `coupes/<n>_voix.wav`.

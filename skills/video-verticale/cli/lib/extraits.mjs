@@ -10,13 +10,13 @@ import { infos, telecharger } from '../../../../shared/ytdlp.mjs';
 import { dur, ffmpeg, fmt, outputRate, probe, rateOf, readJson, run, SKILL, tc, writeJson } from './util.mjs';
 
 export const booleans = ['help'];
-const HELP = `video-verticale extraits new <dossier> <fichier | lien> [--projet <dossier>] [--projets projets] [--cookies cookies.txt] [--lang fr]
+const HELP = `video-verticale short new <dossier> <fichier | lien> [--projet <dossier>] [--projets projets] [--cookies cookies.txt] [--lang fr]
     Crée le dossier des extraits : extraits.json, brief.md (la liste des moments à remplir), coupes/.
     Cherche d'abord le projet refonte-youtube qui a fabriqué la vidéo sur ce PC, dans --projets (par défaut projets/ du
     dossier courant) : la vidéo exportée elle-même, sa copie dans exports/<vidéo>/, ou une durée à 1 s près (à confirmer
     avec l'utilisateur). --projet : ce projet-là, sans chercher ; --projet aucun : la vidéo sans son projet.
     Sans projet, un lien est téléchargé (yt-dlp, 1080p au plus) dans <dossier>/source/ ; un fichier est lu sur place.
-video-verticale extraits couper <n> --de <P012 | 1:12.4> --a <P019 | 2:05> [--cadre flou | 0.5]
+video-verticale short couper <n> --de <P012 | 1:12.4> --a <P019 | 2:05> [--cadre flou | 0.5]
     Depuis le dossier des extraits. Coupe le moment n° <n> → coupes/<n>.mp4, en 1080×1920, cadrage compris, et sa
     planche (une image toutes les 2 s, avec son temps) → coupes/<n>-planche.png, à ouvrir pour juger le cadrage.
     Vidéo sans projet : --de et --a sont des phrases de montage/montage.md (ou des temps), et la coupe tombe entre deux
@@ -65,7 +65,7 @@ export function bornes(phrases, de, a, duree) {
 function racine(start = process.cwd()) {
 	for (let d = resolve(start); ; d = dirname(d)) {
 		if (existsSync(join(d, 'extraits.json'))) return d;
-		if (dirname(d) === d) throw new Error('aucun dossier d’extraits ici : crée-le avec « video-verticale extraits new », puis lance la commande depuis ce dossier.');
+		if (dirname(d) === d) throw new Error('aucun dossier d’extraits ici : crée-le avec « video-verticale short new », puis lance la commande depuis ce dossier.');
 	}
 }
 
@@ -236,5 +236,5 @@ export default async function (_cmd, a) {
 	if (a.help || !action) return console.log(HELP);
 	if (action === 'new') return creer(a);
 	if (action === 'couper') return couper(a);
-	throw new Error(`« extraits ${action} » : l’action est new ou couper.`);
+	throw new Error(`« short ${action} » : l’action est new ou couper.`);
 }

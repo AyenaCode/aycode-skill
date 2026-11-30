@@ -11,7 +11,7 @@ const COMMANDS = {
 	build: ['render.mjs', 'build : export final 1080×1920'],
 	planche: ['view.mjs', 'planche [--every 1] : planche d’images du rendu'],
 	check: ['check.mjs', 'check : contrôles (format, durée, niveau, zone sûre, police, accroche)'],
-	extraits: ['extraits.mjs', 'extraits new|couper : des Shorts tirés d’une vidéo YouTube déjà publiée'],
+	short: ['extraits.mjs', 'short new|couper : des Shorts tirés d’une vidéo YouTube déjà publiée'],
 	help: [null, 'cette aide']
 };
 
