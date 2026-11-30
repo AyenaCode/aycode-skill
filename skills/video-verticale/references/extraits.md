@@ -156,6 +156,7 @@ La vidéo a son projet `refonte-youtube` (`projets/<date>-<sujet>-youtube` ou `p
   - Il n'incruste aucun texte et ne met pas de musique. Le son est la voix, avec les bruitages des séquences.
   - La voix seule va dans `coupes/<n>_voix.wav`.
   - `--cadre` ne sert pas. Regarde la planche, puis écris « 9:16 » dans « Cadre », ou « 9:16 et flou » quand des plans passent sur fond flou.
+  - Une capture d'écran très large devient, sur fond flou, une bande de texte trop petite pour se lire. Si la planche en montre une qui porte le propos, préfère un moment sans elle ou dis-le à l'utilisateur.
 - **E6, habiller** : lance la ligne que `couper` affiche, `video-verticale new … --voix coupes/<n>_voix.wav`, pour que la transcription lise la voix seule.
   - La coupe n'a pas de musique : choisis-en une comme d'habitude (`habillage.md`, section « Musique »), de 12 à 20 LU sous la voix.
   - Les bruitages des séquences y sont déjà : ajoutes-en peu.
