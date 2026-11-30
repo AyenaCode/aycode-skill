@@ -15,5 +15,10 @@ ln -sfn "$SKILL/cli/video-verticale.mjs" "$BIN/video-verticale"
 for s in montage-youtube pub-video; do
 	if [ -f "$SKILL/../$s/install.sh" ]; then bash "$SKILL/../$s/install.sh" || true; fi
 done
+# refonte-youtube (Shorts from a video made on this computer): its command only, since its own install.sh runs this one.
+if [ -f "$SKILL/../refonte-youtube/cli/refonte-youtube.mjs" ]; then
+	REFONTE="$(cd "$SKILL/../refonte-youtube" && pwd)/cli/refonte-youtube.mjs"
+	chmod +x "$REFONTE" && ln -sfn "$REFONTE" "$BIN/refonte-youtube"
+fi
 case ":$PATH:" in *":$BIN:"*) ;; *) echo "Ajoute $BIN à ton PATH pour appeler « video-verticale » directement." ;; esac
 "$BIN/video-verticale" doctor

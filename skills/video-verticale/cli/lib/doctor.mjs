@@ -35,14 +35,15 @@ export default async function (_cmd, a) {
 	add(!!wh, 'whisper.cpp (transcription)', wh ? `${wh.bin} · ${wh.model.split('/').pop()}` : '', 'Lance « montage-youtube doctor » : il dit comment l’installer.');
 	for (const s of ['montage-youtube', 'pub-video']) add(!!(await which(s)), `commande ${s}`, 'dans le PATH', `Lance : bash ${join(SKILL, '..', s, 'install.sh')} (plugin aycode complet).`);
 	add(!!(await which('video-verticale')), 'commande video-verticale', 'dans le PATH', `Lance : bash ${join(SKILL, 'install.sh')}`);
-	// Needed only for extracts of a video given by its link.
+	// Needed only for Shorts cut from a published video: one made on this computer, or one given by its link.
+	add(!!(await which('refonte-youtube')), 'commande refonte-youtube (extraits d’une vidéo faite sur ce PC)', 'dans le PATH', `Lance : bash ${join(SKILL, 'install.sh')} (plugin aycode complet).`, true);
 	add(!!(await which('yt-dlp')), 'yt-dlp (vidéo donnée par un lien)', 'installé', 'Pour un lien : https://github.com/yt-dlp/yt-dlp (sinon, donne le fichier vidéo).', true);
 
 	const w = Math.max(...rows.map((r) => r[1].length));
 	for (const [s, n, d] of rows) console.log(`${s} ${n.padEnd(w)}  ${d ?? ''}`);
 	console.log(`\nDossier du skill      : ${SKILL}`);
 	// The next steps read their references: say where they are.
-	for (const s of ['montage-youtube', 'pub-video']) {
+	for (const s of ['montage-youtube', 'pub-video', 'refonte-youtube']) {
 		const dir = resolve(SKILL, '..', s);
 		if (existsSync(join(dir, 'SKILL.md'))) console.log(`Skill ${s.padEnd(16)}: ${dir}${s === 'pub-video' ? ' (branche sujet : lance aussi « pub-video doctor »)' : ''}`);
 	}

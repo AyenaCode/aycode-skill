@@ -6,6 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { buildAss } from './ass.mjs';
 import { mixAll } from './audio.mjs';
+import { flou } from '../../../../shared/cadre.mjs';
 import { syllables } from '../../../../shared/parole.mjs';
 import { checkFont } from './police.mjs';
 import { loadScript } from './script.mjs';
@@ -25,10 +26,16 @@ refonte-youtube build              export final → exports/<nom>.mp4, <nom>.srt
 const CLIP_VERSION = 1;
 const ffColor = (c) => `0x${String(c).replace(/^#/, '')}`;
 
+// A picture fitted whole into the frame: on the video's background colour, or (o.flou, for a 9:16 Short) at the
+// frame's width on a blurred copy of itself.
+export function fitFilter(o) {
+	return o.flou ? flou(o.w, o.h) : `scale=${o.w}:${o.h}:force_original_aspect_ratio=decrease,pad=${o.w}:${o.h}:(ow-iw)/2:(oh-ih)/2:color=${ffColor(o.fond)},setsar=1`;
+}
+
 // One piece → one clip of exactly `frames` images at the output size and rate, without sound.
-async function renderPiece(p, o, out) {
+export async function renderPiece(p, o, out) {
 	const { w, h, F, final } = o;
-	const fit = `scale=${w}:${h}:force_original_aspect_ratio=decrease,pad=${w}:${h}:(ow-iw)/2:(oh-ih)/2:color=${ffColor(o.fond)},setsar=1`;
+	const fit = fitFilter(o);
 	// Slow push-in from 1 to k over the clip, eased, on a picture upscaled twice so the move does not shake.
 	const zoom = p.zoom && p.zoom.k > 1.001
 		? [`scale=${w * 2}:${h * 2}`, `zoompan=z='1+${(p.zoom.k - 1).toFixed(4)}*(1-cos(PI*min(on/${p.frames},1)))/2':x='(iw-iw/zoom)*${p.zoom.x}':y='(ih-ih/zoom)*${p.zoom.y}':d=1:s=${w}x${h}:fps=${F}`]
@@ -54,6 +61,53 @@ async function renderPiece(p, o, out) {
 	const enc = final ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16'] : ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28'];
 	// Same encoder settings and time scale for every clip: the concat demuxer can then join them as they are.
 	await ffmpeg([...input, '-vf', chain.join(','), '-frames:v', String(p.frames), '-an', ...enc, '-pix_fmt', 'yuv420p', '-r', String(F), '-video_track_timescale', String(F * 512), out]);
+}
+
+// One clip per piece in `clips`, rendered only when not already in the cache, then the concat list of them in `work`
+// (returned). `announce(todo)` says how many are to render before they start. A key gains `flou` only when it is set,
+// so the clips cached before it existed keep their name.
+export async function renderClips(pieces, o, clips, work, announce) {
+	await mkdir(clips, { recursive: true });
+	const files = pieces.map((p) => {
+		const mtime = p.file && existsSync(p.file) ? statSync(p.file).mtimeMs : null;
+		const key = hash({ v: CLIP_VERSION, kind: p.kind, file: p.file ?? null, mtime, ss: p.ss ?? null, len: p.len ?? null, k: p.k ?? null, frames: p.frames, zoom: p.zoom ?? null, scroll: !!p.scroll, fond: p.fond ?? o.fond, w: o.w, h: o.h, F: o.F, final: o.final, ...(o.flou ? { flou: true } : {}) });
+		return join(clips, `${key}.mp4`);
+	});
+	const todo = pieces.map((p, i) => ({ p, f: files[i] })).filter(({ f }) => !existsSync(f));
+	announce(todo.length);
+	let done = 0;
+	await pool(
+		todo.map(({ p, f }) => async () => {
+			const tmp = `${f}.part.mp4`;
+			await renderPiece(p, o, tmp);
+			await run('mv', [tmp, f]);
+			// Progress for a person at a terminal; an agent reading the output gets the summary lines only.
+			if (process.stdout.isTTY) process.stdout.write(`\r  plans rendus : ${++done}/${todo.length}${done === todo.length ? '\n' : ''}`);
+		}),
+		o.final ? 2 : 3
+	);
+	await mkdir(work, { recursive: true });
+	const list = join(work, 'liste.txt');
+	await writeFile(list, files.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join('\n') + '\n');
+	return list;
+}
+
+// Video encoder of the exports: final quality, or a fast preview.
+export function encodeArgs(final, F) {
+	return final
+		? ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-profile:v', 'high', '-bf', '2', '-g', String(Math.max(1, Math.round(F / 2))), '-pix_fmt', 'yuv420p']
+		: ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p'];
+}
+
+// What was written: frame count against the expected one, picture/sound gap, loudness. ok: within one frame.
+export async function verifyExport(out, expected, F) {
+	const pr = JSON.parse((await run('ffprobe', ['-v', 'error', '-count_packets', '-show_entries', 'stream=codec_type,nb_read_packets,duration,width,height', '-of', 'json', out])).out);
+	const v = pr.streams.find((s) => s.codec_type === 'video');
+	const au = pr.streams.find((s) => s.codec_type === 'audio');
+	const frames = Number(v.nb_read_packets);
+	const gap = au ? Math.abs(Number(v.duration) - Number(au.duration)) : 0;
+	const lv = au ? await loudness(out) : null;
+	return { v, frames, gap, lv, ok: Math.abs(frames - expected) <= 1 && gap <= 1 / F + 0.05 };
 }
 
 // Subtitles: each line in cues of two lines of 42 characters at most, timed on the voice.
@@ -113,33 +167,11 @@ export default async function (cmd, a) {
 	const even = (x) => Math.round(x / 2) * 2;
 	const o = { w: final ? tl.W : even(tl.W / 2), h: final ? tl.H : even(tl.H / 2), F, final, fond: cfg.style.fond };
 	const work = join(root, 'work', kind);
-	const clips = join(root, 'work', 'plans', kind);
-	await mkdir(clips, { recursive: true });
 	await mkdir(join(root, 'exports'), { recursive: true });
 
 	// 1. Picture: one clip per piece, rendered only if not already in the cache.
 	const pieces = tl.items.flatMap((it) => it.pieces);
-	const files = pieces.map((p) => {
-		const mtime = p.file && existsSync(p.file) ? statSync(p.file).mtimeMs : null;
-		const key = hash({ v: CLIP_VERSION, kind: p.kind, file: p.file ?? null, mtime, ss: p.ss ?? null, len: p.len ?? null, k: p.k ?? null, frames: p.frames, zoom: p.zoom ?? null, scroll: !!p.scroll, fond: p.fond ?? o.fond, w: o.w, h: o.h, F, final });
-		return join(clips, `${key}.mp4`);
-	});
-	const todo = pieces.map((p, i) => ({ p, f: files[i] })).filter(({ f }) => !existsSync(f));
-	console.log(`Rendu ${final ? 'final' : 'de l’aperçu'} : ${pieces.length} plans (${todo.length} à rendre, ${pieces.length - todo.length} en cache), ${dur(tl.duration)}…`);
-	let done = 0;
-	await pool(
-		todo.map(({ p, f }) => async () => {
-			const tmp = `${f}.part.mp4`;
-			await renderPiece(p, o, tmp);
-			await run('mv', [tmp, f]);
-			// Progress for a person at a terminal; an agent reading the output gets the summary lines only.
-			if (process.stdout.isTTY) process.stdout.write(`\r  plans rendus : ${++done}/${todo.length}${done === todo.length ? '\n' : ''}`);
-		}),
-		final ? 2 : 3
-	);
-	await mkdir(work, { recursive: true });
-	const list = join(work, 'liste.txt');
-	await writeFile(list, files.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join('\n') + '\n');
+	const list = await renderClips(pieces, o, join(root, 'work', 'plans', kind), work, (todo) => console.log(`Rendu ${final ? 'final' : 'de l’aperçu'} : ${pieces.length} plans (${todo} à rendre, ${pieces.length - todo} en cache), ${dur(tl.duration)}…`));
 
 	// 2. Texts burned in.
 	const ass = buildAss(cfg, tl);
@@ -156,20 +188,11 @@ export default async function (cmd, a) {
 	// 4. Export.
 	const out = join(root, 'exports', `${cfg.nom}${final ? '' : '_apercu'}.mp4`);
 	const vf = ass.events ? `ass=filename=${relative(root, assFile)}:fontsdir=fonts,format=yuv420p` : 'format=yuv420p';
-	const enc = final
-		? ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-profile:v', 'high', '-bf', '2', '-g', String(Math.max(1, Math.round(F / 2))), '-pix_fmt', 'yuv420p']
-		: ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p'];
 	console.log(`  assemblage : ${ass.events} texte(s) incrusté(s)${sound ? `, son mixé` : ', sans son'}…`);
-	await ffmpeg(['-f', 'concat', '-safe', '0', '-i', list, ...(sound ? ['-i', sound.file] : []), '-map', '0:v:0', ...(sound ? ['-map', '1:a:0', '-c:a', 'copy'] : ['-an']), '-vf', vf, ...enc, '-r', String(F), '-t', tl.duration.toFixed(3), '-movflags', '+faststart', out], { cwd: root });
+	await ffmpeg(['-f', 'concat', '-safe', '0', '-i', list, ...(sound ? ['-i', sound.file] : []), '-map', '0:v:0', ...(sound ? ['-map', '1:a:0', '-c:a', 'copy'] : ['-an']), '-vf', vf, ...encodeArgs(final, F), '-r', String(F), '-t', tl.duration.toFixed(3), '-movflags', '+faststart', out], { cwd: root });
 
 	// 5. Check what was written.
-	const pr = JSON.parse((await run('ffprobe', ['-v', 'error', '-count_packets', '-show_entries', 'stream=codec_type,nb_read_packets,duration,width,height', '-of', 'json', out])).out);
-	const v = pr.streams.find((s) => s.codec_type === 'video');
-	const au = pr.streams.find((s) => s.codec_type === 'audio');
-	const frames = Number(v.nb_read_packets);
-	const gap = au ? Math.abs(Number(v.duration) - Number(au.duration)) : 0;
-	const lv = au ? await loudness(out) : null;
-	const ok = Math.abs(frames - tl.frames) <= 1 && gap <= 1 / F + 0.05;
+	const { v, frames, gap, lv, ok } = await verifyExport(out, tl.frames, F);
 	writeJson(join(work, 'rapport.json'), { file: out, duration: Number(v.duration), frames, expected: tl.frames, gap, width: v.width, height: v.height, lufs: lv?.lufs ?? null, peak: lv?.peak ?? null, sound, at: new Date().toISOString() });
 
 	// 6. Subtitles and chapters, next to the final export.

@@ -6,7 +6,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { projetMotion } from '../../../../shared/atelier.mjs';
 import { flou, recadre } from '../../../../shared/cadre.mjs';
 import { infos, telecharger } from '../../../../shared/ytdlp.mjs';
-import { dur, ffmpeg, fmt, outputRate, probe, rateOf, readJson, SKILL, tc, writeJson } from './util.mjs';
+import { dur, ffmpeg, fmt, outputRate, probe, rateOf, readJson, run, SKILL, tc, which, writeJson } from './util.mjs';
 
 export const booleans = ['help'];
 const HELP = `video-verticale extraits new <dossier> <fichier | lien> [--projet <dossier>] [--projets projets] [--cookies cookies.txt] [--lang fr]
@@ -20,7 +20,10 @@ video-verticale extraits couper <n> --de <P012 | 1:12.4> --a <P019 | 2:05> [--ca
     planche (une image toutes les 2 s, avec son temps) → coupes/<n>-planche.png, à ouvrir pour juger le cadrage.
     Vidéo sans projet : --de et --a sont des phrases de montage/montage.md (ou des temps), et la coupe tombe entre deux
     mots. --cadre : flou (l'image entière au centre sur un fond flou, par défaut) ou la position de la colonne gardée,
-    de 0 (à gauche) à 1 (à droite). Le son de la vidéo est gardé, avec un fondu bref à chaque bout.`;
+    de 0 (à gauche) à 1 (à droite). Le son de la vidéo est gardé, avec un fondu bref à chaque bout.
+    Projet retrouvé : --de et --a sont des numéros de réplique (refonte-youtube plan). « refonte-youtube vertical »
+    refait le passage en 9:16 depuis les fichiers du projet, sans texte ni musique, et écrit la voix seule à côté :
+    coupes/<n>_voix.wav.`;
 
 const r3 = (x) => Math.round(x * 1000) / 1000;
 // « 1:12.4 », « 72,4 » or « 72.4 » → seconds.
@@ -70,7 +73,7 @@ async function couper(a) {
 	if (!Number.isInteger(n) || n < 1 || a.de === undefined || a.a === undefined) return console.log(HELP);
 	const dir = racine();
 	const ex = readJson(join(dir, 'extraits.json'));
-	if (ex.projet) throw new Error('vidéo d’un projet retrouvé : sa coupe passe par « refonte-youtube vertical » (pas encore branché ici).');
+	if (ex.projet) return couperProjet(dir, ex, n, a);
 	const cadre = a.cadre === undefined || a.cadre === 'flou' ? 'flou' : Number(String(a.cadre).replace(',', '.'));
 	if (cadre !== 'flou' && !(cadre >= 0 && cadre <= 1)) throw new Error('--cadre vaut flou, ou un nombre de 0 (colonne à gauche) à 1 (à droite).');
 
@@ -103,6 +106,36 @@ async function couper(a) {
 	console.log(`  début : « ${b.premiere} »\n  fin : « ${b.derniere} »`);
 	console.log(`  planche → ${planche}`);
 	console.log(`Suite : video-verticale new ${habillage} ${out}`);
+}
+
+// refonte-youtube next to this skill first (the repository, or the same install), else the one in PATH.
+async function refonteYoutube() {
+	const near = join(SKILL, '..', 'refonte-youtube', 'cli', 'refonte-youtube.mjs');
+	if (existsSync(near)) return [process.execPath, near];
+	const found = await which('refonte-youtube');
+	if (!found) throw new Error('refonte-youtube introuvable : installe le plugin aycode complet.');
+	return [found];
+}
+
+// A moment of a found project: its lines rendered again in 9:16 by refonte-youtube, from the project's own files, with
+// the voice alone beside the video. The project is only read: refonte-youtube writes in its work/ folders only.
+async function couperProjet(dir, ex, n, a) {
+	const [de, fin] = [Number(a.de), Number(a.a)];
+	if (!Number.isInteger(de) || !Number.isInteger(fin)) throw new Error('projet retrouvé : --de et --a sont des numéros de réplique, ceux de « refonte-youtube plan ».');
+	if (a.cadre !== undefined) console.log('  --cadre ne sert pas ici : chaque plan est refait en 9:16 depuis son fichier.');
+	const out = join(dir, 'coupes', `${n}.mp4`);
+	const cmd = await refonteYoutube();
+	const r = await run(cmd[0], [...cmd.slice(1), 'vertical', '--de', String(de), '--a', String(fin), '--sortie', out], { cwd: ex.projet.dossier, inherit: true });
+	if (r.code) throw new Error('refonte-youtube vertical a échoué (son message est au-dessus).');
+	const voix = out.replace(/\.mp4$/, '_voix.wav');
+	const len = (await probe(out)).duration;
+	const planche = join(dir, 'coupes', `${n}-planche.png`);
+	await planche2s(out, len, planche);
+	ex.coupes[n] = { de, a: fin, duree: len, fichier: out, voix };
+	writeJson(join(dir, 'extraits.json'), ex);
+	const habillage = join(dirname(dir), `${basename(dir).replace(/-extraits$/, '')}-extrait-${n}-vertical`);
+	console.log(`Coupe ${n} : répliques ${de} à ${fin} (${fmt(len)} s) → ${out}\n  planche → ${planche}`);
+	console.log(`Suite : video-verticale new ${habillage} ${out} --voix ${voix}`);
 }
 
 // One frame every 2 s of a cut, with its time, six per row: enough to judge the framing of a 30 to 60 s moment.

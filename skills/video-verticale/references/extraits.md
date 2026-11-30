@@ -137,3 +137,28 @@ Une seule réponse à l'utilisateur, dans sa langue, sans jargon :
 Chaque étape 9 a déjà copié ses fichiers dans `exports/<sujet>-extrait-<n>/` quand ce dossier `exports/` existe.
 
 **Fini quand** l'utilisateur a les chemins, le bilan et les réserves, et que chaque moment est « livré ».
+
+## Projet retrouvé
+
+La vidéo a son projet `refonte-youtube` (`projets/<date>-<sujet>-youtube` ou `projets/<sujet>-refonte`), et souvent son projet de séquences animées (`-motion`). Tu les lis sans rien y changer : `script.md`, `refonte.json`, `brief.md`, `voix/` et les exports restent tels quels. Les commandes ci-dessous y ajoutent seulement des fichiers dont le chemin contient `9x16` ou `vertical`. Le dossier de `refonte-youtube` est celui qu'affiche `video-verticale doctor`.
+
+- **E2, la liste** : lance `refonte-youtube plan` depuis le projet. Il donne chaque réplique avec son numéro, son début, ce qui est à l'écran et son texte, ainsi que les chapitres.
+  - Points de coupe : les fins de réplique et les chapitres (`exports/<nom>_chapitres.txt`).
+  - Texte exact : `script.md`. Le `.srt` ne sert qu'au texte, parce que ses temps sont estimés.
+  - Faits : « Faits vérifiés » du `brief.md` du projet. Ils confirment un chiffre ou un nom ; le titre d'accroche, lui, ne dit que ce que dit la vidéo.
+  - Un moment va d'une réplique à une autre : note-le `r12 → r19`, avec les temps.
+- **E4, les séquences en 9:16** : chaque séquence animée qu'un moment validé traverse est refaite en vertical. Ce sont les plans `motion <nom>-<k>` de la colonne « à l'écran » de `plan`. Confie chacune à un sous-agent, avec la section 4 de `references/motion.md` du skill `refonte-youtube`, le dossier du projet et celui du projet motion.
+  - `finir --fond` met la séquence dans la file de rendus. Suis-la avec `refonte-youtube sequence statut`, lancé sans `--motion`.
+  - Recopie sa ligne dans « Séquences 9:16 ».
+  - Une séquence sans version 9:16 passe entière sur fond flou, et `couper` le signale. Garde-la ainsi seulement si l'utilisateur le préfère, et note-le.
+- **E5, couper** : `video-verticale extraits couper <n> --de <réplique> --a <réplique>`.
+  - `refonte-youtube vertical` refait le passage en 1080 × 1920 depuis les fichiers du projet : les séquences dans leur version 9:16, les autres images entières sur fond flou, les captures hautes en défilement, les cartons sur leur fond uni.
+  - Il n'incruste aucun texte et ne met pas de musique. Le son est la voix, avec les bruitages des séquences.
+  - La voix seule va dans `coupes/<n>_voix.wav`.
+  - `--cadre` ne sert pas. Regarde la planche, puis écris « 9:16 » dans « Cadre », ou « 9:16 et flou » quand des plans passent sur fond flou.
+- **E6, habiller** : lance la ligne que `couper` affiche, `video-verticale new … --voix coupes/<n>_voix.wav`, pour que la transcription lise la voix seule.
+  - La coupe n'a pas de musique : choisis-en une comme d'habitude (`habillage.md`, section « Musique »), de 12 à 20 LU sous la voix.
+  - Les bruitages des séquences y sont déjà : ajoutes-en peu.
+  - Sous-titres à 0,7 : ils passent sous l'image floue, dans la bande que les séquences 9:16 laissent libre.
+  - L'orthographe des noms vient de `script.md` et de « Noms et termes » du `brief.md` du projet : reporte-la dans `corrections`.
+- **E7, livrer** : la voix de ces projets est clonée. Le rappel de déclaration fait donc partie de la livraison.
