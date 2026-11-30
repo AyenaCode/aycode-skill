@@ -8,7 +8,7 @@ import { projetMotion } from '../../../../shared/atelier.mjs';
 import { flou, recadre } from '../../../../shared/cadre.mjs';
 import { run } from '../../../../shared/proc.mjs';
 import { lireInfos } from '../../../../shared/ytdlp.mjs';
-import { bornes, trouver } from '../lib/extraits.mjs';
+import extraits, { bornes, trouver } from '../lib/extraits.mjs';
 
 const P = '/atelier/projets';
 const cand = (name, nom, duree) => ({ dossier: `${P}/${name}`, nom, export: `${P}/${name}/exports/${nom}.mp4`, duree });
@@ -128,4 +128,18 @@ test('framing: ffmpeg takes both in -vf and writes a 1080×1920 frame', async (t
 		assert.equal(r.code, 0, r.err.split('\n').slice(-4).join('\n'));
 		assert.match(r.err, /s:1080x1920/);
 	}
+});
+
+test('couper: --de or --a given without a value shows the usage, never line 1', async () => {
+	const log = console.log;
+	const out = [];
+	try {
+		console.log = (m) => out.push(m);
+		await extraits('extraits', { _: ['couper', '1'], de: true, a: '8' });
+		await extraits('extraits', { _: ['couper', '1'], de: 'P002', a: true });
+	} finally {
+		console.log = log;
+	}
+	assert.equal(out.length, 2);
+	for (const m of out) assert.match(m, /^video-verticale extraits new/);
 });

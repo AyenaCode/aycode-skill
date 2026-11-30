@@ -3,7 +3,7 @@
 import { parseArgs, fail } from './lib/util.mjs';
 
 const COMMANDS = {
-	doctor: ['doctor.mjs', 'vérifie les outils installés et les commandes montage-youtube et pub-video'],
+	doctor: ['doctor.mjs', 'vérifie les outils installés et les commandes montage-youtube, pub-video et refonte-youtube'],
 	new: ['new.mjs', 'new <dossier> <source> : crée un projet d’habillage (source = montage-youtube ou vidéo)'],
 	mots: ['new.mjs', 'mots : relit les mots de la source'],
 	police: ['police.mjs', 'police "<famille>" : police des sous-titres (Google Fonts, TTF)'],

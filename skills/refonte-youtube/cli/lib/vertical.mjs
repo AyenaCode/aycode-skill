@@ -62,7 +62,7 @@ export function fenetre(tl, de, a) {
 }
 
 export default async function (_cmd, a) {
-	if (a.help || a.de === undefined || a.a === undefined || !a.sortie || a.sortie === true) return console.log(HELP);
+	if (a.help || typeof a.de !== 'string' || typeof a.a !== 'string' || !a.sortie || a.sortie === true) return console.log(HELP);
 	const [de, fin] = [Number(a.de), Number(a.a)];
 	if (!Number.isInteger(de) || !Number.isInteger(fin)) throw new Error('--de et --a sont des numéros de réplique, ceux de « refonte-youtube plan ».');
 	const t0 = Date.now();

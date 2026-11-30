@@ -35,7 +35,7 @@ Chaque étape finit sur un critère vérifiable. Passe à la suivante quand il e
 
 ### 0. Outils
 
-`bash ${CLAUDE_SKILL_DIR}/install.sh` (sans sudo, rapide une fois tout installé). Il installe aussi `montage-youtube` et `pub-video` quand ils sont à côté, pointe les trois commandes sur cette version, même après une mise à jour, puis lance les trois `doctor`. `video-verticale doctor` affiche le dossier des skills `montage-youtube` et `pub-video` : les étapes suivantes lisent leurs fichiers.
+`bash ${CLAUDE_SKILL_DIR}/install.sh` (sans sudo, rapide une fois tout installé). Il installe aussi `montage-youtube` et `pub-video` quand ils sont à côté (et la commande `refonte-youtube`, pour les extraits), pointe ces commandes sur cette version, même après une mise à jour, puis lance les trois `doctor`. `video-verticale doctor` affiche le dossier des skills `montage-youtube` et `pub-video` : les étapes suivantes lisent leurs fichiers.
 
 **Fini quand** chaque `doctor` lancé écrit « Tout le nécessaire est installé ».
 

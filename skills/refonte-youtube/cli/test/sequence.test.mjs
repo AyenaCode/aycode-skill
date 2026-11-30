@@ -383,3 +383,28 @@ test('vertical version: the queue runner finds a motion project given with --mot
 		rmSync(parent, { recursive: true });
 	}
 });
+
+test('render queue: statut with --motion reads that queue and leaves refonte.json as it is', async () => {
+	const parent = mkdtempSync(join(tmpdir(), 'refonte-statut-'));
+	const cwd = process.cwd();
+	const log = console.log;
+	const out = [];
+	try {
+		const root = join(parent, 'demo-youtube');
+		const other = join(parent, 'ailleurs');
+		mkdirSync(root, { recursive: true });
+		writeFileSync(join(root, 'refonte.json'), JSON.stringify({ nom: 'demo' }));
+		mkdirSync(join(other, 'videos'), { recursive: true });
+		writeFileSync(join(other, 'theme.css'), '');
+		addJob(join(other, 'render', 'file'), 'seq-9x16', root);
+		process.chdir(root);
+		console.log = (m) => out.push(m);
+		await sequence('sequence', { _: ['statut'], motion: other });
+		assert.match(out.join('\n'), /seq-9x16/);
+		assert.equal(readFileSync(join(root, 'refonte.json'), 'utf8'), JSON.stringify({ nom: 'demo' }));
+	} finally {
+		console.log = log;
+		process.chdir(cwd);
+		rmSync(parent, { recursive: true });
+	}
+});

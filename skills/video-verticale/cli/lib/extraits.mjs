@@ -71,7 +71,7 @@ function racine(start = process.cwd()) {
 
 async function couper(a) {
 	const n = Number(a._[1]);
-	if (!Number.isInteger(n) || n < 1 || a.de === undefined || a.a === undefined) return console.log(HELP);
+	if (!Number.isInteger(n) || n < 1 || typeof a.de !== 'string' || typeof a.a !== 'string') return console.log(HELP);
 	const dir = racine();
 	const ex = readJson(join(dir, 'extraits.json'));
 	if (ex.projet) return couperProjet(dir, ex, n, a);

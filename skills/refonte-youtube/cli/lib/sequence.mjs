@@ -422,8 +422,9 @@ export default async function (_cmd, a) {
 	if (a.help || !nom) return console.log(HELP);
 	const root = projectRoot();
 	const cfg = loadConfig(root);
-	if (nom === 'statut') return console.log(statusLines(queueDir(motionProject(root, cfg, a.motion))).join('\n'));
-	// The runner started by « finir --fond ». It only reads where the queue is: « fiche » already kept the motion project.
+	// « statut » and the runner started by « finir --fond » only read where the queue is: « fiche » already kept the
+	// motion project.
+	if (nom === 'statut') return console.log(statusLines(queueDir(motionProject(root, cfg, a.motion, { save: false }))).join('\n'));
 	// Every job of a queue belongs to the motion project that holds it: the runner passes that one, so a vertical version
 	// whose motion project refonte.json does not name still finds it.
 	if (nom === 'file') {

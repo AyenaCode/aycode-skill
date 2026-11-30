@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fitFilter } from '../lib/render.mjs';
-import { fenetre, versionsVerticales } from '../lib/vertical.mjs';
+import vertical, { fenetre, versionsVerticales } from '../lib/vertical.mjs';
 
 const line = (n, visual) => ({ n, text: `Réplique ${n}.`, visual });
 const LINES = [
@@ -62,4 +62,18 @@ test('fitFilter: the 16:9 fit is unchanged; the vertical one blurs a copy behind
 	const f = fitFilter({ w: 1080, h: 1920, fond: '#0E0E10', flou: true });
 	assert.match(f, /boxblur/);
 	assert.match(f, /overlay=\(W-w\)\/2:\(H-h\)\/2,setsar=1$/);
+});
+
+test('vertical: --de or --a given without a number shows the usage, never line 1', async () => {
+	const log = console.log;
+	const out = [];
+	try {
+		console.log = (m) => out.push(m);
+		await vertical('vertical', { _: [], de: true, a: '8', sortie: 'x.mp4' });
+		await vertical('vertical', { _: [], de: '1', a: true, sortie: 'x.mp4' });
+	} finally {
+		console.log = log;
+	}
+	assert.equal(out.length, 2);
+	for (const m of out) assert.match(m, /^refonte-youtube vertical --de <n> --a <m>/);
 });
