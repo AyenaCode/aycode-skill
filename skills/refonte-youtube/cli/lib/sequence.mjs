@@ -172,7 +172,7 @@ function motionProject(root, cfg, asked, { save = true } = {}) {
 		return dir;
 	}
 	const dir = projetMotion(root, cfg);
-	if (!dir) throw new Error('donne le projet pub-video des séquences : --motion <dossier> (gardé ensuite dans refonte.json).');
+	if (!dir) throw new Error(`donne le projet pub-video des séquences : --motion <dossier>${save ? ' (gardé ensuite dans refonte.json)' : ''}.`);
 	if (!existsSync(dir)) throw new Error(`le projet motion ${dir} (refonte.json, motion.projet) n'existe pas : redonne-le avec --motion <dossier>.`);
 	return dir;
 }
@@ -424,11 +424,11 @@ export default async function (_cmd, a) {
 	const cfg = loadConfig(root);
 	if (nom === 'statut') return console.log(statusLines(queueDir(motionProject(root, cfg, a.motion))).join('\n'));
 	// The runner started by « finir --fond ». It only reads where the queue is: « fiche » already kept the motion project.
+	// Every job of a queue belongs to the motion project that holds it: the runner passes that one, so a vertical version
+	// whose motion project refonte.json does not name still finds it.
 	if (nom === 'file') {
-		return runQueue(queueDir(motionProject(root, cfg, a.motion, { save: false })), (job) => {
-			const c = loadConfig(job.projet);
-			return finir(job.projet, c, job.nom, motionProject(job.projet, c));
-		});
+		const motion = motionProject(root, cfg, a.motion, { save: false });
+		return runQueue(queueDir(motion), (job) => finir(job.projet, loadConfig(job.projet), job.nom, motion));
 	}
 	if (!/^[\p{L}\p{N}_-]+$/u.test(nom)) throw new Error(`nom de séquence « ${nom} » : lettres, chiffres, - et _ seulement.`);
 	const base = baseOf(nom);

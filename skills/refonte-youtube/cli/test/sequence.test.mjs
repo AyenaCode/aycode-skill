@@ -355,3 +355,31 @@ test('vertical version: fiche found in the -motion folder beside the project, re
 		rmSync(parent, { recursive: true });
 	}
 });
+
+test('vertical version: the queue runner finds a motion project given with --motion, never kept in refonte.json', async () => {
+	const parent = mkdtempSync(join(tmpdir(), 'refonte-file-'));
+	const cwd = process.cwd();
+	const log = console.log;
+	try {
+		const root = join(parent, 'demo-youtube');
+		const other = join(parent, 'ailleurs');
+		mkdirSync(root, { recursive: true });
+		writeFileSync(join(root, 'refonte.json'), JSON.stringify({ nom: 'demo' }));
+		mkdirSync(join(other, 'videos'), { recursive: true });
+		writeFileSync(join(other, 'theme.css'), '');
+		const q = join(other, 'render', 'file');
+		addJob(q, 'seq-9x16', root);
+		process.chdir(root);
+		console.log = () => {};
+		await sequence('sequence', { _: ['file'], motion: other });
+		const [job] = readdirSync(q).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(q, f), 'utf8')));
+		// The job reaches finir, which asks for the fiche: the motion project was found.
+		assert.equal(job.etat, 'échec');
+		assert.match(job.erreur, /pas de fiche pour seq-9x16/);
+		assert.equal(readFileSync(join(root, 'refonte.json'), 'utf8'), JSON.stringify({ nom: 'demo' }));
+	} finally {
+		console.log = log;
+		process.chdir(cwd);
+		rmSync(parent, { recursive: true });
+	}
+});

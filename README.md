@@ -96,7 +96,7 @@ Les règles du projet (`CLAUDE.md`, `AGENTS.md`) passent avant celles des skills
 - FFmpeg avec libass (sous-titres incrustés), comme celui des paquets Ubuntu ou Homebrew
 - Pour des extraits d'une vidéo donnée par un lien : [yt-dlp](https://github.com/yt-dlp/yt-dlp). Pour une vidéo faite sur ce PC : le skill `refonte-youtube`, fourni avec le plugin
 
-À chaque usage, le skill lance `install.sh`, sans sudo. Ce script met la commande `video-verticale` dans `~/.local/bin` et installe aussi les commandes `montage-youtube` et `pub-video` quand leurs skills sont à côté. Ensuite, `video-verticale doctor` vérifie que tout est en place, ces deux commandes comprises. La police des sous-titres (Montserrat Black par défaut) se télécharge depuis Google Fonts dans chaque projet.
+À chaque usage, le skill lance `install.sh`, sans sudo. Ce script met la commande `video-verticale` dans `~/.local/bin` et installe aussi les commandes `montage-youtube`, `pub-video` et `refonte-youtube` quand leurs skills sont à côté. Ensuite, `video-verticale doctor` vérifie que tout est en place, ces commandes comprises. La police des sous-titres (Montserrat Black par défaut) se télécharge depuis Google Fonts dans chaque projet.
 
 ## refonte-youtube
 
