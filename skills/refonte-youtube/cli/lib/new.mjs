@@ -5,8 +5,9 @@ import { existsSync, readdirSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { transcribe } from '../../../../shared/whisper.mjs';
+import { telecharger } from '../../../../shared/ytdlp.mjs';
 import { setFont } from './police.mjs';
-import { dur, ffmpeg, num, parseTc, probe, run, saveConfig, SKILL, tc, which, writeJson } from './util.mjs';
+import { dur, ffmpeg, num, parseTc, probe, run, saveConfig, SKILL, tc, writeJson } from './util.mjs';
 
 export const booleans = ['help'];
 const HELP = `refonte-youtube new <dossier> <vidéo | lien> [--lang fr] [--duree 10:00] [--pas 5] [--cookies cookies.txt]
@@ -47,12 +48,8 @@ export default async function (_cmd, a) {
 	// 1. The old video.
 	let video;
 	if (/^https?:\/\//i.test(given)) {
-		if (!(await which('yt-dlp'))) throw new Error('yt-dlp manque pour télécharger le lien. Installe-le (https://github.com/yt-dlp/yt-dlp) ou donne le fichier vidéo.');
 		console.log('Téléchargement de l’ancienne vidéo (yt-dlp)…');
-		const cookies = a.cookies && a.cookies !== true ? ['--cookies', resolve(String(a.cookies))] : [];
-		const r = await run('yt-dlp', ['-f', 'bv*[height<=1080]+ba/b[height<=1080]/b', '--merge-output-format', 'mp4', '--no-playlist', ...cookies, '-o', join(root, 'source', '%(id)s.%(ext)s'), '--print', 'after_move:filepath', '--no-simulate', given]);
-		if (r.code) throw new Error(`yt-dlp a échoué : ${r.err.trim().split('\n').pop()}${cookies.length ? '' : ' (vidéo privée ou réservée ? donne --cookies <fichier>)'}`);
-		video = r.out.trim().split('\n').pop();
+		video = await telecharger(given, join(root, 'source'), { cookies: a.cookies && a.cookies !== true ? a.cookies : null });
 	} else {
 		video = resolve(given);
 		if (!existsSync(video)) throw new Error(`vidéo introuvable : ${given}`);

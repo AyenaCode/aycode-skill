@@ -7,15 +7,16 @@ import { run, SKILL, which } from './util.mjs';
 export const booleans = ['help'];
 const HELP = `video-verticale doctor
     Vérifie Node, FFmpeg (libass, zoompan…), whisper.cpp, et les commandes montage-youtube (dérushage) et
-    pub-video (motion design, musique, bruitages).`;
+    pub-video (motion design, musique, bruitages). yt-dlp (marqué -- s'il manque) sert seulement aux extraits
+    d'une vidéo donnée par un lien.`;
 
 export default async function (_cmd, a) {
 	if (a.help) return console.log(HELP);
 	const rows = [];
 	let missing = 0;
-	const add = (ok, name, detail, fix) => {
-		rows.push([ok ? 'ok ' : 'KO ', name, ok ? detail : `${detail ? detail + '. ' : ''}${fix}`]);
-		if (!ok) missing++;
+	const add = (ok, name, detail, fix, optional = false) => {
+		rows.push([ok ? 'ok ' : optional ? '-- ' : 'KO ', name, ok ? detail : `${detail ? detail + '. ' : ''}${fix}`]);
+		if (!ok && !optional) missing++;
 	};
 	const major = Number(process.versions.node.split('.')[0]);
 	add(major >= 20, 'Node.js', `v${process.versions.node}`, 'Installe Node 20 ou plus (https://nodejs.org).');
@@ -34,6 +35,8 @@ export default async function (_cmd, a) {
 	add(!!wh, 'whisper.cpp (transcription)', wh ? `${wh.bin} · ${wh.model.split('/').pop()}` : '', 'Lance « montage-youtube doctor » : il dit comment l’installer.');
 	for (const s of ['montage-youtube', 'pub-video']) add(!!(await which(s)), `commande ${s}`, 'dans le PATH', `Lance : bash ${join(SKILL, '..', s, 'install.sh')} (plugin aycode complet).`);
 	add(!!(await which('video-verticale')), 'commande video-verticale', 'dans le PATH', `Lance : bash ${join(SKILL, 'install.sh')}`);
+	// Needed only for extracts of a video given by its link.
+	add(!!(await which('yt-dlp')), 'yt-dlp (vidéo donnée par un lien)', 'installé', 'Pour un lien : https://github.com/yt-dlp/yt-dlp (sinon, donne le fichier vidéo).', true);
 
 	const w = Math.max(...rows.map((r) => r[1].length));
 	for (const [s, n, d] of rows) console.log(`${s} ${n.padEnd(w)}  ${d ?? ''}`);
