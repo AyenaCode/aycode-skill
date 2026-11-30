@@ -116,14 +116,14 @@ Ce qui change pour un extrait :
 - **Titre d'accroche** : il ne dit que ce que dit la vidéo, avec les mots du moment ou d'un autre passage. Tout chiffre du titre y est prononcé. Note chaque titre dans « Titres d'accroche » du `brief.md` des extraits, avec la phrase qui le dit et sa seconde dans la vidéo.
 - **Zooms** : `new` n'en propose aucun, puisqu'une coupe n'a pas de saut. Un zoom sert seulement à souligner un mot fort.
 
-**Fini quand** pour chaque Short, `video-verticale build` affiche OK, `check` ne signale aucune erreur, et tu as regardé la planche de l'export et la couverture. La colonne « État » de chacun dit alors « habillé ».
+**Fini quand** pour chaque Short, `video-verticale build` affiche OK, `check` ne signale aucune erreur, et tu as regardé la planche de l'export. La colonne « État » de chacun dit alors « habillé ».
 
 ## E7. Livrer
 
 Une seule réponse à l'utilisateur, dans sa langue, sans jargon :
 
 1. Pour chaque Short :
-   - la vidéo et sa couverture, chemins complets ;
+   - la vidéo, chemin complet ;
    - sa durée ;
    - ce que montrent ses 3 premières secondes ;
    - le moment d'origine dans la vidéo (début et fin).

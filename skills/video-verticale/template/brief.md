@@ -12,7 +12,7 @@ Ce fichier est la mémoire de l'habillage : il se remplit au fil des étapes et 
 - [ ] 5. Habillage décidé ; aperçu OK
 - [ ] 6. Planches revues ; `check` sans erreur
 - [ ] 7. Aperçu validé par l'utilisateur
-- [ ] 8. Export final, `check`, couverture
+- [ ] 8. Export final, `check`
 - [ ] 9. Livraison écrite à l'utilisateur
 
 ## Demande

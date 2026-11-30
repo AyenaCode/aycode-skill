@@ -1,6 +1,6 @@
 ---
 name: video-verticale
-description: Fabrique une vidéo verticale 9:16 pour Reels, TikTok et YouTube Shorts, à partir d'un sujet (motion design), d'un enregistrement vertical (face caméra), ou d'une vidéo YouTube déjà publiée dont il tire des Shorts. Dérushe, pose des sous-titres animés incrustés mot à mot, un titre d'accroche, des zooms sur les coupes, une musique libre baissée sous la voix et des bruitages, puis exporte le .mp4 et sa couverture. À utiliser pour un Reel, un TikTok, un Short ou une vidéo verticale sur un sujet ou à partir d'un rush, pour des extraits en Shorts d'une vidéo YouTube, et pour habiller (sous-titres, musique) une vidéo verticale déjà montée.
+description: Fabrique une vidéo verticale 9:16 pour Reels, TikTok et YouTube Shorts, à partir d'un sujet (motion design), d'un enregistrement vertical (face caméra), ou d'une vidéo YouTube déjà publiée dont il tire des Shorts. Dérushe, pose des sous-titres animés incrustés mot à mot, un titre d'accroche, des zooms sur les coupes, une musique libre baissée sous la voix et des bruitages, puis exporte le .mp4. À utiliser pour un Reel, un TikTok, un Short ou une vidéo verticale sur un sujet ou à partir d'un rush, pour des extraits en Shorts d'une vidéo YouTube, et pour habiller (sous-titres, musique) une vidéo verticale déjà montée.
 argument-hint: "[sujet | rush vertical | vidéo YouTube publiée | vidéo montée] [plateforme, durée, style de sous-titres]"
 ---
 
@@ -113,20 +113,19 @@ Envoie-lui le chemin de l'aperçu (`exports/<nom>_apercu.mp4`), la durée, ce qu
 video-verticale build
 video-verticale check
 video-verticale planche
-video-verticale image <secondes>   # couverture : l'image qui dit le plus, souvent celle du titre d'accroche
 ```
 
-**Fini quand** `build` affiche OK, que `check` ne signale aucune erreur, et que tu as regardé la planche de l'export et la couverture.
+**Fini quand** `build` affiche OK, que `check` ne signale aucune erreur, et que tu as regardé la planche de l'export.
 
 ### 9. Livrer
 
 Écris `README.md` dans le projet d'habillage : source, réglages, musique et licence, police et licence, commandes pour refaire la vidéo. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
 
-1. Les fichiers livrés, chemins complets : la vidéo et sa couverture.
+1. La vidéo livrée, chemin complet.
 2. Ce que montrent les 3 premières secondes, puis le reste en une ligne.
 3. La musique : titre, auteur, licence, et ce qu'elle n'autorise pas.
 4. Ce que lui seul peut juger : le son à l'oreille, l'orthographe des noms, la force de l'accroche.
-5. La publication : le même fichier sert aux trois plateformes. Les sous-titres automatiques de la plateforme restent coupés, sinon ils se superposent aux sous-titres incrustés. La couverture se téléverse là où la plateforme le permet ; ailleurs, on choisit l'image à la même seconde.
+5. La publication : le même fichier sert aux trois plateformes. Les sous-titres automatiques de la plateforme restent coupés, sinon ils se superposent aux sous-titres incrustés.
 
 Si un dossier `exports/` existe au-dessus du projet, copie les fichiers livrés dans `exports/<vidéo>/`, `<vidéo>` étant le nom du projet sans son suffixe (`-vertical`, `-montage`, `-motion`…) : les fichiers d'une vidéo s'y retrouvent, quel que soit le skill qui les a faits.
 

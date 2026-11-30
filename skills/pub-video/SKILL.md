@@ -97,7 +97,6 @@ Lis [`references/controle.md`](references/controle.md). Les contrôles automatiq
 
 ```
 pub-video build <vidéo>          # rendu final avec flou de mouvement, son masterisé → exports/
-pub-video stills <vidéo> <t> --scale 1 --out exports/<vidéo>_couverture.png   # couverture : la seconde la plus parlante
 pub-video voice guide <vidéo>    # mode manuel : sous-titres .srt et vidéo guide pour enregistrer la voix
 ```
 

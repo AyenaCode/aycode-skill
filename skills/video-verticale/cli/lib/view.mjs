@@ -1,15 +1,12 @@
-// planche / image: look at the rendered video. A contact sheet of frames with their time, or one
-// full-size frame for the cover.
+// planche: look at the rendered video, as a contact sheet of frames with their time.
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ffmpeg, loadConfig, num, projectRoot, readJson } from './util.mjs';
+import { ffmpeg, num, projectRoot, readJson } from './util.mjs';
 
 export const booleans = ['help', 'apercu'];
 const HELP = `video-verticale planche [--every 1] [--from 0] [--to <fin>] [--apercu]
     Planche d'images de l'export (ou de l'aperçu avec --apercu, ou s'il n'y a pas encore d'export),
-    une image toutes les --every secondes, avec son temps → work/planche-<de>-<à>.png. À ouvrir pour juger.
-video-verticale image <secondes> [--apercu]
-    Une image pleine taille à cet instant → exports/<nom>_couverture.png (la couverture à téléverser).`;
+    une image toutes les --every secondes, avec son temps → work/planche-<de>-<à>.png. À ouvrir pour juger.`;
 
 function rendered(root, preferPreview) {
 	const order = preferPreview ? ['apercu', 'final'] : ['final', 'apercu'];
@@ -20,18 +17,10 @@ function rendered(root, preferPreview) {
 	throw new Error('aucun rendu : lance « video-verticale apercu » ou « video-verticale build ».');
 }
 
-export default async function (cmd, a) {
+export default async function (_cmd, a) {
 	if (a.help) return console.log(HELP);
 	const root = projectRoot();
-	const cfg = loadConfig(root);
 	const r = rendered(root, !!a.apercu);
-	if (cmd === 'image') {
-		if (a._[0] === undefined) throw new Error('donne la seconde : video-verticale image 1.5');
-		const t = num(a._[0]);
-		const out = join(root, 'exports', `${cfg.nom}_couverture.png`);
-		await ffmpeg(['-ss', String(t), '-i', r.file, '-frames:v', '1', '-update', '1', out]);
-		return console.log(`${out}${r.file.endsWith('_apercu.mp4') ? ' (tirée de l’aperçu : refais-la après « build »)' : ''}`);
-	}
 	const every = num(a.every, 1);
 	const from = num(a.from, 0);
 	const to = Math.min(num(a.to, r.duration), r.duration);

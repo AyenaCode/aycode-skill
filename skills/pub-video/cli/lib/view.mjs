@@ -6,7 +6,7 @@ import { stills, sheet, reviewTimes } from './render.mjs';
 
 export const booleans = ['scenes', 'transitions', 'label', 'guides', 'help'];
 const HELP = `pub-video stills <vidéo> <t1,t2,…> [--scale 0.5] [--label] [--guides] [--out fichier.png]
-    Images PNG dans render/stills/. --scale 1 pour la taille réelle. --out copie une image unique (couverture).
+    Images PNG dans render/stills/. --scale 1 pour la taille réelle. --out copie une image unique.
 pub-video sheet <vidéo> [--scenes | --transitions | --every 0.5 [--from a --to b] | --times t1,t2,…] [--guides] [--cols 7] [--tile 270]
     Planches d'images étiquetées (seconde + scène), 14 par planche, dans render/<vidéo>_planche[-n].png.
     --guides dessine la zone sûre en pointillés.

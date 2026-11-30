@@ -33,7 +33,7 @@ Si le système arrête un rendu faute de mémoire, relance-le avec moins de navi
 
 Tu travailles seul : tu décides chaque choix et tu le notes dans brief.md, et tes contrôles remplacent les validations par l'utilisateur. Un fait qui ne se confirme pas à sa source sort de la vidéo.
 
-Rapport, en moins de 200 mots : les chemins livrés (vidéo et couverture, ou vidéo sans voix, script et guide), la durée, ce que montrent les 3 premières secondes, la musique et sa licence, le résultat de check, les faits retirés, et ce qui reste à écouter ou à vérifier.
+Rapport, en moins de 200 mots : les chemins livrés (la vidéo, ou la vidéo sans voix, le script et le guide), la durée, ce que montrent les 3 premières secondes, la musique et sa licence, le résultat de check, les faits retirés, et ce qui reste à écouter ou à vérifier.
 ```
 
 ## Brief de finition (après la voix off manuelle)

@@ -28,7 +28,7 @@ Tout se crée dans le dossier courant, l'atelier vidéo de l'utilisateur :
 | `publish/journal.md` | une ligne par vidéo : date, sujet, créneau, statut, fichier |
 | `publish/<date>.md` | la journée : recherche, sujets proposés, vidéo, voix off, livraison |
 | `projets/<date>-<sujet>-motion/` | la vidéo en motion design (`pub-video`) |
-| `projets/<date>-<sujet>-vertical/` | l'habillage : sous-titres, couverture, export (`video-verticale`) |
+| `projets/<date>-<sujet>-vertical/` | l'habillage : sous-titres, export (`video-verticale`) |
 
 `<date>` est la date du jour (AAAA-MM-JJ), `<sujet>` un mot-clé court, en minuscules, sans espace. Une journée fait une vidéo.
 
@@ -69,17 +69,17 @@ Un sujet imposé par la consigne du jour se prépare seul, sans les deux autres 
 
 Lis [`references/fabrication.md`](references/fabrication.md) : la vidéo choisie est fabriquée par un sous-agent.
 
-**Fini quand** la vidéo a son export avec voix et sa couverture (mode automatique), ou sa vidéo sans voix, son script et son guide de voix off (mode manuel), et que le tableau « Vidéo » de `publish/<date>.md` le dit.
+**Fini quand** la vidéo a son export avec voix (mode automatique), ou sa vidéo sans voix, son script et son guide de voix off (mode manuel), et que le tableau « Vidéo » de `publish/<date>.md` le dit.
 
 ### 4. Voix off manuelle
 
 En mode automatique, coche la case avec « sans objet ». En mode manuel, lis [`references/voix-manuelle.md`](references/voix-manuelle.md) : tu donnes les textes à l'utilisateur et tu t'arrêtes ; la journée reprend à son `finir`.
 
-**Fini quand** la vidéo a son export avec voix et sa couverture.
+**Fini quand** la vidéo a son export avec voix.
 
 ### 5. Contrôler
 
-Depuis le dossier d'habillage : `video-verticale check`, puis `video-verticale planche`. Ouvre la planche et la couverture avec l'outil de lecture d'image. La planche montre une image par seconde : là où un nombre ou un grand titre s'anime, extrais aussi des images à la demi-seconde. Confronte le tout au rapport du sous-agent :
+Depuis le dossier d'habillage : `video-verticale check`, puis `video-verticale planche`. Ouvre la planche avec l'outil de lecture d'image. La planche montre une image par seconde : là où un nombre ou un grand titre s'anime, extrais aussi des images à la demi-seconde. Confronte le tout au rapport du sous-agent :
 
 - les chiffres et les noms affichés sont ceux des faits de « Sujets » ;
 - chaque nombre lisible est le bon : un compteur ou un calendrier qui défile s'arrête seulement sur la vraie valeur ;
@@ -90,13 +90,13 @@ Depuis le dossier d'habillage : `video-verticale check`, puis `video-verticale p
 
 Chaque défaut repart chez un sous-agent avec le brief de correction de `fabrication.md`.
 
-**Fini quand** `check` est sans erreur et qu'une passe sur la planche, les images à la demi-seconde et la couverture ne trouve plus de défaut.
+**Fini quand** `check` est sans erreur et qu'une passe sur la planche et les images à la demi-seconde ne trouve plus de défaut.
 
 ### 6. Livrer
 
 Mets le journal à jour (statut « livrée », chemin de la vidéo) et la section « Livraison » de `publish/<date>.md`. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
 
-1. La vidéo et sa couverture, chemins complets.
+1. La vidéo, chemin complet.
 2. Le sujet en une ligne, la durée, et ce que montrent les 3 premières secondes.
 3. Une légende prête à coller : deux phrases dans le ton de `ligne.md` et 3 à 5 hashtags du sujet.
 4. Les sources des faits affichés.

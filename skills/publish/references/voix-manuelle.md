@@ -23,4 +23,4 @@ Mets le statut « attend la voix » dans le journal et dans le tableau « Vidéo
 
 ## Critère de fin
 
-La vidéo a son export avec voix et sa couverture, ou l'utilisateur sait exactement quel fichier manque.
+La vidéo a son export avec voix, ou l'utilisateur sait exactement quel fichier manque.

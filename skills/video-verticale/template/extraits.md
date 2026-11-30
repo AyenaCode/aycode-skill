@@ -42,4 +42,4 @@ Ce fichier est la mémoire des extraits : la vidéo d'origine, la liste des mome
 
 ## Livraison
 
-<!-- Chemins de chaque Short et de sa couverture, et ce que montrent ses 3 premières secondes. -->
+<!-- Chemin de chaque Short, et ce que montrent ses 3 premières secondes. -->
