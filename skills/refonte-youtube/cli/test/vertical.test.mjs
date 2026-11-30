@@ -16,8 +16,9 @@ const LINES = [
 
 test('versionsVerticales: a part takes its 9:16 file when it exists, inside the range only', () => {
 	const there = new Set(['motion/accroche-9x16-1.mp4', 'motion/accroche-9x16-2.mp4', 'motion/fin-9x16-1.mp4']);
-	const { lines, manquantes } = versionsVerticales(LINES, (f) => there.has(f), 2, 4);
+	const { lines, faites, manquantes } = versionsVerticales(LINES, (f) => there.has(f), 2, 4);
 	assert.deepEqual(lines.map((l) => l.visual.file), ['motion/accroche-1.mp4', 'motion/accroche-9x16-2.mp4', 'images/x.png', 'motion/agent-1.mp4', 'motion/fin-1.mp4']);
+	assert.deepEqual(faites, ['accroche']);
 	assert.deepEqual(manquantes, ['agent']);
 	assert.equal(LINES[1].visual.file, 'motion/accroche-2.mp4', 'the script lines are not changed');
 });

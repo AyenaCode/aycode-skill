@@ -22,18 +22,22 @@ const HELP = `refonte-youtube vertical --de <n> --a <m> --sortie <fichier.mp4>
 const SEQUENCE = /^motion\/(.+)-(\d+)\.mp4$/;
 
 // Lines n to m with their sequence parts swapped for the 9:16 version when `existe(file)` says it is there. Returns the
-// lines and the sequences of the range that have no 9:16 version yet (they stay 16:9, whole on a blurred copy).
+// lines, the sequences of the range in 9:16, and those with no 9:16 version yet (they stay 16:9, whole on a blurred copy).
 export function versionsVerticales(lines, existe, de, a) {
+	const faites = new Set();
 	const manquantes = new Set();
 	const out = lines.map((l) => {
 		const m = l.n >= de && l.n <= a && l.visual.kind === 'motion' && SEQUENCE.exec(l.visual.file.replace(/\\/g, '/'));
 		if (!m) return l;
 		const file = `motion/${m[1]}-9x16-${m[2]}.mp4`;
-		if (existe(file)) return { ...l, visual: { ...l.visual, file } };
+		if (existe(file)) {
+			faites.add(m[1]);
+			return { ...l, visual: { ...l.visual, file } };
+		}
 		manquantes.add(m[1]);
 		return l;
 	});
-	return { lines: out, manquantes: [...manquantes] };
+	return { lines: out, faites: [...faites], manquantes: [...manquantes] };
 }
 
 // The timeline of lines n to m alone, starting at 0: what the renderer and mixAll read (items, sfx, frames, duration).
@@ -89,12 +93,11 @@ export default async function (_cmd, a) {
 
 	const { v: st, frames, gap, lv, ok } = await verifyExport(out, win.frames, F);
 	const db = (x) => (Number.isFinite(x) ? fmt(x) : '-∞');
-	const used = [...new Set(win.items.filter((it) => /-9x16-\d+\.mp4$/.test(it.line.visual.file ?? '')).map((it) => it.line.visual.file.replace(/^motion\/(.+)-9x16-\d+\.mp4$/, '$1')))];
 	console.log(`\n${ok ? 'OK' : 'PROBLÈME'} ${out}`);
 	console.log(`  ${dur(Number(st.duration))}, ${frames} images (attendu ${win.frames}), écart image/son ${fmt(gap * 1000, 0)} ms, ${st.width}×${st.height}`);
 	console.log(`  son : ${db(lv?.lufs)} LUFS, crête ${db(lv?.peak)} dB, ${sound.sfx} bruitage(s) des séquences · voix seule → ${voix}`);
 	console.log(`  début : « ${win.items[0].line.text} »\n  fin : « ${win.items.at(-1).line.text} »`);
-	if (used.length) console.log(`  séquences en 9:16 : ${used.join(', ')}`);
+	if (v.faites.length) console.log(`  séquences en 9:16 : ${v.faites.join(', ')}`);
 	if (v.manquantes.length) console.log(`  sans version 9:16, sur fond flou : ${v.manquantes.join(', ')}. Pour la faire : « refonte-youtube sequence ${v.manquantes[0]}-9x16 fiche » (references/motion.md, section 4).`);
 	if (win.duration < 30 || win.duration > 60) console.log(`  attention : ${fmt(win.duration)} s, hors des 30 à 60 s visés.`);
 	console.log(`  rendu en ${dur((Date.now() - t0) / 1000)}`);

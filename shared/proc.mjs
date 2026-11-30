@@ -1,5 +1,7 @@
 // Child processes, for every video skill: run a command, read its binary output, call ffmpeg, find a tool.
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 // Run a command; resolves with { code, out, err }. `input` is written to stdin; `inherit` shows its output.
 export function run(cmd, args, { input, inherit = false, cwd } = {}) {
@@ -36,4 +38,13 @@ export async function ffmpeg(args, { cwd, level = 'error', quiet = true } = {}) 
 export async function which(cmd) {
 	const r = await run('bash', ['-lc', `command -v ${cmd}`]);
 	return r.code ? null : r.out.trim().split('\n').pop();
+}
+// The command of another video skill, as [program, ...args] to spawn: its script beside `skillDir` (the repository, or
+// the same install) run with this Node, else the one in PATH.
+export async function siblingCli(skillDir, skill, script) {
+	const near = join(skillDir, '..', skill, 'cli', script);
+	if (existsSync(near)) return [process.execPath, near];
+	const found = await which(skill);
+	if (!found) throw new Error(`${skill} introuvable : installe le plugin aycode complet.`);
+	return [found];
 }

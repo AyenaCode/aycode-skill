@@ -9,6 +9,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, 
 import { mkdir } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { projetMotion } from '../../../../shared/atelier.mjs';
+import { siblingCli } from '../../../../shared/proc.mjs';
 import { SR, decode, rmsDb } from '../../../../shared/dsp.mjs';
 import { CUT_DB } from '../../../../shared/audio.mjs';
 import { exportsOf } from '../../../../shared/esm.mjs';
@@ -16,7 +17,7 @@ import { motZone } from './ass.mjs';
 import { picture } from './plan.mjs';
 import { loadScript } from './script.mjs';
 import { buildTimeline, loadMots } from './timeline.mjs';
-import { SKILL, ffmpeg, fmt, loadConfig, loudness, projectRoot, readJson, run, saveConfig, which, writeJson } from './util.mjs';
+import { SKILL, ffmpeg, fmt, loadConfig, loudness, projectRoot, readJson, run, saveConfig, writeJson } from './util.mjs';
 
 export const booleans = ['help', 'fond'];
 const HELP = `refonte-youtube sequence <nom> fiche [--motion <dossier>]
@@ -186,15 +187,6 @@ async function currentFiche(root, cfg, nom) {
 
 // ---- finir ----
 
-// pub-video next to this skill first (the repository, or the same install), else the one in PATH.
-async function pubVideo() {
-	const near = join(SKILL, '..', 'pub-video', 'cli', 'pubvideo.mjs');
-	if (existsSync(near)) return [process.execPath, near];
-	const found = await which('pub-video');
-	if (!found) throw new Error('pub-video introuvable : installe le skill pub-video.');
-	return [found];
-}
-
 // ffmpeg arguments that cut frames [a, a + n) of src into out, frame-exact: libx264 CRF 16, yuv420p, bt709; the
 // sound cut on whole AAC frames (1024 samples), never longer than the picture, with a 4 ms fade at each edge
 // (no click, and no peak over 0 dB at the re-encoding).
@@ -300,7 +292,7 @@ async function finir(root, cfg, nom, motion) {
 	const before = (await currentFiche(root, cfg, base)).fiche;
 	if (bornes(before) !== bornes(fiche)) throw new Error(`la fiche de ${nom} ne suit plus script.md (images ${bornes(fiche)} → ${bornes(before)}) : relance « refonte-youtube sequence ${nom} fiche » et recale la page.`);
 
-	const pv = await pubVideo();
+	const pv = await siblingCli(SKILL, 'pub-video', 'pubvideo.mjs');
 	if (process.stdout.isTTY) console.log(`Rendu de ${nom}…`);
 	const r = await run(pv[0], [...pv.slice(1), 'build', nom], { cwd: motion });
 	if (r.code) throw new Error(`pub-video build ${nom} a échoué :\n${(r.err.trim() || r.out.trim()).split('\n').slice(-6).join('\n')}`);

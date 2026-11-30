@@ -5,8 +5,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, join, resolve } from 'node:path';
 import { projetMotion } from '../../../../shared/atelier.mjs';
 import { flou, recadre } from '../../../../shared/cadre.mjs';
+import { siblingCli } from '../../../../shared/proc.mjs';
 import { infos, telecharger } from '../../../../shared/ytdlp.mjs';
-import { dur, ffmpeg, fmt, outputRate, probe, rateOf, readJson, run, SKILL, tc, which, writeJson } from './util.mjs';
+import { dur, ffmpeg, fmt, outputRate, probe, rateOf, readJson, run, SKILL, tc, writeJson } from './util.mjs';
 
 export const booleans = ['help'];
 const HELP = `video-verticale extraits new <dossier> <fichier | lien> [--projet <dossier>] [--projets projets] [--cookies cookies.txt] [--lang fr]
@@ -108,15 +109,6 @@ async function couper(a) {
 	console.log(`Suite : video-verticale new ${habillage} ${out}`);
 }
 
-// refonte-youtube next to this skill first (the repository, or the same install), else the one in PATH.
-async function refonteYoutube() {
-	const near = join(SKILL, '..', 'refonte-youtube', 'cli', 'refonte-youtube.mjs');
-	if (existsSync(near)) return [process.execPath, near];
-	const found = await which('refonte-youtube');
-	if (!found) throw new Error('refonte-youtube introuvable : installe le plugin aycode complet.');
-	return [found];
-}
-
 // A moment of a found project: its lines rendered again in 9:16 by refonte-youtube, from the project's own files, with
 // the voice alone beside the video. The project is only read: refonte-youtube writes in its work/ folders only.
 async function couperProjet(dir, ex, n, a) {
@@ -124,7 +116,7 @@ async function couperProjet(dir, ex, n, a) {
 	if (!Number.isInteger(de) || !Number.isInteger(fin)) throw new Error('projet retrouvé : --de et --a sont des numéros de réplique, ceux de « refonte-youtube plan ».');
 	if (a.cadre !== undefined) console.log('  --cadre ne sert pas ici : chaque plan est refait en 9:16 depuis son fichier.');
 	const out = join(dir, 'coupes', `${n}.mp4`);
-	const cmd = await refonteYoutube();
+	const cmd = await siblingCli(SKILL, 'refonte-youtube', 'refonte-youtube.mjs');
 	const r = await run(cmd[0], [...cmd.slice(1), 'vertical', '--de', String(de), '--a', String(fin), '--sortie', out], { cwd: ex.projet.dossier, inherit: true });
 	if (r.code) throw new Error('refonte-youtube vertical a échoué (son message est au-dessus).');
 	const voix = out.replace(/\.mp4$/, '_voix.wav');
