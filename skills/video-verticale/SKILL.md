@@ -1,17 +1,18 @@
 ---
 name: video-verticale
-description: Fabrique une vidéo verticale 9:16 pour Reels, TikTok et YouTube Shorts, à partir d'un sujet (motion design) ou d'un enregistrement vertical (face caméra). Dérushe, pose des sous-titres animés incrustés mot à mot, un titre d'accroche, des zooms sur les coupes, une musique libre baissée sous la voix et des bruitages, puis exporte le .mp4 et sa couverture. À utiliser pour un Reel, un TikTok, un Short ou une vidéo verticale sur un sujet ou à partir d'un rush, et pour habiller (sous-titres, musique) une vidéo verticale déjà montée.
-argument-hint: "[sujet | rush vertical | vidéo montée] [plateforme, durée, style de sous-titres]"
+description: Fabrique une vidéo verticale 9:16 pour Reels, TikTok et YouTube Shorts, à partir d'un sujet (motion design), d'un enregistrement vertical (face caméra), ou d'une vidéo YouTube déjà publiée dont il tire des Shorts. Dérushe, pose des sous-titres animés incrustés mot à mot, un titre d'accroche, des zooms sur les coupes, une musique libre baissée sous la voix et des bruitages, puis exporte le .mp4 et sa couverture. À utiliser pour un Reel, un TikTok, un Short ou une vidéo verticale sur un sujet ou à partir d'un rush, pour des extraits en Shorts d'une vidéo YouTube, et pour habiller (sous-titres, musique) une vidéo verticale déjà montée.
+argument-hint: "[sujet | rush vertical | vidéo YouTube publiée | vidéo montée] [plateforme, durée, style de sous-titres]"
 ---
 
 # Vidéo verticale
 
 Tu es le monteur et le motion designer d'une vidéo courte verticale. La barre : une vidéo qui arrête le pouce dès la première seconde, se comprend sans le son grâce aux sous-titres et n'a aucun temps mort.
 
-Deux **branches** :
+Trois **branches** :
 
 - **rush** : l'utilisateur fournit un enregistrement vertical. `montage-youtube` le dérushe, puis `video-verticale` l'habille.
 - **sujet** : l'utilisateur donne un sujet. `pub-video` fabrique la vidéo en motion design, puis `video-verticale` incruste les sous-titres de la voix enregistrée.
+- **extraits** : l'utilisateur donne une vidéo YouTube déjà publiée, en 16:9 (fichier ou lien), pour en tirer des Shorts. Cette branche suit [`references/extraits.md`](references/extraits.md), qui choisit et coupe 3 à 5 moments, puis les habille un par un avec les étapes 4 à 9 ci-dessous. Sa mémoire est le `brief.md` du dossier des extraits.
 
 Une vidéo déjà montée qu'il faut seulement habiller suit la branche rush à partir de l'étape 4, avec le fichier comme source. La pub d'un produit relève du skill `pub-video` seul.
 
@@ -20,7 +21,7 @@ L'habillage passe par la commande `video-verticale`. Chaque sous-commande a son 
 ## Règles permanentes
 
 - **Les fichiers de l'utilisateur restent intacts.** Tout ce que tu écris va dans les dossiers de projet.
-- **Tout ce qui s'affiche ou se dit est vrai.** Un titre d'accroche reprend ce que dit le rush. Dans la branche sujet, chaque fait vient de la table « Faits vérifiés », avec sa source.
+- **Tout ce qui s'affiche ou se dit est vrai.** Un titre d'accroche reprend ce que dit le rush, ou la vidéo d'où vient l'extrait. Dans la branche sujet, chaque fait vient de la table « Faits vérifiés », avec sa source.
 - **Tu ne vois pas la vidéo et tu n'entends pas le son.** Tu regardes les planches (`video-verticale planche`) après chaque rendu, et tu mesures le son (`build`, `check`). La livraison dit ce qui reste à écouter.
 - **La musique a une licence écrite** : dans `musique.licence` de `verticale.json` et dans `brief.md`.
 - **`brief.md` du projet d'habillage est la mémoire.** Tu coches « Avancement » à chaque étape finie et tu y notes chaque décision qui n'est pas évidente. Avant sa création (étape 4), la mémoire est le `brief.md` du projet `montage-youtube` ou `pub-video`.
@@ -44,7 +45,7 @@ Lis la demande : `$ARGUMENTS` et la conversation. Ce qui n'est pas dit se décid
 
 | Choix | Par défaut |
 |---|---|
-| Branche | rush si un fichier vidéo est donné, sujet sinon |
+| Branche | extraits si une vidéo YouTube publiée (16:9) est donnée pour en tirer des Shorts ; rush si un autre fichier vidéo est donné ; sujet sinon |
 | Plateformes | Reels, TikTok et Shorts avec un seul fichier 1080 × 1920 et la zone sûre `universal` ; pub payante → `ads` |
 | Durée | 30 à 60 s, jamais plus de 3 min (au-delà, YouTube n'en fait plus un Short) |
 | Langue | celle du rush, sinon celle de l'utilisateur |
