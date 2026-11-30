@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>dix · essai</title>
+<link rel="stylesheet" href="/engine/base.css" />
+<link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+<script type="module">
+import { page } from '../assets/essai.js';
+// hallucination, 2026-11-28: « 10/10 » lands at 2.8 s, 0.8 s after the voice says « dix » (2.0 s): a warning only.
+await page(3, (el, s, h) => {
+	const t = h(el, 'abs', '10/10', { left: '800px', top: '380px', fontSize: '96px', fontWeight: '800', color: '#FFFFFF' });
+	s.set(t, { autoAlpha: 0 }, 0);
+	s.set(t, { autoAlpha: 1 }, 2.8);
+	// « QUESTIONS » lands 0.45 s after its word: inside the 0.1 s between two samples of the check, so no warning.
+	const q = h(el, 'abs', 'QUESTIONS', { left: '700px', top: '560px', fontSize: '72px', fontWeight: '800', color: '#FFFFFF' });
+	s.set(q, { autoAlpha: 0 }, 0);
+	s.set(q, { autoAlpha: 1 }, 2.75);
+	// « RÉPONSE » lands at 3.0 s, 1.5 s before the voice says it (4.5 s): a warning too.
+	const r = h(el, 'abs', 'RÉPONSE', { left: '700px', top: '700px', fontSize: '72px', fontWeight: '800', color: '#FFFFFF' });
+	s.set(r, { autoAlpha: 0 }, 0);
+	s.set(r, { autoAlpha: 1 }, 3.0);
+	s.cue(1, 'pop');
+});
+</script>
+</body>
+</html>

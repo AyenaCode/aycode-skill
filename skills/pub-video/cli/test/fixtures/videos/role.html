@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>role · essai</title>
+<link rel="stylesheet" href="/engine/base.css" />
+<link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+<script type="module">
+import { page } from '../assets/essai.js';
+// prompt, 2026-11-28: « PROF DE MATHS » written at 3.0 s, while the video shows the keyword « RÔLE » (2.0 → 4.2 s).
+await page(3, (el, s, h) => {
+	const t = h(el, 'abs', 'PROF DE MATHS', { left: '560px', top: '380px', fontSize: '72px', fontWeight: '800', color: '#FFFFFF' });
+	s.set(t, { autoAlpha: 0 }, 0);
+	s.set(t, { autoAlpha: 1 }, 3.0);
+	s.cue(1, 'pop');
+});
+</script>
+</body>
+</html>

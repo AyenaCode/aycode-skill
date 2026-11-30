@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>son · essai</title>
+<link rel="stylesheet" href="/engine/base.css" />
+<link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+<script type="module">
+import { page } from '../assets/essai.js';
+// prompt, 2026-11-28: sounds cut by the coupe franche at 5 s (an impact still ringing there, a pop 0.2 s before),
+// and a second part without any sound. The whoosh on the first frame of part 3 (frame 181, kept as 6.033 s) belongs
+// to part 3, not to the end of part 2.
+await page(4, (el, s) => {
+	s.cue(1, 'pop');
+	s.cue(4.4, 'impact');
+	s.cue(4.8, 'pop');
+	s.cue(181 / 30, 'whoosh');
+});
+</script>
+</body>
+</html>

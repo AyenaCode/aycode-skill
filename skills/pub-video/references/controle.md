@@ -23,6 +23,23 @@ Trois secondes pour une pub de 30 s. Il lit le code, joue la vidéo à 10 mesure
 
 Un texte décoratif (grand mot de fond, filigrane) s'exclut des contrôles avec l'attribut `data-deco`. Les textes dans un téléphone ou un navigateur font partie de l'image et ne sont pas contrôlés en lecture.
 
+**Séquence d'une vidéo `refonte-youtube`.** Quand `fiches/<vidéo>.json` existe (écrite par `refonte-youtube sequence <nom> fiche`), `check` ajoute quatre catégories, aux temps de la fiche :
+
+| Catégorie | Ce qu'il a trouvé | Correction |
+|---|---|---|
+| `mots forts` | un texte lisible pendant la fenêtre d'un mot fort ; un élément dans la bande de ce mot fort (fenêtre ± 0,2 s) ; hors fenêtre, un élément dans la bande (avertissement) | fais entrer le texte après la fenêtre ; remonte l'élément, ou passe-le en `data-deco` s'il n'est qu'un fond |
+| `son` | une partie sans bruitage ; un bruitage dans les 0,4 s avant une coupe franche, ou qui sonne encore à la coupe | ajoute un son à la partie ; avance le bruitage ou prends un son plus court |
+| `figée` | la même image 1,5 s ou plus dans une partie, sa fin comprise | fais vivre l'image : un regard, une respiration, un objet qui bouge |
+| `synchro` | un texte qui reprend un mot dit plus de 0,4 s après lui ou plus d'1 s avant (avertissement) | cale son entrée sur le mot, dans la fiche |
+
+`check --json` donne la seconde de chaque constat. Regarde seulement ces secondes-là :
+
+```
+pub-video sheet <vidéo> --times 9.6,12.4,31.9
+```
+
+La machine ne juge pas le sens : un « 3 » allumé pendant l'étape 2, un geste qui contredit la phrase dite, une image qui montre autre chose que la voix. Ces défauts-là se trouvent à l'œil, sur les planches de la revue visuelle.
+
 Relance `check` après chaque série de corrections, jusqu'à zéro erreur.
 
 ## 2. La revue visuelle

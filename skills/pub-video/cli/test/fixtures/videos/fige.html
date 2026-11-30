@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>fige · essai</title>
+<link rel="stylesheet" href="/engine/base.css" />
+<link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+<script type="module">
+import { page } from '../assets/essai.js';
+// prompt-10, 2026-11-28: the end of the last part holds still, from 4.2 s to its end at 6.0 s.
+await page(
+	3,
+	(el, s) => {
+		s.cue(0.5, 'pop');
+		s.cue(3.5, 'pop');
+	},
+	{ until: 4.2 }
+);
+</script>
+</body>
+</html>

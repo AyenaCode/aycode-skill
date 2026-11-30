@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>comportement · essai</title>
+<link rel="stylesheet" href="/engine/base.css" />
+<link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+<script type="module">
+import { page } from '../assets/essai.js';
+// rag-finetuning, 2026-11-28: « COMPORTEMENT » shown at 5.0 s, under the keyword « comporter » (4.5 → 6.7 s).
+await page(4, (el, s, h) => {
+	const t = h(el, 'abs', 'COMPORTEMENT', { left: '560px', top: '380px', fontSize: '72px', fontWeight: '800', color: '#FFFFFF' });
+	s.set(t, { autoAlpha: 0 }, 0);
+	s.set(t, { autoAlpha: 1 }, 5.0);
+	s.cue(1, 'pop');
+});
+</script>
+</body>
+</html>

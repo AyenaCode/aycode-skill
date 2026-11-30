@@ -1,15 +1,18 @@
 // check: everything a machine can verify before a human looks. Reads the source for forbidden APIs,
 // then plays the page at 10 samples a second and measures every text the viewer must read.
 import { readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { projectRoot, videoFile, fmt } from './util.mjs';
 import { openVideo, launch } from './browser.mjs';
 import { serve } from './server.mjs';
 import { decodePng } from './png.mjs';
+import { FX } from '../../../../shared/sfx.mjs';
+import { SR, rmsDb } from '../../../../shared/dsp.mjs';
+import { CUT_DB } from '../../../../shared/audio.mjs';
 
 export const booleans = ['help', 'json'];
-const HELP = `pub-video check <vidéo> [--json]
+const HELP = `pub-video check <vidéo> [--json] [--fiche fiches/<vidéo>.json]
     Erreurs (à corriger) et avertissements (à juger) :
       source     API non déterministes, transitions CSS, ressources distantes, animations hors timeline
       structure  trous entre scènes, scènes hors du temps musical, fin vide, repères son
@@ -20,8 +23,13 @@ const HELP = `pub-video check <vidéo> [--json]
       collisions deux textes l'un sur l'autre
       visibilité texte caché derrière un élément, ou sans contraste avec son fond
       rendu      la même seconde donne une image différente selon le chemin (non déterministe)
+    Séquence d'une vidéo refonte-youtube, quand fiches/<vidéo>.json existe (ou --fiche) :
+      mots forts texte lisible pendant un mot fort ; élément dans la bande d'un mot fort (± 0,2 s)
+      son        partie sans bruitage ; bruitage dans les 0,4 s avant une coupe franche, ou qui sonne encore à la coupe
+      figée      image identique 1,5 s ou plus dans une partie
+      synchro    texte qui reprend un mot dit plus de 0,4 s après lui ou plus d'1 s avant (avertissement)
     Un élément décoratif (texte de fond, filigrane) s'exclut avec l'attribut data-deco.
-    Code de sortie 1 s'il reste des erreurs.`;
+    --json : le détail, avec la seconde de chaque constat. Code de sortie 1 s'il reste des erreurs.`;
 
 // ---- Source lint -------------------------------------------------------------------------------
 const BANNED = [
@@ -68,6 +76,31 @@ const PROBE = `(() => {
 	}
 	const loaded = new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '')));
 	const alpha = (el) => { let o = 1; for (let n = el; n && n !== stage.parentElement; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; };
+	// Elements that draw something: SVG shapes, images, text, boxes with a background or a border. The engine's
+	// backdrops (K.glow, K.grain) are background, like data-deco elements.
+	const SHAPES = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'image', 'use']);
+	const painted = [];
+	for (const el of stage.querySelectorAll('*')) {
+		if (el.closest('[data-deco], .layer.glow, .layer.grain, .guides, #__pv_label, script, style, defs, clipPath, mask, symbol, marker, pattern, linearGradient, radialGradient')) continue;
+		if (el instanceof SVGElement) { if (SHAPES.has(el.tagName.toLowerCase())) painted.push(el); continue; }
+		const c = getComputedStyle(el);
+		const border = ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none');
+		const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+		if (text || border || el.tagName === 'IMG' || el.tagName === 'CANVAS' || c.backgroundImage !== 'none' || !/^(transparent|rgba\\(0, 0, 0, 0\\))$/.test(c.backgroundColor)) painted.push(el);
+	}
+	// A short name for what an element belongs to: its outermost <svg>, or itself.
+	const labels = [];
+	const labelIds = new Map();
+	const labelOf = (el) => {
+		let n = el;
+		for (let s = el.closest('svg'); s; s = s.parentElement && s.parentElement.closest('svg')) n = s;
+		if (!labelIds.has(n)) {
+			const cls = String(n.className.baseVal ?? n.className).trim().split(/\\s+/).filter(Boolean).slice(0, 2).join('.');
+			const text = n instanceof SVGElement ? '' : n.textContent.trim().replace(/\\s+/g, ' ').slice(0, 24);
+			labelIds.set(n, labels.push(n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (cls ? '.' + cls : '') + (text ? ' « ' + text + ' »' : '')) - 1);
+		}
+		return labelIds.get(n);
+	};
 	const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 	window.__pv = {
 		blocks: () => blocks.map((b, id) => ({ id, text: b.text, device: b.device, scene: b.scene, fam: b.fam, system: !loaded.has(b.fam) })),
@@ -133,6 +166,31 @@ const PROBE = `(() => {
 			}
 			return [hash(s), hash(s + m)];
 		},
+		// Painted elements whose visible part (cut by the frame and by every ancestor that clips its overflow) enters
+		// the band y0–y1. A full-frame background does not count. Rows: [label index, top, bottom].
+		inBand(y0, y1) {
+			const f = stage.getBoundingClientRect();
+			const out = [];
+			for (const el of painted) {
+				const r = el.getBoundingClientRect();
+				if (!r.width || !r.height || r.bottom - f.top <= y0 || r.top - f.top >= y1) continue;
+				if (r.width >= 0.9 * f.width && r.height >= 0.9 * f.height) continue;
+				let [top, bottom, left, right] = [r.top, r.bottom, r.left, r.right];
+				for (let n = el.parentElement; n && n !== stage; n = n.parentElement) {
+					const c = getComputedStyle(n);
+					if (c.overflowX === 'visible' && c.overflowY === 'visible') continue;
+					const q = n.getBoundingClientRect();
+					[top, bottom, left, right] = [Math.max(top, q.top), Math.min(bottom, q.bottom), Math.max(left, q.left), Math.min(right, q.right)];
+				}
+				top = Math.max(top, f.top) - f.top;
+				bottom = Math.min(bottom, f.bottom) - f.top;
+				if (bottom - top < 1 || Math.min(right, f.right) - Math.max(left, f.left) < 1 || bottom <= y0 || top >= y1) continue;
+				if (getComputedStyle(el).visibility === 'hidden' || alpha(el) < 0.05) continue;
+				out.push([labelOf(el), Math.round(top), Math.round(bottom)]);
+			}
+			return out;
+		},
+		labels: () => labels,
 		// Share of the block's box whose topmost element belongs to something else (a first, cheap sign of cover).
 		covered(id) {
 			const el = blocks[id].el;
@@ -187,12 +245,21 @@ function inkStats(withText, without) {
 const words = (t) => t.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 const LEAK = /<\/?[a-z][^>]*>|\b(class|style)=|&(lt|gt|amp|nbsp);|\{\{|\bundefined\b|\bNaN\b|\[object /i;
 
-export default async function (_cmd, a) {
-	if (a.help) return console.log(HELP);
-	const root = projectRoot();
-	const { name } = videoFile(root, a._[0]);
+// The fiche of a refonte-youtube sequence (written by « refonte-youtube sequence <nom> fiche »): fiches/<nom>.json
+// of the project, or the file given with --fiche. Without one, the refonte rules do not apply.
+function loadFiche(root, name, asked) {
+	const file = asked && asked !== true ? resolve(String(asked)) : join(root, 'fiches', `${name}.json`);
+	if (!existsSync(file)) {
+		if (asked) throw new Error(`fiche introuvable : ${file}`);
+		return null;
+	}
+	return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+// Plays the page and returns { name, texts, duration, found }; each finding { level, kind, msg, t? (seconds) }.
+export async function runCheck(root, name, { fiche = null } = {}) {
 	const found = await lint(root, name);
-	const add = (level, kind, msg) => found.push({ level, kind, msg });
+	const add = (level, kind, msg, t) => found.push({ level, kind, msg, ...(t === undefined ? {} : { t: Math.round(t * 100) / 100 }) });
 
 	const server = await serve(root);
 	const browser = await launch();
@@ -204,6 +271,9 @@ export default async function (_cmd, a) {
 	const blocks = await v.page.evaluate(() => window.__pv.blocks());
 	const { w: W, h: H, fps, duration } = meta;
 	const safe = { x0: meta.margins.left, y0: meta.margins.top, x1: W - meta.margins.right, y1: H - meta.margins.bottom };
+	// The keyword band of the fiche, in pixels of the page.
+	const k = fiche ? H / fiche.hauteur : 1;
+	const band = fiche && [Math.floor(fiche.zoneMots.haut * k), Math.ceil(fiche.zoneMots.bas * k)];
 
 	// ---- Structure
 	const beat = 60 / meta.bpm;
@@ -250,12 +320,14 @@ export default async function (_cmd, a) {
 	const rows = [];
 	const sigs = [];
 	const moves = [];
+	const inBand = [];
 	for (const t of times) {
 		await v.render(t);
-		const [state, [sig, move]] = await v.page.evaluate(() => [window.__pv.state(), window.__pv.signature()]);
+		const [state, [sig, move], zone] = await v.page.evaluate((band) => [window.__pv.state(), window.__pv.signature(), band && window.__pv.inBand(...band)], band);
 		rows.push(state);
 		sigs.push(sig);
 		moves.push(move);
+		inBand.push(zone);
 	}
 	// A block reads when it is opaque, most of its words are in, and it sits (almost) fully in the frame.
 	const reads = (s) => {
@@ -396,6 +468,9 @@ export default async function (_cmd, a) {
 		}
 	}
 
+	// ---- Sequence of a refonte-youtube video
+	if (fiche) refonte(fiche, { meta, times, step, blocks, spans, live, moves, inBand, labels: await v.page.evaluate(() => window.__pv.labels()), k, add });
+
 	// ---- Determinism: jump straight to a few moments in a fresh page and compare with the played pass
 	const cold = await openVideo(root, name, { server, browser });
 	await cold.page.evaluate(PROBE);
@@ -411,9 +486,16 @@ export default async function (_cmd, a) {
 	await v.close();
 	await browser.close();
 	server.close();
+	return { name, texts: blocks.length, duration, found };
+}
 
-	// ---- Report
-	if (a.json) return console.log(JSON.stringify({ video: name, texts: blocks.length, found }));
+export default async function (_cmd, a) {
+	if (a.help) return console.log(HELP);
+	const root = projectRoot();
+	const { name } = videoFile(root, a._[0]);
+	const fiche = loadFiche(root, name, a.fiche);
+	const { texts, duration, found } = await runCheck(root, name, { fiche });
+	if (a.json) return console.log(JSON.stringify({ video: name, texts, found }));
 	const groups = [['error', 'ERREURS (à corriger)'], ['warn', 'AVERTISSEMENTS (à juger)'], ['info', 'À REGARDER']];
 	for (const [level, title] of groups) {
 		const list = found.filter((f) => f.level === level);
@@ -423,6 +505,173 @@ export default async function (_cmd, a) {
 	}
 	const ne = found.filter((f) => f.level === 'error').length;
 	const nw = found.filter((f) => f.level === 'warn').length;
-	console.log(`\n${blocks.length} textes contrôlés sur ${fmt(duration, 1)} s : ${ne} erreur(s), ${nw} avertissement(s).${ne + nw ? '' : ' Rien à signaler.'}`);
+	console.log(`\n${texts} textes contrôlés sur ${fmt(duration, 1)} s${fiche ? ', avec la fiche de la séquence' : ''} : ${ne} erreur(s), ${nw} avertissement(s).${ne + nw ? '' : ' Rien à signaler.'}`);
 	if (ne) process.exit(1);
+}
+
+// ---- Refonte rules -----------------------------------------------------------------------------
+// How loud a synthesised sound still is `dt` seconds after it starts: RMS of the 20 ms before, in dB under its own
+// peak. A refonte sequence is a sparse mix that the master lifts towards full scale, so this tracks the level then
+// measured at the cut, a little above it: on 2026-11-28, exemples-5 −19 dB here / −24 dB measured, boutons-6 −19 / −27,
+// mot-suivant-5 −35 / −48. A cut is flagged when even the smallest of these gaps (5 dB) leaves the sound above
+// CUT_DB. Each sound is synthesised once per type, pitch and length. (A real recording in audio/sfx/ replaces the
+// synthesised sound at build time; it is not read here.)
+const TAIL_OVER = 5;
+const sounds = new Map();
+function tailDb(c, dt) {
+	const key = `${c.type}|${c.pitch ?? 1}|${c.d ?? ''}`;
+	if (!sounds.has(key)) {
+		const x = FX[c.type]?.(c) ?? new Float64Array(0);
+		sounds.set(key, { x, peak: x.reduce((m, v) => Math.max(m, Math.abs(v)), 0) });
+	}
+	const { x, peak } = sounds.get(key);
+	const end = Math.round(dt * SR);
+	if (!peak || end - 0.02 * SR >= x.length) return -Infinity;
+	return rmsDb(x, Math.max(0, end - 0.02 * SR), Math.min(x.length, end)) - 20 * Math.log10(peak);
+}
+
+// Words as compared between a text on screen and the voice: lower case, no accents, the elided article cut
+// (l'agenda → agenda), French number words as digits, a final s or x dropped. Short and common words do not
+// count. « un » and « une » stay words: as articles they are everywhere.
+const NUMBERS = { zero: 0, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, cent: 100, mille: 1000 };
+const COMMON = new Set(['les', 'des', 'une', 'est', 'pas', 'qui', 'que', 'pour', 'dans', 'avec', 'sur', 'son', 'ses', 'mais', 'tout', 'plus', 'aux', 'par', 'ces', 'cet', 'cette', 'elle', 'ils', 'nous', 'vous', 'leur', 'sont', 'ont', 'fait', 'bien', 'comme', 'the', 'and']);
+function numberOf(w) {
+	const parts = w.split('-').map((p) => NUMBERS[p] ?? NUMBERS[p.replace(/s$/, '')]);
+	if (parts.some((v) => v === undefined)) return null;
+	// quatre-vingt is a product, deux-cents too; every other compound a sum (dix-sept, vingt-cinq, soixante-dix).
+	return parts.reduce((acc, v, i) => (v === 20 && acc === 4 && i === 1 ? 80 : v >= 100 && acc ? acc * v : acc + v), 0);
+}
+export function spokenForm(text) {
+	return String(text)
+		.normalize('NFD')
+		.replace(/\p{M}/gu, '')
+		.toLowerCase()
+		.split(/[^\p{L}\p{N}'’-]+/u)
+		.flatMap((raw) => {
+			const w = raw.replace(/^.*['’]/, '').replace(/^-+|-+$/g, '');
+			if (!w) return [];
+			const n = numberOf(w);
+			if (n !== null) return [String(n)];
+			if (/^\d+$/.test(w)) return [w];
+			const s = w.replace(/-/g, '');
+			if (s.length < 3 || COMMON.has(s)) return [];
+			return [s.length > 3 ? s.replace(/[sx]$/, '') : s];
+		});
+}
+
+// A sequence of a refonte-youtube video, against its fiche. The video writes its keywords over the sequence,
+// and cuts the sequence into parts that other pictures may separate (coupes franches).
+function refonte(fiche, { meta, times, step, blocks, spans, live, moves, inBand, labels, k, add }) {
+	const parts = fiche.parties.map((p) => ({ ...p, t0: p.debut / fiche.fps, t1: p.fin / fiche.fps }));
+	const end = fiche.images / fiche.fps;
+	if (meta.duration < end - 1e-6) add('error', 'structure', `la page dure ${fmt(meta.duration)} s, moins que les ${fmt(end)} s de la fiche : passe à bars ${fiche.bars}.`);
+	// Keyword windows: the pieces of one keyword cut at chained parts are joined again.
+	const windows = [];
+	for (const m of parts.flatMap((p) => p.motsForts)) {
+		const last = windows.at(-1);
+		if (last && last.texte === m.texte && Math.abs(last.z - m.a) < 0.02) last.z = m.z;
+		else windows.push({ ...m });
+	}
+	const during = (w, i, pad = 0) => times[i] >= w.a - pad - 1e-6 && times[i] < w.z + pad - 1e-6;
+	const said = (w) => `« ${w.texte} » (${fmt(w.a)} → ${fmt(w.z)} s)`;
+	const names = (ids) => [...ids].slice(0, 3).map((id) => labels[id]).join(', ') + (ids.size > 3 ? '…' : '');
+
+	// One text at a time: none of the page's texts reads while a keyword shows. One finding per keyword, the
+	// same text counted once with its number of copies.
+	for (const w of windows) {
+		const seen = new Map();
+		let first = Infinity;
+		for (const b of blocks) {
+			if (b.device || !words(b.text)) continue;
+			const i = times.findIndex((_, j) => during(w, j) && live(b, j));
+			if (i < 0) continue;
+			const text = b.text.slice(0, 30);
+			seen.set(text, (seen.get(text) ?? 0) + 1);
+			first = Math.min(first, times[i]);
+		}
+		if (!seen.size) continue;
+		const list = [...seen].slice(0, 4).map(([text, n]) => `« ${text} »${n > 1 ? ` ×${n}` : ''}`).join(', ') + (seen.size > 4 ? `… (${seen.size} textes)` : '');
+		add('error', 'mots forts', `${list} ${seen.size > 1 ? 'se lisent' : 'se lit'} pendant le mot fort ${said(w)}, dès ${fmt(first, 1)} s : un seul texte à la fois. Fais entrer les textes après ${fmt(w.z)} s ou sortir avant ${fmt(w.a)} s.`, first);
+	}
+	// Nothing in the band a keyword covers while it shows (± 0.2 s); elsewhere in the band, a warning.
+	for (const w of windows) {
+		const [y0, y1] = [w.zone.haut * k, w.zone.bas * k];
+		const ids = new Set();
+		let first = null;
+		times.forEach((t, i) => {
+			if (!during(w, i, 0.2)) return;
+			for (const [id, top, bottom] of inBand[i]) {
+				if (bottom <= y0 || top >= y1) continue;
+				ids.add(id);
+				first ??= t;
+			}
+		});
+		if (ids.size) add('error', 'mots forts', `${names(ids)} dans la bande du mot fort ${said(w)} (y ${Math.round(y0)}–${Math.round(y1)}), dès ${fmt(first, 1)} s : la vidéo l'écrit par-dessus. Sors-les de la bande de ${fmt(w.a - 0.2)} à ${fmt(w.z + 0.2)} s.`, first);
+	}
+	// Outside the windows, the band of a one-line keyword (the usual one; the fiche's band is the widest).
+	const usual = windows.map((w) => w.zone).reduce((p, q) => (q.bas - q.haut < p.bas - p.haut ? q : p), fiche.zoneMots);
+	const [u0, u1] = [usual.haut * k, usual.bas * k];
+	let run = null;
+	const flush = () => {
+		if (run) add('warn', 'mots forts', `${names(run.ids)} dans la bande des mots forts (y ${Math.round(u0)}–${Math.round(u1)}) de ${fmt(run.a, 1)} à ${fmt(run.z, 1)} s, hors de leurs fenêtres : sans risque aujourd'hui, mais un mot fort recalé sur la voix les couvrirait.`, run.a);
+		run = null;
+	};
+	times.forEach((t, i) => {
+		const ids = inBand[i].filter(([, top, bottom]) => bottom > u0 && top < u1).map(([id]) => id);
+		if (t >= end || !ids.length || windows.some((w) => during(w, i, 0.2))) return flush();
+		run ??= { a: t, ids: new Set() };
+		run.z = t + step;
+		for (const id of ids) run.ids.add(id);
+	});
+	flush();
+
+	// Sound: every part is heard, and no sound is cut by a coupe franche. A cue belongs to the frame it is rounded
+	// to (cue times are kept to the millisecond, a frame lasts 33 ms).
+	const frame = (c) => Math.round(c.t * fiche.fps);
+	for (const p of parts) {
+		if (!meta.cues.some((c) => frame(c) >= p.debut && frame(c) < p.fin)) add('error', 'son', `partie ${p.n} (${fmt(p.t0)} → ${fmt(p.t1)} s) sans aucun bruitage : elle serait muette.`, p.t0);
+		if (!p.coupeFranche) continue;
+		for (const c of meta.cues) {
+			if (frame(c) >= p.fin) continue;
+			if (c.t >= p.t1 - 0.4) add('error', 'son', `bruitage « ${c.type} » à ${fmt(c.t)} s, moins de 0,4 s avant la coupe franche de ${fmt(p.t1)} s (fin de la partie ${p.n}) : il serait coupé net. Avance-le.`, c.t);
+			else if (tailDb(c, p.t1 - c.t) - TAIL_OVER > CUT_DB) add('error', 'son', `bruitage « ${c.type} » à ${fmt(c.t)} s : il sonne encore à ${Math.round(tailDb(c, p.t1 - c.t))} dB sous sa crête à la coupe franche de ${fmt(p.t1)} s (fin de la partie ${p.n}). Avance-le ou prends un son plus court.`, c.t);
+		}
+	}
+
+	// A frozen picture inside a part, its end included: the same frame for 1.5 s or more.
+	for (const p of parts) {
+		const idx = times.flatMap((t, i) => (t >= p.t0 - 1e-6 && t < p.t1 - 1e-6 ? [i] : []));
+		let s = idx[0];
+		for (let j = 1; j <= idx.length; j++) {
+			if (j < idx.length && moves[idx[j]] === moves[idx[j] - 1]) continue;
+			const last = idx[j - 1];
+			// A run that reaches the part's last sample holds until the part ends; any other ends at its last sample.
+			const end = j === idx.length ? p.t1 : times[last];
+			if (end - times[s] >= 1.5 - 1e-6) add('error', 'figée', `image figée ${fmt(end - times[s], 1)} s dans la partie ${p.n} (de ${fmt(times[s], 1)} à ${fmt(end, 1)} s) : fais vivre l'image (un regard, une respiration, un objet qui bouge).`, times[s]);
+			s = idx[j];
+		}
+	}
+
+	// A text that repeats a word of the voice lands with it: from 1 s before the word to 0.4 s after. The text came
+	// in between the sample before and this one: the earliest moment counts for « after », the latest for « before ».
+	// The same text against the same word is one finding, with its number of copies.
+	const off = new Map();
+	for (const b of blocks) {
+		const sp = spans[b.id][0];
+		if (b.device || !sp) continue;
+		const p = parts.find((q) => sp.a >= q.t0 - 1e-6 && sp.a < q.t1 - 1e-6);
+		const want = new Set(spokenForm(b.text));
+		const heard = p ? p.mots.filter((m) => spokenForm(m.t).some((w) => want.has(w))) : [];
+		if (!heard.length || heard.some((m) => sp.a - step - m.a <= 0.4 + 1e-6 && sp.a - m.a >= -1 - 1e-6)) continue;
+		const m = heard.reduce((x, y) => (Math.abs(sp.a - y.a) < Math.abs(sp.a - x.a) ? y : x));
+		const key = `${b.text}|${m.t}|${m.a}`;
+		const o = off.get(key) ?? { text: b.text, m, a: sp.a, n: 0 };
+		o.a = Math.min(o.a, sp.a);
+		o.n++;
+		off.set(key, o);
+	}
+	for (const { text, m, a, n } of off.values()) {
+		const d = a - m.a;
+		add('warn', 'synchro', `« ${text.slice(0, 40)} »${n > 1 ? ` ×${n}` : ''} arrive ${fmt(Math.abs(d), 1)} s ${d > 0 ? 'après' : 'avant'} « ${m.t} » (dit à ${fmt(m.a)} s) : cale-le entre 1 s avant et 0,4 s après le mot.`, a);
+	}
 }
