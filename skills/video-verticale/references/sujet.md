@@ -18,8 +18,8 @@ Suis les étapes 4 à 8 du `SKILL.md` de `pub-video` et leurs références dans 
 
 - `concept.md` : l'angle, les trois accroches, le texte à l'écran. Prends la structure ci-dessous à la place de la trame publicitaire.
 - `son.md` : la musique se choisit avant d'animer.
-- `moteur.md` et `mouvement.md` : écrire les scènes et réussir le mouvement.
-- `controle.md` : contrôles et revue des planches.
+- `moteur.md` et `mouvement.md` : écrire les scènes et réussir le mouvement ; `gestes.md` : les gestes et les objets prêts (animateur, bulle, coche, flèche, texte centré), qui marchent en 9:16.
+- `controle.md` : contrôles et revue des planches. Le `pub-video check` général s'applique : sans fiche, les règles des séquences `refonte-youtube` (mots forts, coupes franches) ne jouent pas.
 - `voix.md` : l'enregistrement et le mixage de la voix.
 
 `produit.md` et `pub-video capture` ne servent pas.

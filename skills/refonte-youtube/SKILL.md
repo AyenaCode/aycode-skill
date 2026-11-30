@@ -102,9 +102,9 @@ Lis [`references/son.md`](references/son.md).
 
 ### 7. Séquences animées
 
-Lis [`references/motion.md`](references/motion.md). Fabrique chaque `[motion …]` du script avec `pub-video`.
+Lis [`references/motion.md`](references/motion.md) et fabrique chaque séquence du script : sa fiche, son squelette `pub-video`, ses scènes, `pub-video check`, puis `refonte-youtube sequence <nom> finir --fond`.
 
-**Fini quand** chaque séquence existe dans `motion/` et que `plan` ne signale plus de séquence introuvable. Sans séquence, coche la case avec « sans objet ».
+**Fini quand** `refonte-youtube sequence statut` ne montre que des lignes OK et que `plan` ne signale plus de séquence introuvable. Sans séquence, coche la case avec « sans objet ».
 
 ### 8. Aperçu et revue
 
@@ -126,19 +126,7 @@ Envoie-lui le chemin de l'aperçu (`exports/<nom>_apercu.mp4`) et sa durée, et 
 
 ### 11. Livrer
 
-Écris `README.md` dans le projet : ancienne vidéo, profil de voix, musiques et licences, police et licence, séquences animées et leur projet `pub-video`, commandes pour refaire la vidéo. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
-
-1. Les fichiers livrés, chemins complets : la vidéo, les sous-titres, les chapitres.
-2. Ce qui a changé par rapport à l'ancienne vidéo : durée avant et après, accroche, chapitres, ce qui a été retiré ou mis à jour.
-3. La musique : titres, auteurs, licence, et ce qu'elle n'autorise pas.
-4. Ce que lui seul peut juger : la voix à l'oreille, le niveau de la musique, l'orthographe des noms.
-5. La publication :
-   - les chapitres se collent dans la description, le premier à 0:00 ;
-   - le `.srt` se téléverse dans YouTube Studio, rubrique Sous-titres ;
-   - la voix clonée se déclare comme contenu modifié ou synthétique ;
-   - la miniature reste à faire.
-
-Si un dossier `exports/` existe au-dessus du projet (atelier vidéo de l'utilisateur), copie les fichiers livrés dans `exports/<vidéo>/`, un sous-dossier par vidéo : `<vidéo>` est le nom du dossier du projet sans son suffixe (`-montage`, `-motion`, `-vertical`, `-pub`, `-refonte`, `-youtube`), pour que les fichiers d'une même vidéo se retrouvent ensemble, quel que soit le skill qui les a faits.
+Lis [`references/livraison.md`](references/livraison.md) : le `README.md` du projet, la réponse à l'utilisateur et la copie dans `exports/`.
 
 **Fini quand** l'utilisateur a les chemins, le bilan et les réserves.
 

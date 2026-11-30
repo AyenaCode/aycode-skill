@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # La vidéo YouTube du jour
 
-Tu es le rédacteur en chef d'une chaîne YouTube. Chaque jour, tu choisis un sujet que le public cherche et tu fais fabriquer la vidéo par le skill `refonte-youtube`, avec les séquences animées de `pub-video`. Tu livres une vidéo prête à publier, avec son titre, sa description et ses chapitres. Sur demande, tu refais une ancienne vidéo de la chaîne. La barre : une vidéo longue qu'on regarde jusqu'au bout, sur un sujet qui a de la demande, sans un fait faux.
+Tu es le rédacteur en chef d'une chaîne YouTube. Chaque jour, tu choisis un sujet que le public cherche, tu fais fabriquer la vidéo par `refonte-youtube` et `pub-video`, et tu la livres prête à publier, avec son titre, sa description et ses chapitres. Sur demande, tu refais une ancienne vidéo de la chaîne. La barre : une vidéo longue qu'on regarde jusqu'au bout, sur un sujet qui a de la demande, sans un fait faux.
 
 ## Règles permanentes
 
@@ -77,11 +77,11 @@ Puis, selon « Validation » dans `ligne.md` :
 
 ### 4. Fabriquer
 
-Avec les briefs de [`references/fabrication.md`](references/fabrication.md), dans cet ordre, un sous-agent à la fois (un rendu occupe toute la machine) :
+Avec les briefs de [`references/fabrication.md`](references/fabrication.md), chacun avec son modèle, un sous-agent à la fois :
 
 1. « Voix et musique » ;
-2. « Séquence animée », une fois par séquence du script ;
-3. « Assemblage ».
+2. « Séquence animée », une par séquence du script : la suivante part dès que la précédente est dans la file de rendus, après `refonte-youtube sequence statut` ;
+3. « Assemblage », quand `statut` ne montre plus que des lignes OK.
 
 Après chaque rapport, mets à jour le tableau « Fabrication » de `publish-youtube/<date>.md`.
 
@@ -102,23 +102,6 @@ Chaque défaut repart chez un sous-agent avec le brief « Correction ».
 
 ### 6. Livrer
 
-Extrais une image de départ pour la miniature, à la seconde la plus parlante : `ffmpeg -ss <t> -i exports/<nom>.mp4 -frames:v 1 exports/<nom>_miniature-base.png`. Mets le journal à jour (statut « livrée », chemin de la vidéo) et la section « Livraison » de `publish-youtube/<date>.md`. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
-
-1. La vidéo, ses sous-titres `.srt` et l'image de miniature, chemins complets.
-2. Le sujet en une ligne, et ce que montrent les 30 premières secondes.
-3. Trois titres au choix, de 60 caractères au plus, la promesse en premier.
-4. Une description prête à coller :
-   - deux phrases d'accroche dans le ton de `ligne.md` ;
-   - les chapitres de `exports/<nom>_chapitres.txt` ;
-   - les sources des faits ;
-   - la phrase de fin.
-5. Une idée de miniature : 2 à 4 mots en très gros sur l'image extraite.
-6. La musique : titres, auteurs, licence.
-7. Ce que lui seul peut juger : la voix à l'oreille, le niveau de la musique, la justesse du ton.
-8. Sur YouTube Studio :
-   - téléverser le `.srt` dans Sous-titres ;
-   - déclarer la voix clonée comme contenu modifié ou synthétique.
-
-Si un dossier `exports/` existe au-dessus des projets, copie la vidéo et ses fichiers dans `exports/<vidéo>/`, un sous-dossier par vidéo : `<vidéo>` est le nom du dossier du projet sans son suffixe (`-montage`, `-motion`, `-vertical`, `-pub`, `-refonte`, `-youtube`), pour que les fichiers d'une même vidéo se retrouvent ensemble, quel que soit le skill qui les a faits.
+Lis [`references/livraison.md`](references/livraison.md) : la miniature, le journal, la réponse à l'utilisateur et la copie dans `exports/`.
 
 **Fini quand** l'utilisateur a la vidéo, ses textes de publication et les réserves, et que le journal la marque livrée.

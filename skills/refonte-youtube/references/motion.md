@@ -1,59 +1,108 @@
 # Les séquences animées
 
-Une séquence animée montre ce que l'ancienne vidéo ne montrait pas bien : une accroche qui claque, un chiffre qui monte, un schéma, une comparaison avant/après, une fin. Elle se fabrique avec `pub-video`, au format 16:9, et la voix de la refonte passe par-dessus.
+Une séquence animée montre ce que les images ne montrent pas bien : une accroche qui claque, un chiffre qui monte, un schéma, un avant/après, une fin. C'est une page `pub-video` en 16:9, coupée en parties aux frontières des répliques qu'elle illustre. La voix et la musique de la vidéo passent par-dessus.
 
 ## 1. Combien et lesquelles
 
-- **3 à 6 pour 10 minutes de refonte, 6 à 10 pour une vidéo nouvelle** (voir [`images.md`](images.md)). Chacune coûte du temps de fabrication : réserve-les aux moments qui comptent.
-- L'accroche (presque toujours), les 2 ou 3 idées clés qui méritent un schéma ou un chiffre, la fin avec l'action demandée.
-- Dans `script.md` : `[motion <nom>]` sur la réplique qu'elle illustre, ou sur une ligne sans texte si elle se suffit. Sa durée : `plan` affiche la voix de la réplique (estimée tant que la voix n'existe pas). La séquence dure au moins cela, sinon sa dernière image reste à l'écran. Si elle dure plus, la réplique s'allonge et la voix se tait à la fin.
+- **3 à 6 pour 10 minutes de refonte, 6 à 10 pour une vidéo nouvelle** (voir [`images.md`](images.md)) : l'accroche, les 2 ou 3 idées clés qui méritent un schéma ou un chiffre, la fin.
+- Dans `script.md`, chaque réplique illustrée reçoit sa partie : `[motion <nom>-1]`, `[motion <nom>-2]`…, dans l'ordre. Une séquence d'une seule réplique s'écrit `[motion <nom>-1]`. Les parties qui se suivent dans le script s'enchaînent ; une image entre deux parties fait une coupe franche.
+- Chaque partie dure le temps de sa réplique (voix et pause). Pour l'allonger, ajoute une pause à la réplique : `[motion fin-6 pause=3]`.
 
 ## 2. Fabriquer une séquence
 
-Un seul projet `pub-video` pour toutes les séquences de la refonte, une vidéo par séquence :
+Un seul projet `pub-video` pour toutes les séquences de la vidéo, une page par séquence. Les étapes 1 et 5 se lancent depuis le dossier du projet de la vidéo (celui de `refonte.json`), les étapes 2 à 4 depuis le projet motion. Tu lis ce fichier, [`gestes.md`](../../pub-video/references/gestes.md) de `pub-video`, et, au besoin, la section du moteur qu'il te faut dans [`moteur.md`](../../pub-video/references/moteur.md) (son sommaire en tête). Les temps, les mots forts et les objets réutilisables viennent de la fiche ; les faits à afficher, l'atelier et les projets, du message qui t'a confié la séquence. Le `brief.md` de la vidéo et les pages des autres séquences restent fermés.
+
+### 1. La fiche
 
 ```
-pub-video new projets/<sujet>-motion --video <nom> --format 16:9 --bars <mesures> --lang <langue>
-pub-video new projets/<sujet>-motion --video <autre-nom> --format 16:9 --bars <mesures>   # les suivantes
+refonte-youtube sequence <nom> fiche
 ```
 
-À 120 BPM, une mesure dure 2 s : `--bars 4` donne 8 s.
+Si `refonte.json` ne connaît pas encore le projet motion, la commande le demande : ajoute `--motion <projet motion>` (chemin absolu, ou relatif au dossier courant), gardé ensuite pour les autres séquences et pour `finir`.
 
-Suis ensuite les étapes 6 à 8 du `SKILL.md` de `pub-video` (construire les scènes, contrôler, rendre), avec ses références `moteur.md`, `mouvement.md` et `controle.md`. Différences pour une séquence de refonte :
+Elle affiche, pour chaque partie :
+- ses images et ses secondes, et ce qui vient avant et après (enchaînement ou coupe franche) ;
+- chaque mot dit avec sa seconde ;
+- les fenêtres des mots forts et la bande du cadre qu'ils couvrent.
 
-- **Ni voix off ni musique dans la séquence.** La voix et la musique de la refonte passent par-dessus. Laisse `music: null` dans `setup()` : l'avertissement « pas de musique » de `pub-video check` est alors voulu, note-le dans `brief.md`. Les bruitages des actions restent et passent dans le mixage de la refonte. Une séquence a au moins un bruitage : sans aucun son, le rendu de `pub-video` s'arrête sur un mixage silencieux.
-- **Les couleurs et la police de la refonte** : `style.accent`, `style.fond` et `style.texte` de `refonte.json`, ou la marque de l'utilisateur si elle est connue.
-- **Ce qui s'affiche est vrai** : les chiffres et les textes viennent de « Faits vérifiés » du `brief.md` de la refonte.
-- **Le texte à l'écran ne répète pas la voix mot pour mot** : il en garde le cœur, en 6 mots au plus.
+Elle donne aussi le style de la vidéo et l'index des objets réutilisables du projet motion. Temps en secondes depuis le début de la séquence.
 
-Puis copie l'export dans le projet de refonte :
+**Fini quand** la fiche s'affiche sans « VOIX ESTIMÉE » : une voix estimée se dit d'abord (`refonte-youtube voix`, puis `mots`).
+
+### 2. Le squelette
+
+Les personnages de la chaîne vivent dans `<atelier>/assets/motion/` (personnages, briques). Si `assets/personnages.js` manque dans le projet motion, copie les fichiers de ce dossier dans `assets/`. Si le dossier de l'atelier manque aussi, dessine le personnage dont la séquence a besoin (section 3) et crée-le. Puis, depuis le projet motion qui existe déjà (la commande y ajoute seulement la page) :
 
 ```
-cp projets/<sujet>-motion/exports/<nom>-<durée>s_sans-voix.mp4 projets/<sujet>-refonte/motion/<nom>.mp4
+pub-video new . --fiche fiches/<nom>.json
 ```
 
-## 3. Raconter avec des personnages et des objets
+**Fini quand** `videos/<nom>.html` existe :
+- sa durée en mesures ;
+- la fiche embarquée ;
+- une scène par suite de parties enchaînées, chaque partie commentée avec sa phrase ;
+- le sol ;
+- les imports des gestes, des personnages et des objets.
 
-Pour un parcours, une histoire ou un tuto, la séquence peut mettre en scène un personnage simple et des objets. Ils sont dessinés en SVG dans la page de la séquence et animés sur la timeline de la scène. Le moteur de `pub-video` charge les extensions GSAP DrawSVG, MotionPath et MorphSVG.
+### 3. Les scènes
 
-**Le style : plat et géométrique.** Une tête ronde, un corps en rectangle arrondi, des bras et des jambes en traits épais à bouts ronds, deux points pour les yeux. Deux ou trois couleurs de la refonte, sans ombre ni détail. Un personnage réaliste, une bouche qui parle ou une animation de dessin animé complexe dépassent le moteur : reste simple et lisible.
+Écris d'abord le storyboard dans le commentaire de tête de la page : ce que montre chaque partie, et pourquoi, en quelques lignes. Puis remplis les scènes avec les gestes et les objets de [`gestes.md`](../../pub-video/references/gestes.md), chaque geste calé sur un mot par `mot('…')`. Un bruitage se pose au temps de son geste, en secondes de la séquence : `cue(mot('outils'), 'pop', { v: 0.6 })` (la liste des sons : `pub-video sfx list`). Un objet sur mesure s'écrit en GSAP libre dans la page. S'il servira à une autre séquence, il va dans `assets/objets.js`, un export par objet, avec un commentaire d'une ligne au-dessus. Un personnage nouveau s'écrit dans `<atelier>/assets/motion/personnages.js`, puis ce fichier se recopie dans `assets/` du projet motion.
 
-**Un personnage, dessiné une fois.** Écris son SVG dans `assets/personnages.js` du projet motion, sous forme de texte exporté. Chaque membre est un groupe nommé (`tete`, `corps`, `bras-g`, `bras-d`, `jambe-g`, `jambe-d`), avec son point de rotation à l'articulation. Chaque séquence l'importe (`import { lea } from '../assets/personnages.js'`) et le place avec `h(el, 'abs', lea, { … })`. Il garde ainsi la même tête dans toute la vidéo.
+Les règles d'une séquence de refonte :
+- **Ni voix ni musique** : `music: null`. Chaque partie a au moins un bruitage, et aucun ne tombe dans les 0,4 s avant une coupe franche.
+- **Un texte à la fois** : pendant la fenêtre d'un mot fort, aucun texte de la page ne se lit, et rien n'entre dans sa bande, de 0,2 s avant à 0,2 s après la fenêtre. Compte comme dedans tout ce qui dessine (forme SVG, image, texte, boîte avec un fond ou une bordure) ; un élément `data-deco` et le halo du moteur n'y comptent pas.
+- **Le texte à l'écran ne répète pas la voix** : il en garde le cœur, en 6 mots au plus, et arrive avec le mot qu'il reprend.
+- **Ce qui s'affiche est vrai** : seulement les faits que donne ton brief.
+- **L'image vit** : rien ne reste figé 1,5 s, une partie qui s'arrête comprise.
 
-| Ce qu'il fait | Comment |
-|---|---|
-| marcher | bras et jambes qui pivotent de ±20° en alternance, `yoyo` et `repeat` sur un temps, le corps qui monte de 4 px à chaque pas |
-| saluer, montrer | un bras qui pivote vers le haut ou vers l'objet, avec un léger dépassement |
-| réagir | la tête qui recule (surprise), un petit rebond (joie), une bulle qui apparaît (idée, question) |
-| suivre un parcours | un chemin SVG tracé avec `K.draw`, et le personnage ou un repère qui le suit (`motionPath: { path, align, alignOrigin: [0.5, 1] }`, `ease: 'none'`) ; chaque étape s'allume en arrivant (`K.enter`, style `pop`) |
-| transformer | `morphSVG` d'une forme vers une autre : le problème qui devient la solution |
+**Fini quand** chaque partie a son geste et son bruitage, et que le storyboard est dans la page.
 
-**Les objets** : les pictogrammes de `K.icon`, les maquettes `K.phone`, `K.browser` et `K.terminal`, ou un objet simple dessiné de la même façon (ordinateur, document, pièce, fusée, cadenas).
+### 4. Contrôler avant le rendu
 
-**Un tuto** se montre étape par étape : un numéro, une maquette, `K.pointer` ou `K.tap` sur l'action, `K.type` pour ce qui se tape, une seule action par temps. Chaque geste a son bruitage.
+```
+pub-video check <nom>
+pub-video check <nom> --json            # la seconde de chaque constat
+pub-video sheet <nom> --times 9.6,12.4  # les images de ces secondes seulement
+```
 
-Toutes ces animations vivent sur la timeline de la scène (`s.to`, `s.fromTo`), aux instants donnés par `b()`, comme le reste du moteur (voir `moteur.md` de `pub-video`).
+`check` lit la fiche du projet (`fiches/<nom>.json`) et applique les règles ci-dessus. Corrige jusqu'à zéro erreur, en regardant seulement les secondes signalées. Puis une planche de la séquence (`pub-video sheet <nom>`) pour ce que la machine ne juge pas : le sens, un geste qui contredit la phrase, un chiffre allumé trop tôt.
+
+**Fini quand** `check` sort sans erreur, chaque avertissement gardé a sa raison, et la planche ne montre plus de défaut.
+
+### 5. Finir
+
+```
+refonte-youtube sequence <nom> finir --fond
+refonte-youtube sequence statut
+```
+
+`finir --fond` met la séquence dans la file de rendus et rend la main tout de suite. Sans modèle, un rendu après l'autre, la file :
+- rend la page et la coupe à l'image près aux frontières de la fiche ;
+- copie les parties dans `motion/` ;
+- mesure chaque partie : nombre d'images, partie muette, crête, son coupé, image figée ;
+- relance `plan` sur la séquence et écrit sa ligne dans « Séquences animées » de `brief.md`.
+
+`statut` donne une ligne par séquence : « OK … », ou ses lignes « DÉFAUT … » avec la seconde et la partie. Sans `--fond`, `finir` fait le même travail et attend la fin.
+
+**Fini quand** la séquence est dans la file, si ton brief dit qu'un autre suit la file (`publish-youtube` le fait). Sinon, attends sa ligne dans `statut` et corrige chaque « DÉFAUT » (étapes 3 à 5), jusqu'à la ligne « OK ». Ton rapport tient en 80 mots :
+- la sortie de `finir` ;
+- une ligne par partie sur ce qu'elle montre ;
+- le résultat de `pub-video check` (étape 4) ;
+- les objets et personnages ajoutés.
+
+## 3. Personnages et objets
+
+**Le style : plat et géométrique.** Une tête ronde, un corps en rectangle arrondi ou en goutte, des membres en traits épais à bouts ronds, deux points pour les yeux. Deux ou trois couleurs de la vidéo, sans ombre ni détail. Un personnage réaliste ou une bouche qui parle dépassent le moteur.
+
+**Un personnage se dessine une fois**, dans `<atelier>/assets/motion/personnages.js` :
+- son SVG en texte exporté ;
+- ses mesures (`w`, `h`, `pieds`) ;
+- une fonction qui rend ses membres, chacun un groupe nommé qui pivote à son articulation.
+
+`placer()` le pose par ses pieds. Il garde la même tête d'une vidéo à l'autre.
+
+**Les objets** : ceux de `gestes.js` (bulle, coche, flèche, sol, halo), les pictogrammes de `K.icon`, les maquettes `K.phone`, `K.browser`, `K.terminal`, et ceux de `assets/objets.js`.
 
 ## 4. Critère de fin
 
-Chaque `[motion …]` du script a son fichier dans `motion/`, `plan` ne signale plus de séquence introuvable ni plus courte que sa réplique (ou l'écart est voulu et noté), et chaque séquence est listée dans la section « Séquences animées » de `brief.md`.
+Chaque `[motion …]` du script a son fichier dans `motion/`, `refonte-youtube sequence statut` ne montre que des lignes OK, `plan` ne signale plus de séquence introuvable ni plus courte que sa réplique, et chaque séquence a sa ligne dans « Séquences animées » de `brief.md`.

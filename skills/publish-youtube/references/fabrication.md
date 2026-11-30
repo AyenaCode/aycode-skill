@@ -1,6 +1,18 @@
 # Faire fabriquer la vidéo
 
-La vidéo se fabrique avec le skill `refonte-youtube`, par étapes, chacune confiée à un sous-agent (outil Agent, type général). Les sous-agents travaillent un par un : un rendu occupe toute la machine, et chacun garde son travail hors de ton contexte. Le sous-agent ne connaît que son brief : remplis-le en entier, avec des chemins absolus. Sans outil de sous-agent, suis toi-même chaque brief, l'un après l'autre.
+La vidéo se fabrique avec le skill `refonte-youtube`, par étapes, chacune confiée à un sous-agent (outil Agent, type général), qui garde son travail hors de ton contexte. Le sous-agent ne connaît que son brief : remplis-le en entier, avec des chemins absolus. Sans outil de sous-agent, suis toi-même chaque brief, l'un après l'autre.
+
+Un sous-agent écrit à la fois. Les rendus des séquences passent par une file, sans modèle : chacun avance pendant que le sous-agent suivant écrit.
+
+Chaque brief part avec son modèle (paramètre `model` de l'outil Agent) :
+
+| Travail | Modèle |
+|---|---|
+| Script, revue de l'assemblage | `fable` |
+| Voix et musique, vérification d'un fait | `sonnet` |
+| Séquence animée, correction d'une séquence | `opus` |
+| Autre correction (script, voix, assemblage) | le modèle de l'étape qui a produit le défaut |
+| Rendu, découpe, copie des parties | aucun : la file de rendus (`refonte-youtube sequence <nom> finir --fond`) |
 
 Après chaque rapport :
 
@@ -60,32 +72,29 @@ Rapport, en moins de 150 mots :
 
 ## Brief « Séquence animée »
 
-Un brief par séquence, avec la durée réelle de sa réplique (rapport « Voix et musique », ou `refonte-youtube plan`).
+Un brief par séquence du script. Avant chacun, lance `refonte-youtube sequence statut` dans le projet de la vidéo : une ligne « DÉFAUT » part chez un sous-agent avec le brief « Correction ».
 
 ```
-Fabrique une séquence animée avec le skill pub-video (outil Skill ; « aycode:pub-video » dans le plugin aycode), pour la vidéo du projet <projet absolu>. Atelier : <chemin absolu>.
-Lis d'abord <chemin du skill refonte-youtube>/references/motion.md : il dit comment une séquence de refonte diffère d'une pub (16:9, ni voix ni musique, au moins un bruitage), et comment dessiner et animer un personnage et des objets.
-Projet pub-video : <projet des séquences> (« pub-video new <projet des séquences> --video <nom> --format 16:9 --bars <mesures> --lang <langue> » ; s'il existe, la commande ajoute seulement la vidéo).
-Séquence : <nom>. Durée : au moins <durée> s, un nombre entier de mesures à 120 BPM (2 s par mesure).
-Ce qu'elle montre : <idée, étapes, chiffres, personnage ou non>.
-Ce que dit la voix pendant ce temps : <réplique(s)>.
+Fabrique la séquence animée « <nom> » de la vidéo du projet <projet absolu>, avec les commandes refonte-youtube et pub-video. Atelier : <chemin absolu>.
+Lis <chemin du skill refonte-youtube>/references/motion.md et suis les étapes 1 à 5 de sa section 2 : ce fichier dit quoi lire d'autre, au besoin ; les SKILL.md ne servent pas.
+Projet motion : <projet des séquences, absolu>. Personnages de la chaîne : <atelier>/assets/motion/.
+Ce qu'elle montre : <idée, étapes, chiffres, personnage ou non ; partie par partie si c'est déjà décidé>.
 Faits autorisés à l'écran : <faits vérifiés concernés, avec leur source>.
-Style : couleurs <accent, fond, texte> de <projet>/refonte.json. Un personnage déjà dessiné se trouve dans <projet des séquences>/assets/personnages.js : réutilise-le. S'il n'existe pas et que la séquence en demande un, crée ce fichier.
-Suis les étapes 6 à 8 de pub-video (scènes, contrôles, rendu), puis copie exports/<nom>-<durée>s_sans-voix.mp4 vers <projet>/motion/<nom>.mp4.
-Tu travailles seul : tes contrôles et tes revues de planches remplacent les validations.
+La fiche donne les temps, les mots dits, les mots forts et les objets réutilisables : le brief.md de la vidéo et les pages des autres séquences restent fermés. Je suis la file de rendus : ta séquence est finie dès qu'elle y est.
+Tu travailles seul : tes contrôles et ta revue de planche remplacent les validations.
 
-Rapport, en moins de 120 mots :
-- le chemin copié et sa durée ;
-- ce que montre la séquence, en deux lignes ;
-- le résultat de pub-video check ;
-- le personnage créé ou réutilisé.
+Rapport, en 80 mots au plus :
+- la sortie de « finir --fond » ;
+- une ligne par partie sur ce qu'elle montre ;
+- le résultat de pub-video check (avertissements gardés, avec leur raison) ;
+- les objets et personnages ajoutés.
 ```
 
 ## Brief « Assemblage »
 
 ```
 Termine la vidéo du projet <projet absolu> avec le skill refonte-youtube (outil Skill ; « aycode:refonte-youtube » dans le plugin aycode). Atelier : <chemin absolu>.
-La voix, la musique et les séquences animées sont prêtes : coche l'étape 7 de brief.md.
+La voix, la musique et les séquences animées sont prêtes (« refonte-youtube sequence statut » ne montre que des lignes OK) : coche l'étape 7 de brief.md.
 Fais l'étape 8 (aperçu, puis revue complète des planches, avec chaque correction), puis l'étape 10 (export final). Écris ensuite le README.md de l'étape 11, sans répondre à l'utilisateur.
 L'étape 9 est remplacée par tes contrôles : coche-la avec « contrôlée par publish-youtube ».
 Tu travailles seul : tu décides chaque choix et tu le notes dans brief.md. Un fait qui ne se confirme pas à sa source sort de la vidéo.
@@ -104,7 +113,7 @@ Rapport, en moins de 200 mots :
 ```
 Corrige la vidéo du projet <projet absolu> avec le skill refonte-youtube (outil Skill ; « aycode:refonte-youtube » dans le plugin aycode). Atelier : <chemin absolu>.
 Défaut : <ce qui ne va pas, à quelle seconde ou à quelle réplique ; ou les corrections de l'utilisateur sur le script>.
-Corrige script.md ou refonte.json. Si le défaut vient d'une séquence animée, corrige-la dans <projet des séquences> avec pub-video, puis recopie-la dans motion/.
+Corrige script.md ou refonte.json. Si le défaut vient d'une séquence animée (une ligne « DÉFAUT » de « refonte-youtube sequence statut »), corrige sa page dans <projet des séquences> avec pub-video : section 2, étapes 3 à 5 de <chemin du skill refonte-youtube>/references/motion.md (check, puis « refonte-youtube sequence <nom> finir --fond »).
 Relance plan. Une réplique modifiée se redit (voix, puis mots) si la voix existe déjà. Puis refais le rendu le plus avancé déjà fait : apercu, ou build si l'export final existe.
 Rapport de même forme que celui de l'étape qui a produit le défaut.
 ```

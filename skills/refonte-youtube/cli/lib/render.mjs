@@ -132,7 +132,8 @@ export default async function (cmd, a) {
 			const tmp = `${f}.part.mp4`;
 			await renderPiece(p, o, tmp);
 			await run('mv', [tmp, f]);
-			if (++done % 10 === 0 || done === todo.length) console.log(`  plans rendus : ${done}/${todo.length}`);
+			// Progress for a person at a terminal; an agent reading the output gets the summary lines only.
+			if (process.stdout.isTTY) process.stdout.write(`\r  plans rendus : ${++done}/${todo.length}${done === todo.length ? '\n' : ''}`);
 		}),
 		final ? 2 : 3
 	);

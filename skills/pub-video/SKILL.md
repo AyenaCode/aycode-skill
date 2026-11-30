@@ -83,7 +83,7 @@ Lis [`references/son.md`](references/son.md). La musique se choisit avant d'anim
 
 ### 6. Construire les scènes
 
-Lis [`references/moteur.md`](references/moteur.md) (comment écrire la vidéo) et [`references/mouvement.md`](references/mouvement.md) (ce qui fait un mouvement de qualité). Construis une scène, regarde-la (`pub-video sheet <vidéo> --every 0.25 --from a --to b`), corrige, puis passe à la suivante. Chaque action visible reçoit son bruitage au même instant.
+Lis [`references/moteur.md`](references/moteur.md) (comment écrire la vidéo) et [`references/mouvement.md`](references/mouvement.md) (ce qui fait un mouvement de qualité). Les gestes, personnages et objets réutilisables sont dans [`references/gestes.md`](references/gestes.md). Construis une scène, regarde-la (`pub-video sheet <vidéo> --every 0.25 --from a --to b`), corrige, puis passe à la suivante. Chaque action visible reçoit son bruitage au même instant.
 
 **Fini quand** toutes les scènes du storyboard existent et que `pub-video check <vidéo>` sort sans erreur.
 
@@ -115,16 +115,7 @@ En mode manuel, la voix arrive après la livraison : coche la case avec « mode 
 
 ### 10. Livrer
 
-Écris `README.md` dans le projet : sources des captures et date, musique et licence, polices, voix (profil et moteur, ou prises de l'utilisateur), commandes pour refaire la vidéo. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
-
-1. Le ou les fichiers livrés (chemins complets) : la vidéo avec voix et sa couverture ; en mode manuel, la vidéo sans voix, le guide de voix off, les sous-titres et la couverture.
-2. Ce que montre la pub, scène par scène, en une ligne chacune.
-3. Ce qui est réel et ce qui est reconstruit.
-4. La musique : titre, auteur, licence, et ce qu'elle n'autorise pas (télé, radio).
-5. Ce que lui seul peut juger : le son à l'oreille, la voix, les noms de tiers montrés, la licence à relire.
-6. En mode voix clonée : la voix est de synthèse, à signaler comme contenu généré par IA là où la plateforme le demande, et les mots à écouter (ceux que la relecture a trouvés douteux). En mode manuel : le texte de la voix off et comment l'enregistrer (voir [`references/voix.md`](references/voix.md)).
-
-Si un dossier `exports/` existe au-dessus du projet (atelier vidéo de l'utilisateur), copie les fichiers livrés dans `exports/<vidéo>/`, un sous-dossier par vidéo : `<vidéo>` est le nom du dossier du projet sans son suffixe (`-montage`, `-motion`, `-vertical`, `-pub`, `-refonte`, `-youtube`), pour que les fichiers d'une même vidéo se retrouvent ensemble, quel que soit le skill qui les a faits.
+Lis [`references/livraison.md`](references/livraison.md) : le `README.md` du projet, la réponse à l'utilisateur et la copie dans `exports/`.
 
 **Fini quand** l'utilisateur a les chemins et les réserves, et, en mode manuel, le texte à enregistrer.
 
