@@ -72,14 +72,30 @@ export function header(cfg, W, H) {
 
 const upper = (s, cfg) => (cfg.style.majuscules ? String(s).toLocaleUpperCase(cfg.langue && cfg.langue !== 'auto' ? cfg.langue : undefined) : String(s));
 
+// Where a keyword sits: its alignment (\an) and the y it is anchored on, from style.position_mots.
+function motAnchor(cfg, H, S) {
+	const pos = cfg.style.position_mots ?? 'bas';
+	return pos === 'haut' ? [8, S.marge] : pos === 'centre' ? [5, Math.round(H / 2)] : [2, H - S.marge];
+}
+
+// The band of the frame a keyword's box covers, { haut, bas } in pixels: the box of its lines (font size each,
+// plus the box padding above and below), widened by 12 % of its height on each side for the pop-in. Measured
+// on libass renders at 1080p and 720p: the 106 % pop grows the box by up to 10 % on one side.
+export function motZone(cfg, W, H, text) {
+	const S = sizes(W, H);
+	const [an, y] = motAnchor(cfg, H, S);
+	const h = wrap(upper(text, cfg), 30).split('\\N').length * S.mot + 2 * S.box;
+	const top = an === 8 ? y - S.box : an === 5 ? y - h / 2 : y - h + S.box;
+	return { haut: Math.floor(top - 0.12 * h), bas: Math.ceil(top + 1.12 * h) };
+}
+
 // The whole script for a timeline. Returns { text, events }.
 export function buildAss(cfg, tl) {
 	const { W, H } = tl;
 	const S = sizes(W, H);
 	const ev = (a, z, style, text, layer = 0) => `Dialogue: ${layer},${at(a)},${at(z)},${style},,0,0,0,,${text}`;
 	const events = [];
-	const pos = cfg.style.position_mots ?? 'bas';
-	const [an, y] = pos === 'haut' ? [8, S.marge] : pos === 'centre' ? [5, Math.round(H / 2)] : [2, H - S.marge];
+	const [an, y] = motAnchor(cfg, H, S);
 	// Pop-in: from 60 % to 106 % then 100 %, fade in quickly, out a little slower.
 	const pop = `\\fscx60\\fscy60\\t(0,140,\\fscx106\\fscy106)\\t(140,240,\\fscx100\\fscy100)\\fad(40,160)`;
 	for (const it of tl.items) {

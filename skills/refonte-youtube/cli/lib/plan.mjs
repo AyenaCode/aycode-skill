@@ -11,7 +11,8 @@ const HELP = `refonte-youtube plan [--court]
     Puis le bilan : durée totale, chapitres (à coller dans la description YouTube), débit, part de l'ancienne vidéo reprise.
     --court : seulement les alertes et le bilan. Code de sortie 1 s'il reste une erreur.`;
 
-function picture(it) {
+// What is on screen under a line, in a few words: « motion intro », « image images/x.png », a passage…
+export function picture(it) {
 	const v = it.line.visual;
 	if (v.kind === 'motion') return `motion ${v.file.replace(/^motion\//, '').replace(/\.mp4$/, '')}`;
 	if (v.kind === 'image') return `image ${v.file}`;

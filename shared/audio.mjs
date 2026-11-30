@@ -9,6 +9,11 @@ import { ffmpeg, run } from './proc.mjs';
 
 const db = (x) => 10 ** (x / 20);
 
+// A sound louder than this (RMS of the last 20 ms, dB) where a picture cuts is heard as cut off, a click. −39 dB at a
+// boundary of a refonte sequence was judged inaudible under the video's music (2026-11-28). refonte-youtube measures it
+// on the cut parts; pub-video check estimates it before the render, under each sound's own peak.
+export const CUT_DB = -36;
+
 // Real recordings placed in audio/sfx/<type>.wav (or .mp3) replace the synthesised sound of that type.
 async function samples(root) {
 	const dir = join(root, 'audio', 'sfx');
