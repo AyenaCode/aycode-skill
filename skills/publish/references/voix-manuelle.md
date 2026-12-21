@@ -10,7 +10,7 @@ La vidéo est prête sans voix. L'utilisateur fournit la voix off, enregistrée 
 2. Un bloc prêt à coller, tiré de `audio/voix/<vidéo>.txt` : une réplique par ligne, numérotée, avec sa durée visée. Les nombres, sigles et noms étrangers s'écrivent comme ils se disent.
 3. Où déposer les fichiers : `projets/<date>-<sujet>-motion/audio/voix/prises/`, chemin complet. Un fichier par réplique nommé `01`, `02`… dans l'ordre, ou un seul fichier de tout le texte avec une seconde de pause entre deux répliques. Tout format audio convient.
 4. La même voix et les mêmes réglages pour toutes les répliques, un débit vif et régulier ; avec une voix générée, un forfait qui autorise la publication.
-5. Quand tout est déposé : relancer le skill avec `finir` (`/aycode:publish finir` avec le plugin, `/publish finir` sinon).
+5. Quand tout est déposé : relancer le skill avec `finir` (`/aycode:publish finir` avec le plugin Claude Code, `$aycode:publish finir` avec le plugin Codex ; sans le plugin, le même sans `aycode:`).
 
 Mets le statut « attend la voix » dans le journal et dans le tableau « Vidéo », et arrête-toi là.
 

@@ -1,0 +1,3 @@
+# Codex: only the user starts this skill, by typing $aycode:publish-youtube.
+policy:
+  allow_implicit_invocation: false

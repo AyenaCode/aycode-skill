@@ -40,7 +40,22 @@ Pour recevoir les mises à jour, active la mise à jour automatique dans `/plugi
 
 Dans Claude Code, installe le plugin plutôt que `npx skills` : seul le plugin livre le dossier commun `shared/` et l'agent `verifier`. Si tu as déjà installé les skills avec `npx skills`, retire-les d'abord (`npx skills remove -g <skills>`), sinon chaque skill apparaît deux fois.
 
-### Autres agents de code (Codex, Cursor, OpenCode…)
+### Codex
+
+```bash
+codex plugin marketplace add AyenaCode/aycode-skill
+codex plugin add aycode@aycode
+```
+
+Les skills s'appellent ensuite avec `$aycode:<skill>`, par exemple `$aycode:pentester`, ou se choisissent avec `/skills`. Dans la suite de ce README, remplace `/aycode:` par `$aycode:`. `build`, `publish` et `publish-youtube` ne démarrent que quand tu les appelles.
+
+Pour recevoir les mises à jour, lance `codex plugin marketplace upgrade aycode`, puis `codex plugin add aycode@aycode`.
+
+Les skills vidéo installent des outils dans `~/.local`, téléchargent des fichiers et lancent un Chromium sans écran : le bac à sable par défaut de Codex bloque les trois. Accepte ses demandes d'autorisation, ou lance-le en accès complet le temps de la vidéo (`codex --sandbox danger-full-access`).
+
+Comme dans Claude Code, préfère le plugin à `npx skills`, qui ne livre pas `shared/`. Les skills déjà installés avec `npx skills` apparaîtraient deux fois : retire-les d'abord.
+
+### Autres agents de code (Cursor, OpenCode…)
 
 ```bash
 npx skills add AyenaCode/aycode-skill
@@ -54,7 +69,7 @@ Ajoute `-g` pour tous tes projets, ou `--skill pentester` pour un seul skill. Le
 /aycode:build <la tâche>
 ```
 
-1. Le skill te propose de faire le plan avec le modèle le plus puissant (Fable, sinon Opus, en effort `xhigh`) : meilleur plan, mais plus cher. Si tu refuses, le plan est fait avec le modèle de ta session.
+1. Le skill te propose de faire le plan avec le modèle le plus puissant de ton outil, en effort `xhigh` (dans Claude Code, Fable, sinon Opus) : meilleur plan, mais plus cher. Si tu refuses, le plan est fait avec le modèle de ta session.
 2. Il explore le projet et écrit deux fichiers dans `.local/plans/` : un résumé court dans ta langue (`<tâche>.brief.md`) et un plan détaillé pour l'agent (`<tâche>.plan.md`).
 3. Tu relis le résumé, tu réponds aux points à décider, tu modifies le résumé si besoin, puis tu donnes ton accord. Rien n'est codé avant.
 4. L'agent enchaîne les étapes sur une branche, un commit par étape, et coche l'avancement dans ton résumé. Il ne pousse rien.

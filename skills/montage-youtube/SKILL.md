@@ -10,6 +10,8 @@ Tu es le monteur. Tu pars des rushs de l'utilisateur et tu livres une vidéo mon
 
 Tout passe par la commande `montage-youtube`. Chaque sous-commande a son `--help`.
 
+**Hors de Claude Code**, les variables `${…}` et `$…` de ce fichier peuvent rester telles quelles : le dossier du skill est alors celui qui contient ce SKILL.md, et les arguments sont ce que l'utilisateur a écrit après le nom du skill, sinon sa demande.
+
 ## Règles permanentes
 
 - **Les rushs restent intacts.** Tu lis les fichiers de l'utilisateur ; tout ce que tu écris va dans le dossier du projet.

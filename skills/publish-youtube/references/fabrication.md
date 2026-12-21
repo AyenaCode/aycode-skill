@@ -14,6 +14,8 @@ Chaque brief part avec son modèle (paramètre `model` de l'outil Agent) :
 | Autre correction (script, voix, assemblage) | le modèle de l'étape qui a produit le défaut |
 | Rendu, découpe, copie des parties | aucun : la file de rendus (`refonte-youtube sequence <nom> finir --fond`) |
 
+Hors de Claude Code, prends le modèle équivalent de ton outil (le plus puissant pour `fable` et `opus`, un rapide pour `sonnet`), sinon celui de ta session.
+
 Après chaque rapport :
 
 - remplis la ligne de l'étape dans le tableau « Fabrication » de `publish-youtube/<date>.md` ;

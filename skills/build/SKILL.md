@@ -13,9 +13,11 @@ The plan is your memory and the brief is the dev's voice. After the dev's go, yo
 
 The quality bar for every step, for the simplify pass and for the verifier: [`../planner/references/quality.md`](../planner/references/quality.md).
 
+**Outside Claude Code**, this file's `${…}` and `$…` variables may stay as written: the skill's folder is then the one holding this SKILL.md, and the arguments are what the dev typed after the skill's name, else their request.
+
 ## 1. Plan and get the go
 
-- **A task:** invoke the `planner` skill (`aycode:planner` in the Claude Code plugin) with it. It ends by asking the dev for the go; on the go, continue here with the plan it wrote.
+- **A task:** invoke the `planner` skill (`aycode:planner` in the plugin) with it. It ends by asking the dev for the go; on the go, continue here with the plan it wrote.
 - **A plan path:** read the plan and its brief. You are resuming: continue at the first unticked Status box.
 
 Then set up the work:
@@ -44,7 +46,7 @@ Apply the fixes, run the fast checks, commit as `refactor: simplify <slug>` when
 ## 4. Verify
 
 1. Run the full checks. Green → tick "Full checks green".
-2. Spawn the `aycode:verifier` agent (outside the plugin: a fresh general-purpose subagent) with exactly this prompt, and nothing about your own work, so it judges the code rather than your account of it:
+2. Spawn the `aycode:verifier` agent (outside the Claude Code plugin: a fresh general-purpose subagent) with exactly this prompt, and nothing about your own work, so it judges the code rather than your account of it:
 
    > Read `${CLAUDE_SKILL_DIR}/references/verifier.md` and follow it. Plan: `<plan path>`. Base: `<base>`. Full checks: `<command>` → <passed or failed> at commit `<hash>`.
 

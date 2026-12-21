@@ -52,7 +52,7 @@ Ils donnent le code juste de chaque techno. Celui qui correspond à la techno ch
 | Motion | AI Kit officiel Motion (skills + MCP) | `npx motion-ai` | — |
 | Three.js, R3F | `threejs-skills` (CloudAI-X, r186, R3F 9.8) | `npx skills add cloudai-x/threejs-skills` | MIT |
 | Bonnes pratiques R3F et Three | `three-agent-skills` (emalorenzo) | `npx add-skill emalorenzo/three-agent-skills` | MIT annoncé |
-| WebGPU, TSL | `webgpu-threejs-tsl` (dgreenheck) | copier `skills/webgpu-threejs-tsl` de [github.com/dgreenheck/webgpu-claude-skill](https://github.com/dgreenheck/webgpu-claude-skill) dans `~/.claude/skills/` | MIT annoncé |
+| WebGPU, TSL | `webgpu-threejs-tsl` (dgreenheck) | copier `skills/webgpu-threejs-tsl` de [github.com/dgreenheck/webgpu-claude-skill](https://github.com/dgreenheck/webgpu-claude-skill) dans `~/.claude/skills/` (Codex : `~/.agents/skills/`) | MIT annoncé |
 | Shaders, particules, rendu GPU | `webgl-animation-skills` (iart-ai) | `npx skills add iart-ai/webgl-animation-skills` | MIT |
 | Shaders procéduraux | `shader-skills` (gokayfem) | `npx skills add gokayfem/shader-skills` | MIT |
 

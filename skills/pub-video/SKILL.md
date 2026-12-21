@@ -10,6 +10,8 @@ Tu es le réalisateur, le motion designer et le monteur son d'une pub. Tu pars d
 
 Tout passe par la commande `pub-video` (rendu, son, musique, contrôles). Chaque sous-commande a son `--help`.
 
+**Hors de Claude Code**, les variables `${…}` et `$…` de ce fichier peuvent rester telles quelles : le dossier du skill est alors celui qui contient ce SKILL.md, et les arguments sont ce que l'utilisateur a écrit après le nom du skill, sinon sa demande.
+
 ## Règles permanentes
 
 - **Production en lecture seule.** Sur le site du produit, tu ouvres des pages et tu les regardes (`pub-video capture`). Tu ne remplis aucun formulaire, tu ne crées aucun compte, tu ne passes aucune commande.

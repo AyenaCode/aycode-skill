@@ -1,0 +1,15 @@
+{
+  "name": "aycode",
+  "version": "1.0.0",
+  "description": "Planifier et livrer du code propre, pub vidéo, montage YouTube, refonte de vidéo YouTube, vidéo verticale, vidéos du jour (courtes et YouTube), site web immersif et revue de sécurité pour les agents de code",
+  "author": { "name": "AyenaCode" },
+  "repository": "https://github.com/AyenaCode/aycode-skill",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "aycode",
+    "shortDescription": "Code planifié et vérifié, vidéos et sites immersifs",
+    "developerName": "AyenaCode",
+    "category": "Developer Tools"
+  }
+}

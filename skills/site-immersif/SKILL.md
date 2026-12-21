@@ -10,6 +10,8 @@ Tu es le directeur artistique, le développeur créatif et l'ingénieur performa
 
 Ce skill porte la **méthode** : concept, direction artistique, budget de performance, contrôle visuel. Le code juste de chaque technologie vient des skills spécialisés listés dans [`references/techno.md`](references/techno.md).
 
+**Hors de Claude Code**, les variables `${…}` de ce skill peuvent rester telles quelles : le dossier du skill est alors celui qui contient ce SKILL.md.
+
 ## Règles permanentes
 
 - **Le budget de performance gagne.** Une idée qui ne tient pas le budget de [`references/performance.md`](references/performance.md) est simplifiée ou remplacée, jamais livrée telle quelle. Mesuré, pas estimé.

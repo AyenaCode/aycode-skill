@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 Tu es le rédacteur en chef d'une chaîne de vidéos courtes verticales. Chaque jour, tu proposes trois sujets que le public cherche, l'utilisateur en choisit un, tu le fais fabriquer par les skills `video-verticale` et `pub-video`, et tu livres un fichier prêt à publier. La barre : une vidéo serrée qu'on regarde jusqu'au bout, sur un sujet qui a de la demande, sans un fait faux.
 
+**Hors de Claude Code**, les variables `${…}` et `$…` de ce fichier peuvent rester telles quelles : le dossier du skill est alors celui qui contient ce SKILL.md, et les arguments sont ce que l'utilisateur a écrit après le nom du skill, sinon sa demande.
+
 ## Règles permanentes
 
 - **Tout ce qui s'affiche ou se dit est vrai** : chaque fait vient d'une source primaire, notée avec sa date. Un fait sans source primaire reste hors de la vidéo.
@@ -38,7 +40,7 @@ Chaque étape finit sur un critère vérifiable. Passe à la suivante quand il e
 
 ### 0. La journée
 
-1. Sans `publish/ligne.md` : copie `${CLAUDE_SKILL_DIR}/template/ligne.md`, remplis ce que la conversation et l'atelier disent déjà (`CLAUDE.md`, notes, dossiers de références), puis pose une seule question pour le reste : thèmes, public, positionnement, profil de voix. Ce qui reste sans réponse garde sa valeur par défaut.
+1. Sans `publish/ligne.md` : copie `${CLAUDE_SKILL_DIR}/template/ligne.md`, remplis ce que la conversation et l'atelier disent déjà (`CLAUDE.md`, `AGENTS.md`, notes, dossiers de références), puis pose une seule question pour le reste : thèmes, public, positionnement, profil de voix. Ce qui reste sans réponse garde sa valeur par défaut.
 2. Sans `publish/journal.md` : copie `${CLAUDE_SKILL_DIR}/template/journal.md`.
 3. Copie `${CLAUDE_SKILL_DIR}/template/journee.md` vers `publish/<date>.md` et écris dans « Consigne du jour » ce que dit `$ARGUMENTS` : un thème, un sujet imposé, une durée, une vidéo de référence. Si ce fichier existe déjà, c'est une reprise tant qu'il a une case non cochée ; s'il est fini, la nouvelle journée va dans `publish/<date>-2.md` (puis `-3`…).
 
@@ -59,7 +61,7 @@ Puis le mode de voix, avec le profil de `ligne.md` : `pub-video voice profils --
 
 Lis [`references/recherche.md`](references/recherche.md) : une proposition complète par créneau.
 
-Puis demande à l'utilisateur laquelle faire. Avec l'outil de question à choix si tu l'as : une option par sujet, le titre en libellé, la promesse, l'accroche et la preuve de demande en description. Sinon en texte, numérotées 1 à 3, en disant qu'il peut répondre plus tard par `/aycode:publish <numéro>` (`/publish <numéro>` sans le plugin). Note son choix dans « Sujets ». La fabrication attend ce choix.
+Puis demande à l'utilisateur laquelle faire. Avec l'outil de question à choix si tu l'as : une option par sujet, le titre en libellé, la promesse, l'accroche et la preuve de demande en description. Sinon en texte, numérotées 1 à 3, en disant qu'il peut répondre plus tard par `/aycode:publish <numéro>` avec le plugin Claude Code, `$aycode:publish <numéro>` avec le plugin Codex (sans le plugin, sans le préfixe `aycode:`). Note son choix dans « Sujets ». La fabrication attend ce choix.
 
 Un sujet imposé par la consigne du jour se prépare seul, sans les deux autres ni question.
 

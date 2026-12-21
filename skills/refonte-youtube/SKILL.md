@@ -15,6 +15,8 @@ Deux **branches** :
 
 Tout passe par la commande `refonte-youtube`. Chaque sous-commande a son `--help`, et `refonte-youtube help script` donne la syntaxe de `script.md`. Le skill s'appuie sur trois autres skills : `montage-youtube` pour la transcription, `pub-video` pour la voix clonée, les bruitages, la musique et les séquences animées, et `video-verticale` pour la police.
 
+**Hors de Claude Code**, les variables `${…}` et `$…` de ce fichier peuvent rester telles quelles : le dossier du skill est alors celui qui contient ce SKILL.md, et les arguments sont ce que l'utilisateur a écrit après le nom du skill, sinon sa demande.
+
 ## Règles permanentes
 
 - **Les fichiers de l'utilisateur restent intacts.** L'ancienne vidéo est lue sur place. Tout ce que tu écris va dans le dossier du projet.

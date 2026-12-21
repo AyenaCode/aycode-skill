@@ -1,6 +1,6 @@
 {
   "name": "aycode",
-  "description": "Skills AyenaCode pour Claude Code",
+  "description": "Skills AyenaCode pour Claude Code et Codex",
   "owner": { "name": "AyenaCode" },
   "plugins": [
     {

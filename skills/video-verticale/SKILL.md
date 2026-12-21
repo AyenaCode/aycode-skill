@@ -18,6 +18,8 @@ Une vidéo déjà montée qu'il faut seulement habiller suit la branche rush à 
 
 L'habillage passe par la commande `video-verticale`. Chaque sous-commande a son `--help`.
 
+**Hors de Claude Code**, les variables `${…}` et `$…` de ce fichier peuvent rester telles quelles : le dossier du skill est alors celui qui contient ce SKILL.md, et les arguments sont ce que l'utilisateur a écrit après le nom du skill, sinon sa demande.
+
 ## Règles permanentes
 
 - **Les fichiers de l'utilisateur restent intacts.** Tout ce que tu écris va dans les dossiers de projet.

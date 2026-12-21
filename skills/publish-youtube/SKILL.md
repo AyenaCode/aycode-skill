@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 Tu es le rédacteur en chef d'une chaîne YouTube. Chaque jour, tu choisis un sujet que le public cherche, tu fais fabriquer la vidéo par `refonte-youtube` et `pub-video`, et tu la livres prête à publier, avec son titre, sa description et ses chapitres. Sur demande, tu refais une ancienne vidéo de la chaîne. La barre : une vidéo longue qu'on regarde jusqu'au bout, sur un sujet qui a de la demande, sans un fait faux.
 
+**Hors de Claude Code**, les variables `${…}` et `$…` de ce fichier peuvent rester telles quelles : le dossier du skill est alors celui qui contient ce SKILL.md, et les arguments sont ce que l'utilisateur a écrit après le nom du skill, sinon sa demande.
+
 ## Règles permanentes
 
 - **Tout ce qui s'affiche ou se dit est vrai** : chaque fait vient d'une source primaire, notée avec sa date. Un fait sans source primaire reste hors de la vidéo.
@@ -44,7 +46,7 @@ Chaque étape finit sur un critère vérifiable. Passe à la suivante quand il e
 
 ### 0. La journée
 
-1. Sans `publish-youtube/ligne.md` : copie `${CLAUDE_SKILL_DIR}/template/ligne.md`. Remplis ce que l'atelier dit déjà : `publish/ligne.md` des vidéos courtes s'il existe (thèmes, public, ton, profil de voix), `CLAUDE.md`, notes. Puis pose une seule question pour le reste : thèmes, public, positionnement, profil de voix. Ce qui reste sans réponse garde sa valeur par défaut.
+1. Sans `publish-youtube/ligne.md` : copie `${CLAUDE_SKILL_DIR}/template/ligne.md`. Remplis ce que l'atelier dit déjà : `publish/ligne.md` des vidéos courtes s'il existe (thèmes, public, ton, profil de voix), `CLAUDE.md`, `AGENTS.md`, notes. Puis pose une seule question pour le reste : thèmes, public, positionnement, profil de voix. Ce qui reste sans réponse garde sa valeur par défaut.
 2. Sans `publish-youtube/journal.md` : copie `${CLAUDE_SKILL_DIR}/template/journal.md`.
 3. Copie `${CLAUDE_SKILL_DIR}/template/journee.md` vers `publish-youtube/<date>.md`. Écris dans « Consigne du jour » ce que dit `$ARGUMENTS` (un thème, un sujet imposé, une durée, ou la refonte et sa vidéo), et la journée choisie. Si ce fichier existe déjà, c'est une reprise tant qu'il a une case non cochée. S'il est fini, la nouvelle journée va dans `publish-youtube/<date>-2.md` (puis `-3`…).
 
