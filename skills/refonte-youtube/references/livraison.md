@@ -9,7 +9,6 @@
 5. La publication :
    - les chapitres se collent dans la description, le premier à 0:00 ;
    - le `.srt` se téléverse dans YouTube Studio, rubrique Sous-titres ;
-   - la voix clonée se déclare comme contenu modifié ou synthétique ;
-   - la miniature reste à faire.
+   - la voix clonée se déclare comme contenu modifié ou synthétique.
 
 Si un dossier `exports/` existe au-dessus du projet, copie les fichiers livrés dans `exports/<vidéo>/`, `<vidéo>` étant le nom du projet sans son suffixe (`-motion`, `-refonte`, `-youtube`…) : les fichiers d'une vidéo s'y retrouvent, quel que soit le skill qui les a faits.

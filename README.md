@@ -171,7 +171,7 @@ Lance-le depuis ton atelier vidéo. Il y crée `publish-youtube/` : la ligne éd
 1. Il cherche un sujet qui a de la demande et qui tient 8 à 10 minutes sans tournage : un tuto, une actu décryptée, un comparatif, des erreurs à éviter ou un concept expliqué. Chaque fait vient d'une source primaire, avec sa date.
 2. Un sous-agent écrit le script avec `refonte-youtube`. Par défaut, la journée s'arrête là : tu relis le script, puis `/aycode:publish-youtube finir` lance la suite.
 3. Des sous-agents génèrent ta voix clonée, choisissent la musique et fabriquent les séquences animées avec `pub-video` (personnages simples, objets, parcours, tutos). Puis ils assemblent la vidéo.
-4. Il contrôle la vidéo sur des planches d'images, puis te livre la vidéo, ses sous-titres, trois titres, une description avec les chapitres et les sources, et une idée de miniature.
+4. Il contrôle la vidéo sur des planches d'images, puis te livre la vidéo, ses sous-titres, trois titres et une description avec les chapitres et les sources.
 
 Avec `refonte <vidéo>`, il refait une ancienne vidéo de ta chaîne de la même façon. Il ne publie rien : la publication reste à toi.
 

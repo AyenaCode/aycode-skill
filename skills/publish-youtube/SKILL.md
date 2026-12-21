@@ -104,6 +104,6 @@ Chaque défaut repart chez un sous-agent avec le brief « Correction ».
 
 ### 6. Livrer
 
-Lis [`references/livraison.md`](references/livraison.md) : la miniature, le journal, la réponse à l'utilisateur et la copie dans `exports/`.
+Lis [`references/livraison.md`](references/livraison.md) : le journal, la réponse à l'utilisateur et la copie dans `exports/`.
 
 **Fini quand** l'utilisateur a la vidéo, ses textes de publication et les réserves, et que le journal la marque livrée.
