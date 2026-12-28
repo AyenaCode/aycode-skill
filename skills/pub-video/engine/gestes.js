@@ -97,7 +97,7 @@ export function texte(parent, cls, html, cx, y, style = {}) {
 }
 
 // The floor line the characters stand on, at y, across its parent. Decoration for the checks.
-export function sol(parent, y, { couleur = '#2A2D37', ep = 6 } = {}) {
+export function sol(parent, y, { couleur = 'var(--line, #2A2D37)', ep = 6 } = {}) {
 	const el = h(parent, 'abs', '', { left: '0px', top: `${y}px`, width: '100%', height: `${ep}px`, borderRadius: `${ep / 2}px`, background: couleur });
 	el.dataset.deco = '1';
 	return el;
@@ -133,7 +133,7 @@ export function bulle(parent, x, y, w, hh, pointes, o = {}) {
 
 // A curved arrow from `de` to `a` (points of the frame), bent by `courbe` (share of its length, to the left of its
 // way when positive). Both strokes start hidden: draw them with trace([corps], t) then trace([pointe], t + dur).
-export function fleche(parent, de, a, { courbe = 0.2, couleur = '#FFFFFF', ep = 9, pointe = 34 } = {}) {
+export function fleche(parent, de, a, { courbe = 0.2, couleur = 'var(--ink, #FFFFFF)', ep = 9, pointe = 34 } = {}) {
 	const [dx, dy] = [a[0] - de[0], a[1] - de[1]];
 	const c = [de[0] + dx / 2 + dy * courbe, de[1] + dy / 2 - dx * courbe];
 	const ang = Math.atan2(a[1] - c[1], a[0] - c[0]);

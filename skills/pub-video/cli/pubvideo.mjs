@@ -7,6 +7,7 @@ const COMMANDS = {
 	new: ['new.mjs', 'new <dossier> : crée un projet de pub ; --fiche : squelette d’une séquence refonte-youtube'],
 	capture: ['capture.mjs', 'capture <url…> : captures d’écran en lecture seule + couleurs, polices, textes du site'],
 	font: ['font.mjs', 'font "<famille>" : télécharge une police Google Fonts dans assets/fonts'],
+	palette: ['palette.mjs', 'palette [<nom>] [--journal <fichier>] : couleurs d’une vidéo sans marque, différentes à chaque vidéo'],
 	ref: ['ref.mjs', 'ref <url|fichier> : analyse une vidéo de référence (rythme, plans, texte parlé)'],
 	music: ['music.mjs', 'music find|scan|fit|licence : cherche, analyse et cale une musique ; relit sa licence'],
 	sfx: ['sfxcmd.mjs', 'sfx list|get : bruitages disponibles, ou téléchargement d’un vrai bruitage'],

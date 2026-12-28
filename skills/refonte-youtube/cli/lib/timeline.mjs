@@ -211,6 +211,7 @@ export async function buildTimeline(root, cfg, lines, { estimate = false } = {})
 
 	const chapters = items.filter((it) => it.chapter).map((it) => ({ title: it.chapter, at: it.start, n: it.n }));
 	const duration = frame / F;
+	if (cfg.style?.palette === null) warnings.push('aucune palette choisie : la vidéo garde le fond sombre par défaut (« pub-video palette », puis « pub-video palette <nom> » dans ce dossier).');
 	if (items.length && !items[0].chapter) warnings.push('script.md ne commence pas par un titre de chapitre : YouTube veut un premier chapitre à 0:00 (« # Intro » suffit).');
 	if (chapters.length && chapters.length < 3) warnings.push(`${chapters.length} chapitre(s) : YouTube en demande au moins 3 pour les afficher.`);
 	chapters.forEach((c, j) => {

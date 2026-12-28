@@ -20,7 +20,7 @@ Mémoire de la journée : chaque étape finie se coche, chaque décision s'écri
 
 ## Sujet
 
-<!-- Titre et mot-clé, format, promesse, accroche, plan en chapitres, faits (source primaire, date), preuve de demande, images prévues, séquences animées prévues. -->
+<!-- Titre et mot-clé, format, promesse, accroche, plan en chapitres, faits (source primaire, date), preuve de demande, images prévues, séquences animées prévues, palette. -->
 
 ## Script
 

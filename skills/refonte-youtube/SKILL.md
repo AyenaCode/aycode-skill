@@ -52,8 +52,9 @@ Lis la demande : `$ARGUMENTS` et la conversation. Ce qui n'est pas dit se décid
 | Langue | celle de l'ancienne vidéo |
 | Voix | voix clonée voicebox. Le profil est le seul existant, celui de `publish-youtube/ligne.md` (sinon de `publish/ligne.md`), ou celui que l'utilisateur nomme. |
 | Ton | celui de l'ancienne vidéo, ou de `publish-youtube/ligne.md` (sinon de `publish/ligne.md`) s'il existe |
+| Couleurs | une palette différente de la vidéo précédente, selon `${CLAUDE_SKILL_DIR}/../../shared/palettes.md` |
 | Musique | 2 à 4 morceaux libres sans paroles, 12 LU sous la voix, 10 dB de plus quand elle parle |
-| Mots forts | un toutes les 5 à 10 s, en bas, dans un cadre jaune, en majuscules |
+| Mots forts | un toutes les 5 à 10 s, en bas, dans un cadre de la couleur forte, en majuscules |
 | Séquences animées | 3 à 6 en refonte, 6 à 10 pour une vidéo nouvelle : l'accroche, les idées clés qui méritent un schéma ou un chiffre, la fin |
 
 Pose une question seulement si la vidéo est introuvable, si aucun profil de voix ne peut être choisi, ou si deux consignes se contredisent. Sinon, annonce tes choix en une phrase et avance.
@@ -61,9 +62,9 @@ Pose une question seulement si la vidéo est introuvable, si aucun profil de voi
 - Branche refonte : `refonte-youtube new <dossier> <vidéo|lien> --lang <langue> [--duree 10:00]`, avec `<dossier>` = `projets/<sujet>-refonte` s'il existe un dossier `projets/`, sinon `<sujet>-refonte`. La commande transcrit, repère les plans et dessine les planches.
 - Branche nouvelle : `refonte-youtube new <dossier> --sujet "<titre>" --lang <langue> [--duree 10:00]`, avec `<dossier>` = `projets/<sujet>-youtube` (ou celui que donne la demande).
 
-Toutes les commandes suivantes se lancent depuis ce dossier.
+Toutes les commandes suivantes se lancent depuis ce dossier. La première est `pub-video palette <nom>`, avec la palette choisie.
 
-**Fini quand** le projet existe et que la section « Demande » de `brief.md` contient la demande et chaque choix par défaut.
+**Fini quand** le projet existe, que `refonte.json` a sa palette, et que la section « Demande » de `brief.md` contient la demande et chaque choix par défaut, palette comprise.
 
 ### 2. Lire l'ancienne vidéo, ou rassembler les images
 

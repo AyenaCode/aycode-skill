@@ -32,9 +32,9 @@ Faits vérifiés, les seuls autorisés à l'écran et dans la voix :
 Images prévues : <pages à capturer ; clips de l'utilisateur, chemins absolus>
 Séquences animées prévues : <nom : ce qu'elle montre>
 Ligne éditoriale : <atelier>/publish-youtube/ligne.md (public, ton, phrase de fin, règles, style) ; lis aussi les références qu'elle liste.
-Langue : <langue>. Durée visée : <durée>. Profil de voix : <profil>.
+Langue : <langue>. Durée visée : <durée>. Profil de voix : <profil>. Palette : <nom>.
 
-Fais les étapes 0 à 3 de refonte-youtube (outils, cadrer, lire l'ancienne vidéo ou rassembler les images, écrire le script), puis arrête-toi : la validation, la voix, la musique, les séquences et le rendu viennent ensuite. Mets le profil de voix dans refonte.json (voix.profil) et les couleurs de ligne.md dans style ; si ligne.md donne une autre police que Montserrat, lance « refonte-youtube police "<police>" ».
+Fais les étapes 0 à 3 de refonte-youtube (outils, cadrer, lire l'ancienne vidéo ou rassembler les images, écrire le script), puis arrête-toi : la validation, la voix, la musique, les séquences et le rendu viennent ensuite. Mets le profil de voix dans refonte.json (voix.profil) et lance « pub-video palette <nom> » dans le dossier du projet ; n'y reprends aucune couleur d'une vidéo précédente. Si ligne.md donne une autre police que Montserrat, lance « refonte-youtube police "<police>" ».
 Tu travailles seul : tu décides chaque choix et tu le notes dans brief.md. Un fait qui ne se confirme pas à sa source sort de la vidéo.
 
 Rapport, avec ces points seulement :
@@ -67,7 +67,7 @@ Un brief par séquence du script. Avant chacun, lance `refonte-youtube sequence 
 ```
 Fabrique la séquence animée « <nom> » de la vidéo du projet <projet absolu>, avec les commandes refonte-youtube et pub-video. Atelier : <chemin absolu>.
 Lis <chemin du skill refonte-youtube>/references/motion.md et suis les étapes 1 à 5 de sa section 2 : ce fichier dit quoi lire d'autre, au besoin ; les SKILL.md ne servent pas.
-Projet motion : <projet des séquences, absolu>. Personnages de la chaîne : <atelier>/assets/motion/.
+Projet motion : <projet des séquences, absolu>. Palette : <nom>, déjà dans la fiche. Personnages de la chaîne : <atelier>/assets/motion/.
 Ce qu'elle montre : <idée, étapes, chiffres, personnage ou non ; partie par partie si c'est déjà décidé>.
 Faits autorisés à l'écran : <faits vérifiés concernés, avec leur source>.
 La fiche donne les temps, les mots dits, les mots forts et les objets réutilisables : le brief.md de la vidéo et les pages des autres séquences restent fermés. Je suis la file de rendus : ta séquence est finie dès qu'elle y est.

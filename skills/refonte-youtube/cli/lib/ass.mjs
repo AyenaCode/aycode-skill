@@ -2,6 +2,8 @@
 // accent colour that pops in), the carton texts, and a card at the start of each chapter. Script coordinates
 // are those of the final size; libass scales them for the preview.
 
+import { lisible } from '../../../../shared/palettes.mjs';
+
 // '#RRGGBB' → '&HAABBGGRR' (style colour). Alpha 00 is opaque.
 function color(c, alpha = '00') {
 	const m = /^#?([0-9a-f]{6})$/i.exec(String(c));
@@ -62,8 +64,8 @@ export function header(cfg, W, H) {
 		// BorderStyle 3: an opaque box in OutlineColour, Outline being its padding.
 		row('Mot', S.mot, color(st.texte_sur_accent), color(st.accent), color(st.accent), 3, S.box, 2),
 		row('Carton', S.carton, color(st.accent), color('#000000'), color('#000000'), 1, 0, 5),
-		row('Titre', S.titre, color(st.texte), color('#000000', '50'), color('#000000', '50'), 3, Math.round(S.box * 1.4), 8),
-		row('Label', S.label, color(st.accent), color('#000000'), color('#000000'), 1, 0, 2),
+		row('Titre', S.titre, color(st.texte), color(st.fond, '30'), color(st.fond, '30'), 3, Math.round(S.box * 1.4), 8),
+		row('Label', S.label, color(st.accent), color(st.fond), color(st.fond), 1, Math.round(S.label * 0.14), 2),
 		'',
 		'[Events]',
 		'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
@@ -89,6 +91,9 @@ export function motZone(cfg, W, H, text) {
 	return { haut: Math.floor(top - 0.12 * h), bas: Math.ceil(top + 1.12 * h) };
 }
 
+// The text colour of a carton: the accent, unless the carton's own background hides it.
+const texteCarton = (it, cfg) => lisible(it.line?.visual?.fond ?? cfg.style.fond, [cfg.style.accent, cfg.style.texte, '#FFFFFF', '#111111']);
+
 // The whole script for a timeline. Returns { text, events }.
 export function buildAss(cfg, tl) {
 	const { W, H } = tl;
@@ -100,7 +105,7 @@ export function buildAss(cfg, tl) {
 	const pop = `\\fscx60\\fscy60\\t(0,140,\\fscx106\\fscy106)\\t(140,240,\\fscx100\\fscy100)\\fad(40,160)`;
 	for (const it of tl.items) {
 		for (const k of it.keywords) events.push(ev(k.at, k.end, 'Mot', `{\\an${an}\\pos(${Math.round(W / 2)},${y})${pop}}${wrap(esc(upper(k.text, cfg)), 30)}`, 2));
-		if (it.carton) events.push(ev(it.start, it.end, 'Carton', `{\\an5\\pos(${Math.round(W / 2)},${Math.round(H / 2)})\\fscx80\\fscy80\\t(0,220,\\fscx100\\fscy100)\\fad(120,200)}${wrap(esc(upper(it.carton, cfg)), 18)}`, 1));
+		if (it.carton) events.push(ev(it.start, it.end, 'Carton', `{\\an5\\1c${color(texteCarton(it, cfg)).replace('&H00', '&H')}&\\pos(${Math.round(W / 2)},${Math.round(H / 2)})\\fscx80\\fscy80\\t(0,220,\\fscx100\\fscy100)\\fad(120,200)}${wrap(esc(upper(it.carton, cfg)), 18)}`, 1));
 	}
 	// A chapter card, except on the opening one: it would cover the hook.
 	tl.chapters.forEach((c, j) => {

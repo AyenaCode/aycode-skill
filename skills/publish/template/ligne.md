@@ -22,6 +22,10 @@ Lue par le skill publish à chaque journée. Modifie-la quand tu veux : la journ
 - Durée : 50 s à 1 min 30, celle que le sujet tient sans remplissage
 - Rythme : voix continue, pauses de 0,25 s au plus ; un battement visuel par seconde, calé sur le mot dit (un élément qui apparaît, un texte qui se tape, une coche, un compteur) ; un nouveau tableau toutes les 3 à 6 s ; titre lisible dès 0 s et accroche dite en 2,5 s au plus
 
+## Style
+
+- Couleurs : une palette différente à chaque vidéo, choisie selon le sujet (écris ici un nom de palette pour l'imposer)
+
 ## Voix
 
 - Profil voicebox : (nom du profil de ta voix clonée ; vide = voix off fournie à la main)

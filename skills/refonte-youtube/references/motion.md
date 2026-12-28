@@ -53,6 +53,7 @@ Les règles d'une séquence de refonte :
 - **Un texte à la fois** : pendant la fenêtre d'un mot fort, aucun texte de la page ne se lit, et rien n'entre dans sa bande, de 0,2 s avant à 0,2 s après la fenêtre. Compte comme dedans tout ce qui dessine (forme SVG, image, texte, boîte avec un fond ou une bordure) ; un élément `data-deco` et le halo du moteur n'y comptent pas.
 - **Le texte à l'écran ne répète pas la voix** : il en garde le cœur, en 6 mots au plus, et arrive avec le mot qu'il reprend.
 - **Ce qui s'affiche est vrai** : seulement les faits que donne ton brief.
+- **Les couleurs sont celles de la palette** : `theme.css` les reçoit de la fiche à la création du squelette, et [`shared/palettes.md`](../../../shared/palettes.md) dit où placer chacune.
 - **L'image vit** : rien ne reste figé 1,5 s, une partie qui s'arrête comprise.
 
 **Fini quand** chaque partie a son geste et son bruitage, et que le storyboard est dans la page.
@@ -92,7 +93,7 @@ refonte-youtube sequence statut
 
 ## 3. Personnages et objets
 
-**Le style : plat et géométrique.** Une tête ronde, un corps en rectangle arrondi ou en goutte, des membres en traits épais à bouts ronds, deux points pour les yeux. Deux ou trois couleurs de la vidéo, sans ombre ni détail. Un personnage réaliste ou une bouche qui parle dépassent le moteur.
+**Le style : plat et géométrique.** Une tête ronde, un corps en rectangle arrondi ou en goutte, des membres en traits épais à bouts ronds, deux points pour les yeux. Deux ou trois couleurs de la vidéo (celles de `theme.css`, jamais écrites en dur), sans ombre ni détail. Un personnage réaliste ou une bouche qui parle dépassent le moteur.
 
 **Un personnage se dessine une fois**, dans `<atelier>/assets/motion/personnages.js` :
 - son SVG en texte exporté ;

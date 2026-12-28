@@ -52,6 +52,7 @@ Lis la demande : `$ARGUMENTS` et la conversation. Ce qui n'est pas dit se décid
 | Durée | 30 à 60 s, jamais plus de 3 min (au-delà, YouTube n'en fait plus un Short) |
 | Langue | celle du rush, sinon celle de l'utilisateur |
 | Sous-titres | style `pop`, Montserrat Black, blanc avec le mot dit en jaune, en majuscules |
+| Couleurs (branche sujet) | une palette différente de la vidéo précédente, selon `${CLAUDE_SKILL_DIR}/../../shared/palettes.md` |
 | Musique | un morceau libre, 12 à 20 LU sous la voix |
 | Bruitages | rares : l'entrée du titre, les mots forts |
 

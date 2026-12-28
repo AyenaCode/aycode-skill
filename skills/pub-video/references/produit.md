@@ -68,7 +68,7 @@ Un outil en ligne de commande, une API ou une bibliothèque n'a ni page d'accuei
 
 - **Public, promesse, ton** : ceux du README et de la documentation.
 - **Écrans** : son terminal, reconstruit avec `K.terminal` (voir [`moteur.md`](moteur.md)). Les commandes, les messages et les formats de sortie sont ceux du code, mot pour mot ; les valeurs affichées (nombres, noms, lignes de résultat) sont des exemples cohérents entre eux, notés comme exemples. Les écrans se regardent sur une planche, comme des captures.
-- **Marque** : couleurs, police et logo du README, du site de documentation ou du dépôt. Sans charte, choisis une palette sobre (terminal sombre, une couleur d'accent) et une police libre, et écris dans `brief.md` que c'est un choix de réalisation.
+- **Marque** : couleurs, police et logo du README, du site de documentation ou du dépôt. Sans charte, choisis une palette avec [`shared/palettes.md`](../../../shared/palettes.md) et une police libre, et écris dans `brief.md` que c'est un choix de réalisation.
 - **Police de code** : celle du produit si elle existe, sinon `pub-video font "JetBrains Mono"`, déclarée dans `--font-mono` de `theme.css`.
 - **Action demandée** : la commande d'installation ou de lancement, telle que le README l'écrit.
 

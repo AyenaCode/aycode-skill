@@ -12,6 +12,8 @@ But : une vidéo verticale qui explique un sujet en motion design, fabriquée av
 
 `pub-video new projets/<sujet>-motion --video <nom> --format 9:16 --lang <langue>`. Il n'y a pas de produit à capturer : l'étape « Connaître le produit » de `pub-video` est remplacée par la section 1 ci-dessus.
 
+Puis, dans ce dossier, `pub-video palette <nom>` : la palette donnée par la demande, sinon choisie avec [`shared/palettes.md`](../../../shared/palettes.md), qui dit aussi où placer chaque couleur. Note-la dans la section « Marque » de `brief.md`.
+
 ## 3. Ce qu'on reprend de pub-video
 
 Suis les étapes 4 à 8 du `SKILL.md` de `pub-video` et leurs références dans `<pub-video>/references/`, en lisant « produit » comme « sujet » :

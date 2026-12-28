@@ -28,8 +28,7 @@ Lue par le skill publish-youtube à chaque journée. Modifie-la quand tu veux : 
 
 ## Style
 
-- Couleur d'accent : #FFD400
-- Fond des cartons : #0E0E10
+- Couleurs : une palette différente à chaque vidéo, choisie selon le sujet (écris ici un nom de palette pour l'imposer)
 - Police : Montserrat
 
 ## Références

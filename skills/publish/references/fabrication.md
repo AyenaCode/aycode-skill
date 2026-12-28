@@ -22,6 +22,7 @@ Faits vérifiés, les seuls autorisés à l'écran et dans la voix (relis chacun
 Hors de la vidéo, car non confirmé : <liste>
 Ligne éditoriale : <atelier>/publish/ligne.md (public, ton, phrase de fin, règles, rythme) ; lis aussi les références de style qu'elle liste.
 Langue : <langue>. Durée : <durée visée>, celle que le sujet tient sans remplissage, dans <fourchette de ligne.md>. Plateformes : Reels, TikTok et Shorts.
+Palette : <nom>. Lance « pub-video palette <nom> » dans le projet motion. D'une vidéo précédente, reprends la police, la carte de fin et le rythme, jamais le fond, les couleurs ni son theme.css.
 Rythme : celui de « Format » dans ligne.md<, et celui de la vidéo de référence de la consigne du jour : chemin de ses mesures>.
 Chaque nombre affiché est le bon dès qu'on peut le lire (un compteur qui défile ne s'arrête pas sur une fausse valeur), et chaque ligne d'un grand titre reste séparée de la suivante, accents, virgules et queues de lettres compris.
 

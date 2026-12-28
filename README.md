@@ -209,7 +209,7 @@ Tout est noté dans `immersif.md`, à la racine du projet, qui sert aussi de mé
 
 ## Code commun des skills vidéo
 
-Le dossier `shared/` regroupe ce que plusieurs skills vidéo utilisent : la transcription (whisper.cpp), la voix clonée (voicebox), les mesures de parole, le mixage et le mastering, les bruitages, le traitement du son et les polices des sous-titres. Une correction faite là profite à tous les skills. Il est livré avec le plugin : un skill vidéo copié seul, sans ce dossier, ne fonctionne pas.
+Le dossier `shared/` regroupe ce que plusieurs skills vidéo utilisent : la transcription (whisper.cpp), la voix clonée (voicebox), les mesures de parole, le mixage et le mastering, les bruitages, le traitement du son, les polices des sous-titres et les palettes de couleurs (chaque vidéo sans marque en prend une différente de la précédente). Une correction faite là profite à tous les skills. Il est livré avec le plugin : un skill vidéo copié seul, sans ce dossier, ne fonctionne pas.
 
 ## Licence
 

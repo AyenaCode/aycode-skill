@@ -8,7 +8,7 @@
 	padding: 6px 30px 10px;
 	border-radius: 22px;
 	background: var(--accent);
-	color: var(--brand-ink);
+	color: var(--accent-ink, var(--brand-ink));
 	font-family: var(--font-display);
 	font-weight: 800;
 	font-size: 56px;
@@ -23,7 +23,7 @@
 	letter-spacing: -0.01em;
 	white-space: nowrap;
 	line-height: 1;
-	color: #ffffff;
+	color: var(--ink, #ffffff);
 }
 /* A big question mark in the accent: texte(el, 'point-q', '?', cx, y, { fontSize: '230px' }). */
 .point-q {

@@ -27,7 +27,7 @@ Tout se crée dans le dossier courant, l'atelier vidéo de l'utilisateur :
 | Chemin | Contenu |
 |---|---|
 | `publish/ligne.md` | ligne éditoriale et voix, écrite une fois |
-| `publish/journal.md` | une ligne par vidéo : date, sujet, créneau, statut, fichier |
+| `publish/journal.md` | une ligne par vidéo : date, sujet, créneau, palette, statut, fichier |
 | `publish/<date>.md` | la journée : recherche, sujets proposés, vidéo, voix off, livraison |
 | `projets/<date>-<sujet>-motion/` | la vidéo en motion design (`pub-video`) |
 | `projets/<date>-<sujet>-vertical/` | l'habillage : sous-titres, export (`video-verticale`) |
@@ -41,7 +41,7 @@ Chaque étape finit sur un critère vérifiable. Passe à la suivante quand il e
 ### 0. La journée
 
 1. Sans `publish/ligne.md` : copie `${CLAUDE_SKILL_DIR}/template/ligne.md`, remplis ce que la conversation et l'atelier disent déjà (`CLAUDE.md`, `AGENTS.md`, notes, dossiers de références), puis pose une seule question pour le reste : thèmes, public, positionnement, profil de voix. Ce qui reste sans réponse garde sa valeur par défaut.
-2. Sans `publish/journal.md` : copie `${CLAUDE_SKILL_DIR}/template/journal.md`.
+2. Sans `publish/journal.md` : copie `${CLAUDE_SKILL_DIR}/template/journal.md`. À un journal sans colonne « Palette », ajoute-la avant « Statut », vide pour les anciennes vidéos.
 3. Copie `${CLAUDE_SKILL_DIR}/template/journee.md` vers `publish/<date>.md` et écris dans « Consigne du jour » ce que dit `$ARGUMENTS` : un thème, un sujet imposé, une durée, une vidéo de référence. Si ce fichier existe déjà, c'est une reprise tant qu'il a une case non cochée ; s'il est fini, la nouvelle journée va dans `publish/<date>-2.md` (puis `-3`…).
 
 **Fini quand** les trois fichiers existent et que `ligne.md` a ses thèmes, son public et sa langue.
@@ -69,6 +69,8 @@ Un sujet imposé par la consigne du jour se prépare seul, sans les deux autres 
 
 ### 3. Fabriquer
 
+Choisis la palette de la vidéo avec `${CLAUDE_SKILL_DIR}/../../shared/palettes.md` et note-la dans « Sujets », puis dans la ligne du journal.
+
 Lis [`references/fabrication.md`](references/fabrication.md) : la vidéo choisie est fabriquée par un sous-agent.
 
 **Fini quand** la vidéo a son export avec voix (mode automatique), ou sa vidéo sans voix, son script et son guide de voix off (mode manuel), et que le tableau « Vidéo » de `publish/<date>.md` le dit.
@@ -88,6 +90,7 @@ Depuis le dossier d'habillage : `video-verticale check`, puis `video-verticale p
 - l'accroche se lit dans la première seconde ;
 - chaque texte tient entier dans la zone sûre, et chaque ligne d'un grand titre reste séparée de la suivante, accents, virgules et queues de lettres compris ;
 - les sous-titres s'allument sur leur mot et laissent voir ce qui compte (sinon `sous_titres.hauteurs`) ;
+- les couleurs sont celles de la palette choisie ;
 - la durée tient dans celle de `ligne.md`.
 
 Chaque défaut repart chez un sous-agent avec le brief de correction de `fabrication.md`.

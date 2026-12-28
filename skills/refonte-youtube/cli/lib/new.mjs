@@ -169,7 +169,7 @@ function defaults(nom, langue, duree, source) {
 		voix: { profil: null, moteur: null, tempo: 1, avance: 0.08, pause: 0.35, pause_chapitre: 0.9 },
 		musique: [],
 		mixage: { lufs: -14, musique_sous_voix: 12, baisse: 10, fondu_musique: 3 },
-		style: { police: null, fichier_police: null, licence_police: null, accent: '#FFD400', texte: '#FFFFFF', texte_sur_accent: '#111111', fond: '#0E0E10', majuscules: true, position_mots: 'bas', etiquette_chapitre: 'Chapitre' },
+		style: { palette: null, police: null, fichier_police: null, licence_police: null, accent: '#FFD400', texte: '#FFFFFF', texte_sur_accent: '#111111', fond: '#0E0E10', majuscules: true, position_mots: 'bas', etiquette_chapitre: 'Chapitre' },
 		bruitages: { mots_forts: 'pop', chapitres: 'whoosh', cartons: 'hit', sequences: 0.45, volume: 1 }
 	};
 }

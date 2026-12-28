@@ -5,6 +5,7 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { SKILL, num } from './util.mjs';
 import { exportsOf } from '../../../../shared/esm.mjs';
+import { paletteDuTheme, themeDe } from '../../../../shared/palettes.mjs';
 
 export const booleans = ['help'];
 const HELP = `pub-video new <dossier> [--video nom] [--format 9:16|1:1|4:5|16:9] [--bars 15] [--lang fr] [--fiche fiches/<nom>.json]
@@ -12,7 +13,7 @@ const HELP = `pub-video new <dossier> [--video nom] [--format 9:16|1:1|4:5|16:9]
     Relancé dans un projet existant avec --video, ajoute seulement une nouvelle vidéo.
     --fiche : la vidéo est le squelette d'une séquence refonte-youtube (fiche de « refonte-youtube sequence <nom> fiche ») :
     sa durée, la fiche embarquée, une scène par suite de parties enchaînées, les imports de gestes.js et des
-    personnages et objets du projet (assets/personnages.js, assets/objets.js). --video vaut par défaut le nom de la fiche.`;
+    personnages et objets du projet (assets/personnages.js, assets/objets.js). theme.css prend la palette de la vidéo. --video vaut par défaut le nom de la fiche.`;
 
 // Placeholders of a template, filled with a function so that no « $ » of a value is read as a pattern.
 const fill = (tpl, values) => Object.entries(values).reduce((s, [k, v]) => s.replaceAll(`__${k}__`, () => String(v)), tpl);
@@ -79,6 +80,12 @@ export default async function (_cmd, a) {
 	const video = String(a.video ?? fiche?.nom ?? 'pub');
 	for (const d of ['videos', 'assets/fonts', 'assets/img', 'captures', 'audio/music', 'audio/sfx', 'audio/voix', 'render', 'exports']) await mkdir(join(root, d), { recursive: true });
 	for (const f of ['theme.css', 'brief.md']) if (!existsSync(join(root, f))) await cp(join(SKILL, 'template', f), join(root, f));
+	// The sequences wear the palette of their video; a theme already in it keeps its own adjustments.
+	const pal = fiche?.style?.palette;
+	if (pal) {
+		const css = await readFile(join(root, 'theme.css'), 'utf8');
+		if (paletteDuTheme(css) !== pal) await writeFile(join(root, 'theme.css'), themeDe(css, pal));
+	}
 	if (!existsSync(join(root, '.gitignore'))) await writeFile(join(root, '.gitignore'), 'render/\n');
 	const file = join(root, 'videos', `${video}.html`);
 	if (existsSync(file)) console.log(`  videos/${video}.html existe déjà : laissée telle quelle.`);

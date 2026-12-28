@@ -107,7 +107,7 @@ export function ficheData(cfg, tl, nom, words) {
 		return p;
 	});
 	const zones = [motZone(cfg, tl.W, tl.H, 'MOT'), ...parties.flatMap((p) => p.motsForts.map((m) => m.zone))];
-	const { fond, accent, texte, texte_sur_accent, police } = cfg.style;
+	const { palette, fond, accent, texte, texte_sur_accent, police } = cfg.style;
 	return {
 		nom,
 		fps: F,
@@ -118,7 +118,7 @@ export function ficheData(cfg, tl, nom, words) {
 		bpm: BPM,
 		bars: Math.ceil(debut / F / ((4 * 60) / BPM) - 1e-9),
 		zoneMots: { haut: Math.min(...zones.map((z) => z.haut)), bas: Math.max(...zones.map((z) => z.bas)) },
-		style: { fond, accent, texte, texte_sur_accent, police },
+		style: { ...(palette ? { palette } : {}), fond, accent, texte, texte_sur_accent, police },
 		parties
 	};
 }
@@ -144,7 +144,7 @@ export function ficheText(fiche, assets) {
 	const st = fiche.style;
 	const out = [
 		`${fiche.fps} i/s · ${fiche.images} images (${s2(fiche.duree)} s) · setup : bpm ${fiche.bpm}, bars ${fiche.bars} · pendant un mot fort, rien dans sa bande (y ${fiche.zoneMots.haut}–${fiche.zoneMots.bas} au plus, sur ${fiche.hauteur} px)`,
-		`Style : fond ${st.fond} · accent ${st.accent} · texte ${st.texte} · texte sur accent ${st.texte_sur_accent} · ${st.police}`
+		`Style : ${st.palette ? `palette ${st.palette} · ` : ''}fond ${st.fond} · accent ${st.accent} · texte ${st.texte} · texte sur accent ${st.texte_sur_accent} · ${st.police}`
 	];
 	for (const p of fiche.parties) {
 		const next = p.coupeFranche ? `coupe franche, puis ${p.apres}` : `enchaîne sur ${p.apres}`;
