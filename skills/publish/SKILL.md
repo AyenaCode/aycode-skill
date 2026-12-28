@@ -96,11 +96,11 @@ Chaque défaut repart chez un sous-agent avec le brief de correction de `fabrica
 
 ### 6. Livrer
 
-Mets le journal à jour (statut « livrée », chemin de la vidéo) et la section « Livraison » de `publish/<date>.md`. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
+Mets le journal à jour (statut « livrée », chemin de la vidéo) et la section « Livraison » de `publish/<date>.md`. Relis `exports/<nom>_publication.txt` du projet d'habillage, le titre et la description écrits par le sous-agent, face à `${CLAUDE_SKILL_DIR}/../../shared/publication.md` : réécris le titre s'il ne donne pas envie de cliquer, et recopie le fichier là où la vidéo a été copiée. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
 
-1. La vidéo, chemin complet.
+1. La vidéo et son fichier de publication, chemins complets.
 2. Le sujet en une ligne, la durée, et ce que montrent les 3 premières secondes.
-3. Une légende prête à coller : deux phrases dans le ton de `ligne.md` et 3 à 5 hashtags du sujet.
+3. Le titre retenu.
 4. Les sources des faits affichés.
 5. La musique : titre, auteur, licence.
 6. Ce que lui seul peut juger : le son à l'oreille, la voix, la justesse du ton.
@@ -108,4 +108,4 @@ Mets le journal à jour (statut « livrée », chemin de la vidéo) et la sectio
 
 Les deux sujets non choisis restent dans `publish/<date>.md` : ils peuvent revenir un autre jour.
 
-**Fini quand** l'utilisateur a la vidéo, sa légende et les réserves, et que le journal la marque livrée.
+**Fini quand** l'utilisateur a la vidéo, son fichier de publication et les réserves, et que le journal la marque livrée.

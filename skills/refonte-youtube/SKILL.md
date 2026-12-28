@@ -1,6 +1,6 @@
 ---
 name: refonte-youtube
-description: Refait une ancienne vidéo YouTube en version pro et animée, avec la voix clonée de l'utilisateur. Transcrit l'ancienne vidéo, réécrit un script plus accrocheur, génère la voix (voicebox), redécoupe les images sur la nouvelle voix, incruste les mots forts, ajoute des séquences en motion design, une musique libre et des bruitages, puis exporte le .mp4, les sous-titres .srt et les chapitres. Fabrique aussi une vidéo YouTube nouvelle sur un sujet, sans tournage, à partir de captures, de clips et de séquences animées. À utiliser pour refaire, moderniser ou remonter une vidéo déjà publiée, pour remplacer sa voix et sa musique, ou pour une vidéo YouTube longue sans tournage.
+description: Refait une ancienne vidéo YouTube en version pro et animée, avec la voix clonée de l'utilisateur. Transcrit l'ancienne vidéo, réécrit un script plus accrocheur, génère la voix (voicebox), redécoupe les images sur la nouvelle voix, incruste les mots forts, ajoute des séquences en motion design, une musique libre et des bruitages, puis exporte le .mp4, les sous-titres .srt et un fichier avec le titre et la description. Fabrique aussi une vidéo YouTube nouvelle sur un sujet, sans tournage, à partir de captures, de clips et de séquences animées. À utiliser pour refaire, moderniser ou remonter une vidéo déjà publiée, pour remplacer sa voix et sa musique, ou pour une vidéo YouTube longue sans tournage.
 argument-hint: "[vidéo | lien] [durée visée, profil de voix, consignes]"
 ---
 
@@ -27,6 +27,7 @@ Tout passe par la commande `refonte-youtube`. Chaque sous-commande a son `--help
 - **La musique a une licence écrite**, dans `brief.md`.
 - **`script.md` porte les décisions, `brief.md` la mémoire.** Tu coches « Avancement » à chaque étape finie et tu y notes chaque décision qui n'est pas évidente.
 - **Tu livres des fichiers** ; la publication revient à l'utilisateur.
+- **Aucune miniature** : ni image extraite pour en faire une, ni idée de texte. L'utilisateur s'en occupe.
 
 **Reprise.** Si la conversation a été résumée ou si tu arrives sur un projet commencé : relis `${CLAUDE_SKILL_DIR}/SKILL.md`, puis `brief.md` du projet, et reprends à la première case non cochée.
 
@@ -124,11 +125,11 @@ Envoie-lui le chemin de l'aperçu (`exports/<nom>_apercu.mp4`) et sa durée, et 
 
 `refonte-youtube build`, puis `refonte-youtube planche --final --de 0 --a 30 --pas 1` et une planche au milieu et à la fin.
 
-**Fini quand** `build` affiche OK (nombre d'images, synchronisation, −14 LUFS à 0,5 près), que `exports/<nom>.srt` et `exports/<nom>_chapitres.txt` existent, et que tu as regardé les trois planches.
+**Fini quand** `build` affiche OK (nombre d'images, synchronisation, −14 LUFS à 0,5 près), que `exports/<nom>.srt` existe, et que tu as regardé les trois planches.
 
 ### 11. Livrer
 
-Lis [`references/livraison.md`](references/livraison.md) : le `README.md` du projet, la réponse à l'utilisateur et la copie dans `exports/`.
+Lis [`references/livraison.md`](references/livraison.md) : le `README.md` du projet, le fichier de publication, la réponse à l'utilisateur et la copie dans `exports/`.
 
 **Fini quand** l'utilisateur a les chemins, le bilan et les réserves.
 

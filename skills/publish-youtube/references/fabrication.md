@@ -85,12 +85,14 @@ Rapport, en 80 mots au plus :
 ```
 Termine la vidéo du projet <projet absolu> avec le skill refonte-youtube (outil Skill ; « aycode:refonte-youtube » dans le plugin aycode). Atelier : <chemin absolu>.
 La voix, la musique et les séquences animées sont prêtes (« refonte-youtube sequence statut » ne montre que des lignes OK) : coche l'étape 7 de brief.md.
-Fais l'étape 8 (aperçu, puis revue complète des planches, avec chaque correction), puis l'étape 10 (export final). Écris ensuite le README.md de l'étape 11, sans répondre à l'utilisateur.
+Fais l'étape 8 (aperçu, puis revue complète des planches, avec chaque correction), puis l'étape 10 (export final). Écris ensuite le README.md de l'étape 11, sans répondre à l'utilisateur ni écrire le fichier de publication : je m'en charge.
 L'étape 9 est remplacée par tes contrôles : coche-la avec « contrôlée par publish-youtube ».
 Tu travailles seul : tu décides chaque choix et tu le notes dans brief.md. Un fait qui ne se confirme pas à sa source sort de la vidéo.
+Ne produis aucune miniature, ni image extraite pour en faire une.
 
 Rapport, en moins de 200 mots :
-- les chemins de la vidéo, du .srt et des chapitres, avec la durée ;
+- les chemins de la vidéo et du .srt, avec la durée ;
+- les chapitres avec leur temps, tels que build les affiche ;
 - ce que montrent les 30 premières secondes ;
 - les défauts trouvés sur les planches et leur correction ;
 - le niveau du son et la musique sous la voix ;

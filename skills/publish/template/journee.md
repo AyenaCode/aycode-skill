@@ -33,4 +33,4 @@ Mémoire de la journée : chaque étape finie se coche, chaque décision s'écri
 
 ## Livraison
 
-<!-- Légende, sources, contrôles, ce qui reste à écouter. -->
+<!-- Fichier de publication, titre, sources, contrôles, ce qui reste à écouter. -->

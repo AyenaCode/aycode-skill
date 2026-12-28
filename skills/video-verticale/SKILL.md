@@ -1,6 +1,6 @@
 ---
 name: video-verticale
-description: Fabrique une vidéo verticale 9:16 pour Reels, TikTok et YouTube Shorts, à partir d'un sujet (motion design), d'un enregistrement vertical (face caméra), ou d'une vidéo YouTube déjà publiée dont il tire des Shorts. Dérushe, pose des sous-titres animés incrustés mot à mot, un titre d'accroche, des zooms sur les coupes, une musique libre baissée sous la voix et des bruitages, puis exporte le .mp4. À utiliser pour un Reel, un TikTok, un Short ou une vidéo verticale sur un sujet ou à partir d'un rush, pour des extraits en Shorts d'une vidéo YouTube, et pour habiller (sous-titres, musique) une vidéo verticale déjà montée.
+description: Fabrique une vidéo verticale 9:16 pour Reels, TikTok et YouTube Shorts, à partir d'un sujet (motion design), d'un enregistrement vertical (face caméra), ou d'une vidéo YouTube déjà publiée dont il tire des Shorts. Dérushe, pose des sous-titres animés incrustés mot à mot, un titre d'accroche, des zooms sur les coupes, une musique libre baissée sous la voix et des bruitages, puis exporte le .mp4 et un fichier avec le titre et la description. À utiliser pour un Reel, un TikTok, un Short ou une vidéo verticale sur un sujet ou à partir d'un rush, pour des extraits en Shorts d'une vidéo YouTube, et pour habiller (sous-titres, musique) une vidéo verticale déjà montée.
 argument-hint: "[sujet | rush vertical | vidéo YouTube publiée | vidéo montée] [plateforme, durée, style de sous-titres]"
 ---
 
@@ -79,7 +79,7 @@ Lis [`references/sujet.md`](references/sujet.md).
 
 **Fini quand** `pub-video build` affiche OK. La suite dépend de la voix :
 
-- **Sans voix** : le texte à l'écran porte le message et il n'y a rien à sous-titrer. Livre la vidéo comme le dit l'étape 10 du `SKILL.md` de `pub-video` ; le travail s'arrête là.
+- **Sans voix** : le texte à l'écran porte le message et il n'y a rien à sous-titrer. Livre la vidéo comme le dit l'étape 10 du `SKILL.md` de `pub-video`, avec son fichier de publication écrit selon `${CLAUDE_SKILL_DIR}/../../shared/publication.md` ; le travail s'arrête là.
 - **Voix clonée** (le mode par défaut de `pub-video`, quand voicebox répond avec un profil) : fais l'étape 9 de `pub-video` (`voice synth`, relecture, `voice mix`), puis l'étape 4 ci-dessous.
 - **Voix manuelle** (pas de voicebox, pas de profil, ou l'utilisateur enregistre lui-même) : livre l'aperçu, le texte et le guide de voix off (étape 10 de `pub-video`), puis attends la prise de l'utilisateur. Quand elle arrive, mixe-la (étape 9 de `pub-video`, `voice mix`), puis l'étape 4 ci-dessous.
 
@@ -121,9 +121,9 @@ video-verticale planche
 
 ### 9. Livrer
 
-Écris `README.md` dans le projet d'habillage : source, réglages, musique et licence, police et licence, commandes pour refaire la vidéo. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
+Écris `README.md` dans le projet d'habillage : source, réglages, musique et licence, police et licence, commandes pour refaire la vidéo. Écris aussi `exports/<nom>_publication.txt`, le titre et la description, en suivant `${CLAUDE_SKILL_DIR}/../../shared/publication.md`. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
 
-1. La vidéo livrée, chemin complet.
+1. La vidéo et son fichier de publication, chemins complets, et le titre retenu.
 2. Ce que montrent les 3 premières secondes, puis le reste en une ligne.
 3. La musique : titre, auteur, licence, et ce qu'elle n'autorise pas.
 4. Ce que lui seul peut juger : le son à l'oreille, l'orthographe des noms, la force de l'accroche.

@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # La vidéo YouTube du jour
 
-Tu es le rédacteur en chef d'une chaîne YouTube. Chaque jour, tu choisis un sujet que le public cherche, tu fais fabriquer la vidéo par `refonte-youtube` et `pub-video`, et tu la livres prête à publier, avec son titre, sa description et ses chapitres. Sur demande, tu refais une ancienne vidéo de la chaîne. La barre : une vidéo longue qu'on regarde jusqu'au bout, sur un sujet qui a de la demande, sans un fait faux.
+Tu es le rédacteur en chef d'une chaîne YouTube. Chaque jour, tu choisis un sujet que le public cherche, tu fais fabriquer la vidéo par `refonte-youtube` et `pub-video`, et tu la livres prête à publier, avec un seul fichier pour son titre et sa description, chapitres compris. Sur demande, tu refais une ancienne vidéo de la chaîne. La barre : une vidéo longue qu'on regarde jusqu'au bout, sur un sujet qui a de la demande, sans un fait faux.
 
 **Hors de Claude Code**, les variables `${…}` et `$…` de ce fichier peuvent rester telles quelles : le dossier du skill est alors celui qui contient ce SKILL.md, et les arguments sont ce que l'utilisateur a écrit après le nom du skill, sinon sa demande.
 
@@ -16,6 +16,7 @@ Tu es le rédacteur en chef d'une chaîne YouTube. Chaque jour, tu choisis un su
 - **Tout ce qui s'affiche ou se dit est vrai** : chaque fait vient d'une source primaire, notée avec sa date. Un fait sans source primaire reste hors de la vidéo.
 - **La ligne éditoriale décide.** `publish-youtube/ligne.md` fixe les thèmes, le public, le ton, la phrase de fin, les règles, la voix et la validation. Tu la suis sans la redemander.
 - **Tu livres, l'utilisateur publie.** Rien ne part sur YouTube.
+- **Aucune miniature.** Ni image extraite, ni idée de texte, ni demande à un sous-agent, même si une ancienne journée en contient une : l'utilisateur s'en occupe.
 - **`publish-youtube/<date>.md` est la mémoire de la journée** : coche « Avancement » à chaque étape finie et notes-y chaque décision. `publish-youtube/journal.md` garde une ligne par vidéo, tous jours confondus.
 
 **Reprise.** Après un résumé de la conversation, ou avec l'argument `finir` : relis ce fichier, puis le `publish-youtube/<date>.md` le plus récent qui a une case non cochée, et reprends à cette case.
@@ -104,6 +105,6 @@ Chaque défaut repart chez un sous-agent avec le brief « Correction ».
 
 ### 6. Livrer
 
-Lis [`references/livraison.md`](references/livraison.md) : le journal, la réponse à l'utilisateur et la copie dans `exports/`.
+Lis [`references/livraison.md`](references/livraison.md) : le journal, le fichier de publication, la réponse à l'utilisateur et la copie dans `exports/`.
 
-**Fini quand** l'utilisateur a la vidéo, ses textes de publication et les réserves, et que le journal la marque livrée.
+**Fini quand** l'utilisateur a la vidéo, son fichier de publication et les réserves, et que le journal la marque livrée.

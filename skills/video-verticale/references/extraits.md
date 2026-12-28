@@ -123,7 +123,8 @@ Ce qui change pour un extrait :
 Une seule réponse à l'utilisateur, dans sa langue, sans jargon :
 
 1. Pour chaque Short :
-   - la vidéo, chemin complet ;
+   - la vidéo et son fichier de publication, chemins complets ;
+   - son titre, différent pour chaque Short ;
    - sa durée ;
    - ce que montrent ses 3 premières secondes ;
    - le moment d'origine dans la vidéo (début et fin).
@@ -143,7 +144,7 @@ Chaque étape 9 a déjà copié ses fichiers dans `exports/<sujet>-extrait-<n>/`
 La vidéo a son projet `refonte-youtube` (`projets/<date>-<sujet>-youtube` ou `projets/<sujet>-refonte`), et souvent son projet de séquences animées (`-motion`). Tu les lis sans rien y changer : `script.md`, `refonte.json`, `brief.md`, `voix/` et les exports restent tels quels. Les commandes ci-dessous y ajoutent seulement des fichiers dont le chemin contient `9x16` ou `vertical`. Le dossier de `refonte-youtube` est celui qu'affiche `video-verticale doctor`.
 
 - **E2, la liste** : lance `refonte-youtube plan` depuis le projet. Il donne chaque réplique avec son numéro, son début, ce qui est à l'écran et son texte, ainsi que les chapitres.
-  - Points de coupe : les fins de réplique et les chapitres (`exports/<nom>_chapitres.txt`).
+  - Points de coupe : les fins de réplique et les chapitres.
   - Texte exact : `script.md`. Le `.srt` ne sert qu'au texte, parce que ses temps sont estimés.
   - Faits : « Faits vérifiés » du `brief.md` du projet. Ils confirment un chiffre ou un nom ; le titre d'accroche, lui, ne dit que ce que dit la vidéo.
   - Un moment va d'une réplique à une autre : note-le `r12 → r19`, avec les temps.

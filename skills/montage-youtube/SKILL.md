@@ -1,6 +1,6 @@
 ---
 name: montage-youtube
-description: Monte une vidéo YouTube à partir de rushs enregistrés, face caméra ou capture d'écran commentée. Transcrit la voix mot à mot, coupe silences, hésitations et reprises, nettoie et règle le son, exporte le .mp4 et les sous-titres .srt. Peut caler le rythme sur une vidéo de référence (fichier ou lien). À utiliser pour dérusher ou monter une vidéo enregistrée, couper les blancs et les « euh », nettoyer la voix, ou sous-titrer un montage.
+description: Monte une vidéo YouTube à partir de rushs enregistrés, face caméra ou capture d'écran commentée. Transcrit la voix mot à mot, coupe silences, hésitations et reprises, nettoie et règle le son, exporte le .mp4, les sous-titres .srt et un fichier avec le titre et la description. Peut caler le rythme sur une vidéo de référence (fichier ou lien). À utiliser pour dérusher ou monter une vidéo enregistrée, couper les blancs et les « euh », nettoyer la voix, ou sous-titrer un montage.
 argument-hint: "[rush(s)] [vidéo de référence] [consignes]"
 ---
 
@@ -97,9 +97,9 @@ Lis [`references/sous-titres.md`](references/sous-titres.md).
 
 ### 9. Livrer
 
-Écris `README.md` dans le projet : rushs, réglages, référence, commandes pour refaire le montage. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
+Écris `README.md` dans le projet : rushs, réglages, référence, commandes pour refaire le montage. Écris aussi `exports/<nom>_publication.txt`, le titre et la description, en suivant `${CLAUDE_SKILL_DIR}/../../shared/publication.md` ; les temps des chapitres se lisent dans le `.srt`. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
 
-1. Les fichiers livrés, chemins complets : la vidéo, ses sous-titres, et le projet `.otio` pour retoucher les coupes à la main dans Kdenlive ou DaVinci Resolve.
+1. Les fichiers livrés, chemins complets : la vidéo, ses sous-titres, le fichier de publication (cite son titre), et le projet `.otio` pour retoucher les coupes à la main dans Kdenlive ou DaVinci Resolve.
 2. Le bilan : durée avant et après, ce qui a été coupé (reprises, hésitations, pauses), ce qui a été gardé exprès.
 3. Ce que lui seul peut juger : les coupes à écouter, l'orthographe des noms.
 4. Les sous-titres se téléversent dans YouTube Studio, rubrique Sous-titres, avec le fichier `.srt`.

@@ -15,7 +15,7 @@ import { chapterTime, dur, ffmpeg, fmt, hash, loadConfig, loudness, pool, projec
 
 export const booleans = ['help', 'estime'];
 const HELP = `refonte-youtube apercu [--estime]   aperçu rapide (moitié de la taille finale) → exports/<nom>_apercu.mp4
-refonte-youtube build              export final → exports/<nom>.mp4, <nom>.srt, <nom>_chapitres.txt
+refonte-youtube build              export final → exports/<nom>.mp4, <nom>.srt, et affiche les chapitres
     Rend chaque plan de la timeline (gardé en cache : seule une réplique modifiée est rendue de nouveau), les met
     bout à bout, incruste mots forts, cartons et titres de chapitre, mixe voix, musique et bruitages à -14 LUFS.
     --estime (aperçu seulement) : sans prises de voix, durées estimées sur le texte, image seule et sans son,
@@ -195,13 +195,8 @@ export default async function (cmd, a) {
 	const { v, frames, gap, lv, ok } = await verifyExport(out, tl.frames, F);
 	writeJson(join(work, 'rapport.json'), { file: out, duration: Number(v.duration), frames, expected: tl.frames, gap, width: v.width, height: v.height, lufs: lv?.lufs ?? null, peak: lv?.peak ?? null, sound, at: new Date().toISOString() });
 
-	// 6. Subtitles and chapters, next to the final export.
-	if (final) {
-		await writeFile(join(root, 'exports', `${cfg.nom}.srt`), subtitles(tl, syllables));
-		const ch = tl.chapters.map((c) => `${chapterTime(c.at)} ${c.title}`);
-		if (ch.length && tl.chapters[0].at > 0) ch.unshift('0:00 Intro');
-		if (ch.length) await writeFile(join(root, 'exports', `${cfg.nom}_chapitres.txt`), ch.join('\n') + '\n');
-	}
+	// 6. Subtitles, next to the final export. The chapters are printed below: they go into the publication file.
+	if (final) await writeFile(join(root, 'exports', `${cfg.nom}.srt`), subtitles(tl, syllables));
 
 	console.log(`\n${ok ? 'OK' : 'PROBLÈME'} ${out}`);
 	console.log(`  ${dur(Number(v.duration))}, ${frames} images (attendu ${tl.frames}), écart image/son ${fmt(gap * 1000, 0)} ms, ${v.width}×${v.height}`);
@@ -211,7 +206,12 @@ export default async function (cmd, a) {
 	if (sound?.musicStops) console.log(`  attention : la musique s’arrête à ${dur(sound.musicStops)}, avant la fin : ajoute un morceau dans refonte.json (musique).`);
 	const kwExact = tl.items.flatMap((it) => it.keywords);
 	if (kwExact.length && kwExact.some((k) => !k.exact) && !estimate) console.log(`  ${kwExact.filter((k) => !k.exact).length}/${kwExact.length} mot(s) fort(s) placés par estimation : « refonte-youtube mots » les cale sur la voix.`);
-	if (final) console.log(`  sous-titres → exports/${cfg.nom}.srt${tl.chapters.length ? ` · chapitres → exports/${cfg.nom}_chapitres.txt` : ''}`);
+	if (final) {
+		console.log(`  sous-titres → exports/${cfg.nom}.srt`);
+		const ch = tl.chapters.map((c) => `${chapterTime(c.at)} ${c.title}`);
+		if (ch.length && tl.chapters[0].at > 0) ch.unshift('0:00 Intro');
+		if (ch.length) console.log(`  chapitres, pour exports/${cfg.nom}_publication.txt :\n    ${ch.join('\n    ')}`);
+	}
 	console.log(`  rendu en ${dur((Date.now() - t0) / 1000)}`);
 	if (!ok) throw new Error('le fichier exporté ne correspond pas à la timeline (nombre d’images ou synchronisation).');
 }
