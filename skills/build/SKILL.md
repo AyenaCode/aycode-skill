@@ -57,7 +57,7 @@ Done when the verifier prints `VERDICT: COMPLETE`. Tick it, and the brief's fina
 
 ## 5. Report
 
-Write the report in the dev's language, append it to the brief under a Report heading, and print it. About 15 lines, plain words:
+Write the report in the dev's language, append it to the brief under a Report heading, and print it. Plain words, and only what the dev needs to explain and try the change:
 
 - **What changed and why**, so the dev can explain it to a colleague.
 - **Commits:** short hash and one line each.

@@ -30,7 +30,7 @@ refonte-youtube sequence <nom> finir [--fond]
     mesures de chaque partie (images, partie muette, crête, son coupé à une coupe franche, image figée) → plan de la séquence →
     une ligne dans « Séquences animées » de brief.md. Affiche « OK <nom> : … », ou une ligne « DÉFAUT … » par défaut (code 1).
     --fond : met la séquence dans la file de rendus du projet motion et rend la main tout de suite ; les rendus passent
-    un par un, sans modèle (journal : <motion>/render/file.log).
+    un par un (journal : <motion>/render/file.log).
 refonte-youtube sequence statut
     Une ligne par séquence, son dernier rendu : en attente, en cours, fait (avec « OK … » ou ses lignes « DÉFAUT … »), ou ÉCHEC.
 refonte-youtube sequence <nom>-9x16 fiche | finir [--fond]

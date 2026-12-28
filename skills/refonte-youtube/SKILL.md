@@ -50,11 +50,11 @@ Lis la demande : `$ARGUMENTS` et la conversation. Ce qui n'est pas dit se décid
 | Format | 16:9, 1920 × 1080, 30 images par seconde |
 | Durée | celle de l'ancienne vidéo, ou celle demandée, à 10 % près |
 | Langue | celle de l'ancienne vidéo |
-| Voix | voix clonée voicebox. Le profil est le seul existant, celui de `publish/ligne.md`, ou celui que l'utilisateur nomme. |
-| Ton | celui de l'ancienne vidéo, ou de `publish/ligne.md` s'il existe |
+| Voix | voix clonée voicebox. Le profil est le seul existant, celui de `publish-youtube/ligne.md` (sinon de `publish/ligne.md`), ou celui que l'utilisateur nomme. |
+| Ton | celui de l'ancienne vidéo, ou de `publish-youtube/ligne.md` (sinon de `publish/ligne.md`) s'il existe |
 | Musique | 2 à 4 morceaux libres sans paroles, 12 LU sous la voix, 10 dB de plus quand elle parle |
 | Mots forts | un toutes les 5 à 10 s, en bas, dans un cadre jaune, en majuscules |
-| Séquences animées | 3 à 6 : l'accroche, les idées clés qui méritent un schéma ou un chiffre, la fin |
+| Séquences animées | 3 à 6 en refonte, 6 à 10 pour une vidéo nouvelle : l'accroche, les idées clés qui méritent un schéma ou un chiffre, la fin |
 
 Pose une question seulement si la vidéo est introuvable, si aucun profil de voix ne peut être choisi, ou si deux consignes se contredisent. Sinon, annonce tes choix en une phrase et avance.
 

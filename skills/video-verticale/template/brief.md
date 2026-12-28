@@ -17,7 +17,7 @@ Ce fichier est la mémoire de l'habillage : il se remplit au fil des étapes et 
 
 ## Demande
 
-- Branche (rush ou sujet) :
+- Branche (rush, sujet ou extraits) :
 - Source :
 - Sujet et promesse :
 - Plateformes et zone sûre :

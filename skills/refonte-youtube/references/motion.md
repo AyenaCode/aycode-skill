@@ -76,7 +76,7 @@ refonte-youtube sequence <nom> finir --fond
 refonte-youtube sequence statut
 ```
 
-`finir --fond` met la séquence dans la file de rendus et rend la main tout de suite. Sans modèle, un rendu après l'autre, la file :
+`finir --fond` met la séquence dans la file de rendus et rend la main tout de suite. Un rendu après l'autre, la file :
 - rend la page et la coupe à l'image près aux frontières de la fiche ;
 - copie les parties dans `motion/` ;
 - mesure chaque partie : nombre d'images, partie muette, crête, son coupé, image figée ;
@@ -84,7 +84,7 @@ refonte-youtube sequence statut
 
 `statut` donne une ligne par séquence : « OK … », ou ses lignes « DÉFAUT … » avec la seconde et la partie. Sans `--fond`, `finir` fait le même travail et attend la fin.
 
-**Fini quand** la séquence est dans la file, si ton brief dit qu'un autre suit la file (`publish-youtube` le fait). Sinon, attends sa ligne dans `statut` et corrige chaque « DÉFAUT » (étapes 3 à 5), jusqu'à la ligne « OK ». Ton rapport tient en 80 mots :
+**Fini quand** la séquence est dans la file, si ton brief dit qu'un autre suit la file (`publish-youtube` le fait). Sinon, attends sa ligne dans `statut` et corrige chaque « DÉFAUT » (étapes 3 à 5), jusqu'à la ligne « OK ». Ton rapport donne ces points seulement :
 - la sortie de `finir` ;
 - une ligne par partie sur ce qu'elle montre ;
 - le résultat de `pub-video check` (étape 4) ;

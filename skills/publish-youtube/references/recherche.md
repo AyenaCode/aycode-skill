@@ -22,7 +22,7 @@ Lance deux ou trois sous-agents de recherche en même temps (outil Agent), chacu
 - les questions durables du public ;
 - le positionnement de `ligne.md`.
 
-Chacun reçoit les thèmes, le public et la langue de `ligne.md`, la date du jour et son angle. Il rend, en moins de 400 mots, 3 à 5 candidats. Pour chacun :
+Chacun reçoit les thèmes, le public et la langue de `ligne.md`, la date du jour et son angle. Il rend 3 à 5 candidats, sans le récit de sa recherche. Pour chacun :
 
 - le format ;
 - la preuve de demande : chiffre, source, adresse, date ;

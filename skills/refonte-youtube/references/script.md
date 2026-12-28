@@ -26,7 +26,7 @@ Le script garde le fond de l'ancienne vidéo et change la forme. La barre : une 
 ## 3. Écrire pour l'oreille et pour la voix clonée
 
 - **Une réplique = une ou deux phrases, 25 mots au plus.** Une réplique courte donne une meilleure prise de voix, et l'image change avec elle.
-- Des phrases courtes, au présent, en « tu » ou en « vous » selon l'ancienne vidéo ou la ligne éditoriale (`publish/ligne.md` s'il existe). Un verbe d'action par phrase.
+- Des phrases courtes, au présent, en « tu » ou en « vous » selon l'ancienne vidéo ou la ligne éditoriale (`publish-youtube/ligne.md`, sinon `publish/ligne.md`, s'il existe). Un verbe d'action par phrase.
 - La ponctuation fait les pauses de la voix : une virgule donne une respiration, un point une vraie pause. Ni parenthèses, ni abréviations, ni émojis, ni symbole (`→`, `&`, `/`). Écris « pour cent », « euros », « par exemple ». Écris aussi en toutes lettres un nombre qui se lit mal à voix haute.
 - Les noms propres et les sigles s'écrivent comme ils se prononcent si la voix les déforme. `mots` le révèle, et la forme écrite exacte va dans « Noms et termes ».
 - Le débit visé tourne autour de 150 à 170 mots par minute parlée (`plan` l'affiche). Au-dessus, la voix se presse ; en dessous, la vidéo traîne.

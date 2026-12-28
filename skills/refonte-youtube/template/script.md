@@ -2,7 +2,7 @@
 > Syntaxe complète : « refonte-youtube help script ». Les lignes qui commencent par > sont des notes.
 > Exemple, à remplacer :
 > # Intro
-> [motion accroche] Tu perds *deux heures par jour* sans le savoir.
+> [motion accroche-1] Tu perds *deux heures par jour* sans le savoir.
 > [1:12-1:20 zoom=1.4@0.7,0.3] Regarde ce réglage, caché ici.
 > [=] Une fois activé, tout change.
 > # Le réglage caché

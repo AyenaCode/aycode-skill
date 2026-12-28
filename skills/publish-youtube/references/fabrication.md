@@ -2,7 +2,7 @@
 
 La vidéo se fabrique avec le skill `refonte-youtube`, par étapes, chacune confiée à un sous-agent (outil Agent, type général), qui garde son travail hors de ton contexte. Le sous-agent ne connaît que son brief : remplis-le en entier, avec des chemins absolus. Sans outil de sous-agent, suis toi-même chaque brief, l'un après l'autre.
 
-Un sous-agent écrit à la fois. Les rendus des séquences passent par une file (`refonte-youtube sequence <nom> finir --fond`), sans sous-agent : chacun avance pendant que le sous-agent suivant écrit.
+Un sous-agent écrit à la fois. Les rendus des séquences passent par une file (`refonte-youtube sequence <nom> finir --fond`), sans sous-agent : une séquence se rend pendant que le sous-agent suivant écrit.
 
 Après chaque rapport :
 
@@ -37,7 +37,7 @@ Langue : <langue>. Durée visée : <durée>. Profil de voix : <profil>.
 Fais les étapes 0 à 3 de refonte-youtube (outils, cadrer, lire l'ancienne vidéo ou rassembler les images, écrire le script), puis arrête-toi : la validation, la voix, la musique, les séquences et le rendu viennent ensuite. Mets le profil de voix dans refonte.json (voix.profil) et les couleurs de ligne.md dans style ; si ligne.md donne une autre police que Montserrat, lance « refonte-youtube police "<police>" ».
 Tu travailles seul : tu décides chaque choix et tu le notes dans brief.md. Un fait qui ne se confirme pas à sa source sort de la vidéo.
 
-Rapport, en moins de 250 mots :
+Rapport, avec ces points seulement :
 - le chemin de script.md et la durée estimée par plan ;
 - l'accroche telle qu'elle sera dite ;
 - les chapitres avec leur temps ;
@@ -53,7 +53,7 @@ Le script est validé : coche l'étape 4 de brief.md avec « validé par publish
 Fais l'étape 5 (voix, profil « <profil> », puis mots) et l'étape 6 (musique et bruitages), puis arrête-toi.
 Tu travailles seul : tu décides chaque choix et tu le notes dans brief.md.
 
-Rapport, en moins de 150 mots :
+Rapport, avec ces points seulement :
 - la durée réelle donnée par plan ;
 - les répliques redites et les écarts de mots restants ;
 - les morceaux de musique avec leur licence ;
@@ -73,7 +73,7 @@ Faits autorisés à l'écran : <faits vérifiés concernés, avec leur source>.
 La fiche donne les temps, les mots dits, les mots forts et les objets réutilisables : le brief.md de la vidéo et les pages des autres séquences restent fermés. Je suis la file de rendus : ta séquence est finie dès qu'elle y est.
 Tu travailles seul : tes contrôles et ta revue de planche remplacent les validations.
 
-Rapport, en 80 mots au plus :
+Rapport, avec ces points seulement :
 - la sortie de « finir --fond » ;
 - une ligne par partie sur ce qu'elle montre ;
 - le résultat de pub-video check (avertissements gardés, avec leur raison) ;
@@ -90,7 +90,7 @@ L'étape 9 est remplacée par tes contrôles : coche-la avec « contrôlée par 
 Tu travailles seul : tu décides chaque choix et tu le notes dans brief.md. Un fait qui ne se confirme pas à sa source sort de la vidéo.
 Ne produis aucune miniature, ni image extraite pour en faire une.
 
-Rapport, en moins de 200 mots :
+Rapport, avec ces points seulement :
 - les chemins de la vidéo et du .srt, avec la durée ;
 - les chapitres avec leur temps, tels que build les affiche ;
 - ce que montrent les 30 premières secondes ;

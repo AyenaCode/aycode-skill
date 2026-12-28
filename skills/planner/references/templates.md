@@ -2,7 +2,7 @@
 
 ## Brief: `.local/plans/<slug>.brief.md`
 
-The dev's file. Write all of it in the dev's language, every heading and label translated, in plain words: no code, no jargon the dev did not use first. About 20 lines: one minute to read. Keep only what the dev must know: at most 5 choices, those that change what the code does; every other detail goes in the plan.
+The dev's file. Write all of it in the dev's language, every heading and label translated, in plain words: no code, no jargon the dev did not use first. It reads in one minute. Keep only what the dev must know, and only the choices that change what the code does; every other detail goes in the plan.
 
 ```markdown
 # <Task title>

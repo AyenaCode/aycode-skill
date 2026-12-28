@@ -22,7 +22,7 @@ Done when you can name every file that will change, why, and what existing code 
 
 Apply the quality bar in [`quality.md`](quality.md) to the design now: complexity kept out of the plan costs nothing to remove later.
 
-- **Decisions that belong to the dev** (unclear requirement, product trade-off, breaking change, new dependency): take your recommended option in both files, and add the decision to the open decisions you return, with its options and the reason for your pick.
+- **Decisions that belong to the dev** (unclear requirement, product trade-off, breaking change, new dependency): take your recommended option in both files, and add the decision to the open decisions you hand over, with its options and the reason for your pick.
 - **Smaller choices:** take the sensible default and list it in the brief under the choices made for the dev, where they can change it.
 
 ## 4. Cut the steps
@@ -38,7 +38,3 @@ Apply the quality bar in [`quality.md`](quality.md) to the design now: complexit
 Fill the templates in [`templates.md`](templates.md): the brief in the dev's language, the plan in English. Slug: a short kebab-case name of the task. An existing plan with that slug → stop and report it rather than overwrite.
 
 `.local/` stays out of git: when `git check-ignore -q .local` fails, add `.local/` to `.git/info/exclude`.
-
-## 6. Return
-
-The brief's path, the plan's path, and the open decisions (or "none"), each with its options and your recommendation.

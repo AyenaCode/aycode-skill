@@ -52,5 +52,5 @@ Ils viennent de `pub-video` (`pub-video sfx list` donne la liste) :
 
 - Dans le script, `son=ding` (ou `son=ding+0.6`, en secondes après le début de la réplique) ajoute un bruitage là où l'image montre une action : un clic, un résultat, une validation.
 - Une séquence animée garde ses propres bruitages, et sa musique si elle en avait une. Rends-la sans musique (voir [`motion.md`](motion.md)).
-- Un vrai enregistrement remplace un son synthétique : `pub-video sfx get <type>` le met dans `audio/sfx/<type>.wav`.
+- Un vrai enregistrement remplace un son synthétique : `pub-video sfx get <type> <id Mixkit>` le met dans `audio/sfx/<type>.wav`.
 - **Peu, mais juste** : un bruitage sans action à l'image se retire. Sur dix minutes, une quarantaine de mots forts avec chacun leur `pop`, c'est déjà beaucoup. Si les mots forts sont nombreux, passe `mots_forts` à `swish`, plus doux, ou baisse `volume` à 0,7.
