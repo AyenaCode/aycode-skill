@@ -12,6 +12,8 @@ Ce skill porte la **méthode** : concept, direction artistique, budget de perfor
 
 **Hors de Claude Code**, les variables `${…}` de ce skill peuvent rester telles quelles : le dossier du skill est alors celui qui contient ce SKILL.md.
 
+**`pilote`**, dans ce skill et ses références, désigne la commande `node ${CLAUDE_SKILL_DIR}/pilote/pilote.mjs`, lancée depuis la racine du projet.
+
 ## Règles permanentes
 
 - **Le budget de performance gagne.** Une idée qui ne tient pas le budget de [`references/performance.md`](references/performance.md) est simplifiée ou remplacée, jamais livrée telle quelle. Mesuré, pas estimé.
@@ -54,7 +56,7 @@ Pour chaque section de la carte, dans l'ordre : l'effet prévu, sa version mouve
 **Fini quand** chaque section de la carte est construite, cochée dans `immersif.md`, et passe le contrôle.
 
 ### 6. Contrôle visuel et performance
-Le contrôle complet est dans [`references/controle.md`](references/controle.md) : le parcours avec `pilote` (`node ${CLAUDE_SKILL_DIR}/pilote/pilote.mjs`) sur téléphone simulé puis ordinateur, l'interaction signature filmée, mesurée et interrompue en plein mouvement, l'accessibilité (`pilote accessibilite`, clavier, mouvement réduit), Lighthouse mobile, puis la grille.
+Le contrôle complet est dans [`references/controle.md`](references/controle.md) : le parcours avec `pilote` sur téléphone simulé puis ordinateur, l'interaction signature filmée, mesurée et interrompue en plein mouvement, l'accessibilité (`pilote accessibilite`, clavier, mouvement réduit), Lighthouse mobile, puis la grille.
 **Fini quand** chaque point de la grille de `controle.md` est vert, ou que l'écart restant est noté dans `immersif.md` avec sa raison.
 
 ### 7. Rétention

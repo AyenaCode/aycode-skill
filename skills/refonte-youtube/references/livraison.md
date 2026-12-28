@@ -1,6 +1,6 @@
 # Livrer la refonte
 
-Écris `README.md` dans le projet : ancienne vidéo, profil de voix, musiques et licences, police et licence, séquences animées et leur projet `pub-video`, commandes pour refaire la vidéo. Écris aussi `exports/<nom>_publication.txt`, le titre et la description, en suivant `${CLAUDE_SKILL_DIR}/../../shared/publication.md` ; `build` affiche les chapitres. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
+Écris `README.md` dans le projet : ancienne vidéo, profil de voix, musiques et licences, police et licence, séquences animées et leur projet `pub-video`, commandes pour refaire la vidéo. Écris aussi `exports/<nom>_publication.txt`, le titre et la description, en suivant [`shared/publication.md`](../../../shared/publication.md) ; `build` affiche les chapitres. Puis réponds à l'utilisateur, dans sa langue, sans jargon :
 
 1. Les fichiers livrés, chemins complets : la vidéo, les sous-titres, le fichier de publication. Cite son titre.
 2. Ce qui a changé par rapport à l'ancienne vidéo : durée avant et après, accroche, chapitres, ce qui a été retiré ou mis à jour.

@@ -29,10 +29,10 @@ Lis la sortie de `scan` comme une partition : chaque ligne « monte » ou « bai
 **Caler**
 
 ```
-pub-video music fit audio/music/mixkit-706.mp3 --at 5      # le drop tombera à 5 s de la vidéo
+pub-video music fit audio/music/mixkit-706.mp3 --at 4      # le drop tombera à 4 s de la vidéo
 ```
 
-`--at` est la seconde de la révélation dans le storyboard. La commande affiche le `bpm` et le bloc `music` à coller dans `setup()`, et dit sur quel temps placer la révélation (`b(10)` à 120 BPM). Quand le coup du drop arrive après sa barre de mesure (un silence, puis la basse), elle donne deux temps : la scène commence sur la barre, le logo et `drop_hit` tombent sur le coup (`b(12.5)`). Pour caler un autre moment que le drop détecté : `--drop <seconde du morceau>`.
+`--at` est la seconde de la révélation dans le storyboard. La commande affiche le `bpm` et le bloc `music` à coller dans `setup()`, et dit sur quel temps placer la révélation (`b(8)` à 120 BPM). Quand le coup du drop arrive après sa barre de mesure (un silence, puis la basse), elle donne deux temps : la scène commence sur la barre, le logo et `drop_hit` tombent sur le coup (`b(10.5)`). Pour caler un autre moment que le drop détecté : `--drop <seconde du morceau>`.
 
 Ensuite :
 
@@ -45,9 +45,9 @@ Ensuite :
 ```js
 music: {
 	src: '../audio/music/mixkit-706.mp3',   // chemin depuis videos/
-	start: 17.008,                           // seconde du morceau jouée à t = 0
-	drop: 5,                                 // seconde de la vidéo où tombe le drop : build vérifie qu'il s'entend
-	intro: { until: 5, lowpass: [1500, 12000], lift: 0 },   // avant le drop : son étouffé qui s'ouvre ; lift = dB ajoutés si l'intro est très faible
+	start: 18.008,                           // seconde du morceau jouée à t = 0
+	drop: 4,                                 // seconde de la vidéo où tombe le drop : build vérifie qu'il s'entend
+	intro: { until: 4, lowpass: [1500, 12000], lift: 0 },   // avant le drop : son étouffé qui s'ouvre ; lift = dB ajoutés si l'intro est très faible
 	gain: 1,                                 // volume relatif de la musique
 	fadeIn: 0.08, fadeOut: 1.2               // fondus d'entrée et de fin, en secondes
 }

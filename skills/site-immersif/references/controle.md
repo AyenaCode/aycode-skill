@@ -6,7 +6,7 @@
 
 `pilote` manipule le site comme un visiteur et rend un retour compact. Le navigateur reste ouvert entre deux commandes. Il a besoin de Playwright dans le projet (`npm i -D playwright && npx playwright install chromium`), et d'axe-core pour l'audit d'accessibilité (`npm i -D axe-core`), avec l'accord de l'utilisateur. Les fichiers vont dans `.local/pilote/`, à ajouter au `.gitignore` du projet.
 
-Ci-dessous, `pilote` se lance avec `node ${CLAUDE_SKILL_DIR}/pilote/pilote.mjs`, depuis la racine du projet.
+Ci-dessous, `pilote` est la commande donnée en tête de [`SKILL.md`](../SKILL.md), lancée depuis la racine du projet.
 
 ```bash
 pilote aide                                    # toutes les commandes

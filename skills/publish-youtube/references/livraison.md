@@ -1,6 +1,6 @@
 # Livrer la vidéo
 
-Mets le journal à jour (statut « livrée », chemin de la vidéo) et la section « Livraison » de `publish-youtube/<date>.md`. Écris `exports/<nom>_publication.txt` dans le projet de la vidéo, le titre et la description, en suivant `${CLAUDE_SKILL_DIR}/../../shared/publication.md`, avec les chapitres du rapport d'assemblage et les sources de « Sujet ». Puis réponds à l'utilisateur, dans sa langue, sans jargon :
+Mets le journal à jour (statut « livrée », chemin de la vidéo) et la section « Livraison » de `publish-youtube/<date>.md`. Écris `exports/<nom>_publication.txt` dans le projet de la vidéo, le titre et la description, en suivant [`shared/publication.md`](../../../shared/publication.md), avec les chapitres du rapport d'assemblage et les sources de « Sujet ». Puis réponds à l'utilisateur, dans sa langue, sans jargon :
 
 1. La vidéo, ses sous-titres `.srt` et son fichier de publication, chemins complets.
 2. Le sujet en une ligne, et ce que montrent les 30 premières secondes.

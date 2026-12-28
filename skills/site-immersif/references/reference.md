@@ -13,7 +13,7 @@ pilote analyse <url>              # bureau
 pilote analyse <url> --mobile     # puis le profil mobile : beaucoup de sites changent d'effets sur téléphone
 ```
 
-`pilote` se lance avec `node ${CLAUDE_SKILL_DIR}/pilote/pilote.mjs`. `analyse` charge le site en l'observant dès le départ, le parcourt du haut en bas, puis rend :
+`pilote` est la commande donnée en tête de [`SKILL.md`](../SKILL.md). `analyse` charge le site en l'observant dès le départ, le parcourt du haut en bas, puis rend :
 - **une planche du parcours** : à ouvrir en premier ;
 - **les bibliothèques** chargées et leur version (GSAP et ses plugins, Three.js, Lenis...), celles trouvées dans le code et le cadre (Next.js, Webflow, Framer...) ;
 - **le scroll** : chaque ScrollTrigger avec son déclencheur, sa longueur en écrans, s'il est épinglé, son scrub, et s'il vit dans un défilement horizontal ;

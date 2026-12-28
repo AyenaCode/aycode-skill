@@ -11,11 +11,11 @@ Pour le trouver :
 2. Choisis la métaphore physique la plus forte : la lumière qui se répand, un objet qu'on assemble, un voyage d'un point A à un point B, une matière qui réagit.
 3. Fais-en le fil du scroll : le visiteur **traverse** la métaphore du haut en bas du site. Le scroll est un récit avec un début, une montée, une révélation et une fin.
 
-Propose trois concepts différents à l'utilisateur (un sobre, un audacieux, un inattendu), chacun avec sa phrase, son interaction signature et une référence réelle. Il en choisit un.
+Propose trois concepts différents à l'utilisateur (un sobre, un audacieux, un inattendu), chacun avec sa phrase, son interaction signature et trois références réelles. Il en choisit un.
 
 ## Références
 
-Trois références réelles, avec leur adresse, et pour chacune **ce qu'on lui prend** (un rythme, une transition, une matière, une typographie) : jamais tout un site. Viviers : Awwwards (Site of the Day), The FWA, Codrops (démos et tutoriels), Shadertoy (effets GPU), godly.website, les studios (Active Theory, Lusion, Resn, Immersive Garden, Locomotive).
+Trois références réelles par concept, avec leur adresse, et pour chacune **ce qu'on lui prend** (un rythme, une transition, une matière, une typographie) : jamais tout un site. Viviers : Awwwards (Site of the Day), The FWA, Codrops (démos et tutoriels), Shadertoy (effets GPU), godly.website, les studios (Active Theory, Lusion, Resn, Immersive Garden, Locomotive).
 
 On s'inspire d'un procédé, on ne recopie ni un site, ni ses images, ni ses textes. Pour comprendre précisément comment une référence est faite, suis [`reference.md`](reference.md).
 

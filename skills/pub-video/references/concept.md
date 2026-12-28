@@ -17,10 +17,10 @@ Trame pour 30 s (15 mesures à 120 BPM). Adapte les durées à la musique choisi
 
 | Moment | Mesures | Rôle | Ce qu'on voit |
 |---|---|---|---|
-| Accroche | 0 à 1,5 | arrêter le pouce | la situation du spectateur, en gros, dès la première image |
-| Tension | 1,5 à 2,5 | ce que ça lui coûte | la conséquence, en un mot fort |
-| Révélation | 2,5 à 3,5 | la marque et la promesse, sur le drop | logo, nom, promesse en une ligne |
-| Démonstration | 3,5 à 9,5 | la preuve par l'image | 2 ou 3 temps du vrai produit en action, un bénéfice chacun |
+| Accroche | 0 à 1 | arrêter le pouce | la situation du spectateur, en gros, dès la première image |
+| Tension | 1 à 2 | ce que ça lui coûte | la conséquence, en un mot fort ; un écran du vrai produit déjà visible derrière |
+| Révélation | 2 à 3 | la marque et la promesse, sur le drop | logo, nom, promesse en une ligne |
+| Démonstration | 3 à 9,5 | la preuve par l'image | 2 ou 3 temps du vrai produit en action, un bénéfice chacun |
 | Preuve | 9,5 à 11 | pourquoi y croire | un chiffre vrai, des utilisateurs réels, une garantie |
 | Offre | 11 à 13 | ce que ça coûte | le prix ou l'essai, en gros |
 | Appel à l'action | 13 à 15 | quoi faire maintenant | bouton, adresse, logo |
@@ -67,7 +67,7 @@ Remplis la table de `brief.md`, une ligne par scène. Elle doit suffire à const
 
 | Scène | Mesures | Secondes | À l'image | Texte à l'écran | Mouvement | Son | Voix off |
 |---|---|---|---|---|---|---|---|
-| accroche | 0 à 1,5 | 0 à 3 | fond sombre ; des bulles de message s'empilent | « Tu vends sur WhatsApp ? » | titre qui s'écrase mot par mot ; bulles qui jaillissent sur les croches | `hit` × 2, `pop` montants | Tu vends sur WhatsApp ? |
+| accroche | 0 à 1 | 0 à 2 | fond sombre ; des bulles de message s'empilent | « Tu vends sur WhatsApp ? » | titre qui s'écrase mot par mot ; bulles qui jaillissent sur les croches | `hit` × 2, `pop` montants | Tu vends sur WhatsApp ? |
 
 - Les noms de scène sont courts et sans espace : ils servent dans la page et dans le script de la voix.
 - La colonne Son nomme les sons de `pub-video sfx list`, et les transitions sont celles de `K.transition` (voir [`moteur.md`](moteur.md)).
@@ -88,9 +88,9 @@ Relis le storyboard avec ces questions, et corrige avant d'avancer :
 Reporte le storyboard dans `videos/<vidéo>.html` : une scène vide par ligne, aux bonnes mesures. La page se charge déjà, et la voix off peut se vérifier contre ces durées.
 
 ```js
-const accroche = scene('accroche', bar(0), bar(1.5), (el, s) => {});
-const tension = scene('tension', bar(1.5), bar(2.5), (el, s) => {});
-const marque = scene('marque', bar(2.5), bar(3.5), (el, s) => {});
+const accroche = scene('accroche', bar(0), bar(1), (el, s) => {});
+const tension = scene('tension', bar(1), bar(2), (el, s) => {});
+const marque = scene('marque', bar(2), bar(3), (el, s) => {});
 ```
 
 Le tempo par défaut est 120. Quand la musique sera choisie, `bpm` changera et ces durées suivront : relance alors `pub-video voice check`.
@@ -101,7 +101,7 @@ Le tempo par défaut est 120. Quand la musique sera choisie, `bpm` changera et c
 
 ```
 # Voix off — vendeurs
-accroche | Tu vends sur WhatsApp ? « C'est combien ? », « C'est dispo ? »…
+accroche | Tu vends sur WhatsApp ?
 tension | … et tu perds des ventes.
 marque | Avec Asimé, vends plus, sans effort.
 offre+0.5 | Trente jours offerts, puis deux mille francs par mois.
