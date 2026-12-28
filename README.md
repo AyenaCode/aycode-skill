@@ -69,12 +69,11 @@ Ajoute `-g` pour tous tes projets, ou `--skill pentester` pour un seul skill. Le
 /aycode:build <la tâche>
 ```
 
-1. Le skill te propose de faire le plan avec le modèle le plus puissant de ton outil, en effort `xhigh` (dans Claude Code, Fable, sinon Opus) : meilleur plan, mais plus cher. Si tu refuses, le plan est fait avec le modèle de ta session.
-2. Il explore le projet et écrit deux fichiers dans `.local/plans/` : un résumé court dans ta langue (`<tâche>.brief.md`) et un plan détaillé pour l'agent (`<tâche>.plan.md`).
-3. Tu relis le résumé, tu réponds aux points à décider, tu modifies le résumé si besoin, puis tu donnes ton accord. Rien n'est codé avant.
-4. L'agent enchaîne les étapes sur une branche, un commit par étape, et coche l'avancement dans ton résumé. Il ne pousse rien.
-5. Il simplifie tout le changement, lance toutes les vérifications du projet, puis un vérificateur indépendant, en lecture seule, contrôle le travail.
-6. Le rapport final, dans ta langue, explique ce qui a changé, pourquoi, et comment le tester.
+1. Le skill explore le projet et écrit deux fichiers dans `.local/plans/` : un résumé court dans ta langue (`<tâche>.brief.md`) et un plan détaillé pour l'agent (`<tâche>.plan.md`).
+2. Tu relis le résumé, tu réponds aux points à décider, tu modifies le résumé si besoin, puis tu donnes ton accord. Rien n'est codé avant.
+3. L'agent enchaîne les étapes sur une branche, un commit par étape, et coche l'avancement dans ton résumé. Il ne pousse rien.
+4. Il simplifie tout le changement, lance toutes les vérifications du projet, puis un vérificateur indépendant, en lecture seule, contrôle le travail.
+5. Le rapport final, dans ta langue, explique ce qui a changé, pourquoi, et comment le tester.
 
 `build` ne démarre que quand tu tapes sa commande. `planner` peut aussi se lancer tout seul quand tu demandes un plan dans la discussion. Il s'arrête après le plan, et tu démarres le travail avec `/aycode:build .local/plans/<tâche>.plan.md`. C'est aussi cette commande qui reprend une tâche interrompue.
 

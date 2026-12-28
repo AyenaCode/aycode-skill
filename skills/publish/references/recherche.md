@@ -18,7 +18,7 @@ Sans positionnement dans `ligne.md`, le créneau expertise devient une astuce.
 
 Les plateformes (TikTok, Instagram, YouTube) et Google Trends bloquent souvent la lecture automatique : les chiffres de vues seront partiels. Croise plusieurs signaux.
 
-Lance un sous-agent de recherche par créneau, en même temps (outil Agent, modèle rapide). Chacun reçoit les thèmes, le public, la langue et la durée de `ligne.md`, les sujets du journal des 60 derniers jours, la date du jour et son créneau. Il rend, en moins de 550 mots :
+Lance un sous-agent de recherche par créneau, en même temps (outil Agent). Chacun reçoit les thèmes, le public, la langue et la durée de `ligne.md`, les sujets du journal des 60 derniers jours, la date du jour et son créneau. Il rend, en moins de 550 mots :
 
 - 3 à 5 candidats avec, pour chacun : la preuve de demande (chiffre, source, adresse, date), la source primaire des faits, et ce qu'on montrerait à l'image ;
 - pour son candidat n°1 : 5 à 8 faits relus dans la source primaire elle-même, chacun avec sa citation exacte, son adresse et sa date, et ce qu'il n'a pas pu confirmer.

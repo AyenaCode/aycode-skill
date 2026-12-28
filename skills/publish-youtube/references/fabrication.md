@@ -2,19 +2,7 @@
 
 La vidéo se fabrique avec le skill `refonte-youtube`, par étapes, chacune confiée à un sous-agent (outil Agent, type général), qui garde son travail hors de ton contexte. Le sous-agent ne connaît que son brief : remplis-le en entier, avec des chemins absolus. Sans outil de sous-agent, suis toi-même chaque brief, l'un après l'autre.
 
-Un sous-agent écrit à la fois. Les rendus des séquences passent par une file, sans modèle : chacun avance pendant que le sous-agent suivant écrit.
-
-Chaque brief part avec son modèle (paramètre `model` de l'outil Agent) :
-
-| Travail | Modèle |
-|---|---|
-| Script, revue de l'assemblage | `fable` |
-| Voix et musique, vérification d'un fait | `sonnet` |
-| Séquence animée, correction d'une séquence | `opus` |
-| Autre correction (script, voix, assemblage) | le modèle de l'étape qui a produit le défaut |
-| Rendu, découpe, copie des parties | aucun : la file de rendus (`refonte-youtube sequence <nom> finir --fond`) |
-
-Hors de Claude Code, prends le modèle équivalent de ton outil (le plus puissant pour `fable` et `opus`, un rapide pour `sonnet`), sinon celui de ta session.
+Un sous-agent écrit à la fois. Les rendus des séquences passent par une file (`refonte-youtube sequence <nom> finir --fond`), sans sous-agent : chacun avance pendant que le sous-agent suivant écrit.
 
 Après chaque rapport :
 

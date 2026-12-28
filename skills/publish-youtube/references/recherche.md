@@ -16,7 +16,7 @@ But : un sujet que le public cherche, que la ligne éditoriale couvre, et qui ti
 
 Les plateformes et Google Trends bloquent souvent la lecture automatique : les chiffres seront partiels. Croise plusieurs signaux.
 
-Lance deux ou trois sous-agents de recherche en même temps (outil Agent, modèle rapide), chacun sur un angle :
+Lance deux ou trois sous-agents de recherche en même temps (outil Agent), chacun sur un angle :
 
 - l'actu des thèmes ;
 - les questions durables du public ;

@@ -79,7 +79,7 @@ Puis, selon « Validation » dans `ligne.md` :
 
 ### 4. Fabriquer
 
-Avec les briefs de [`references/fabrication.md`](references/fabrication.md), chacun avec son modèle, un sous-agent à la fois :
+Avec les briefs de [`references/fabrication.md`](references/fabrication.md), un sous-agent à la fois :
 
 1. « Voix et musique » ;
 2. « Séquence animée », une par séquence du script : la suivante part dès que la précédente est dans la file de rendus, après `refonte-youtube sequence statut` ;

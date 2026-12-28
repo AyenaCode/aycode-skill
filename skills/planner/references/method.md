@@ -1,6 +1,6 @@
 # Planning method
 
-How the plan gets made, whoever makes it: the session itself, or the planning subagent it spawned. You write no code; the only files you write are the two plan files.
+How the plan gets made. You write no code; the only files you write are the two plan files.
 
 ## 1. Learn the project
 
@@ -14,7 +14,7 @@ Done when you can write the plan's Checks section and name both branches. A proj
 
 Read every file the task touches, with its callers and its tests. Search the codebase for code that already does part of the job (helper, component, hook, type, pattern) so the plan reuses it.
 
-For each library or API involved, the truth is the official docs for the version the project installs (lockfile or manifest). When you can, delegate the reading to a subagent on a smaller model that returns only the conclusions the plan needs.
+For each library or API involved, the truth is the official docs for the version the project installs (lockfile or manifest). When you can, delegate the reading to a subagent that returns only the conclusions the plan needs.
 
 Done when you can name every file that will change, why, and what existing code you reuse.
 
