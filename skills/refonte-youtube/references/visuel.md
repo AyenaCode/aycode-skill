@@ -1,8 +1,8 @@
 # Choisir et contrôler les images
 
-Le spectateur ne sait pas que les images viennent d'une ancienne vidéo. Chacune doit montrer ce que dit la voix au même moment, et l'écran doit changer assez souvent pour garder l'œil.
+Chaque image montre ce que dit la voix au même moment, et l'écran change assez souvent pour garder l'œil. En refonte, le spectateur ne sait pas que les images viennent d'une ancienne vidéo.
 
-## 1. Lire l'ancienne vidéo
+## 1. Lire l'ancienne vidéo (refonte seulement)
 
 - `source.md` donne ce qui est dit, avec ses temps, et les changements de plan (`✂ plan`).
 - Chaque planche (`work/planches/planche-NN.png`) montre une image toutes les quelques secondes. Ouvre-les toutes avec l'outil de lecture d'image avant d'écrire.
@@ -26,7 +26,7 @@ Le spectateur ne sait pas que les images viennent d'une ancienne vidéo. Chacune
 ## 3. Règles
 
 - **Un visage qui parle ne se montre pas sous la nouvelle voix.** Les lèvres ne suivraient pas. Un passage face caméra ne sert que pour une réaction d'une seconde et demie au plus, ou sous un carton. Partout ailleurs, prends l'écran, une séquence animée, une image ou un carton. Si l'ancienne vidéo n'est presque que du face caméra, dis-le à l'utilisateur au cadrage : la refonte aura alors surtout des séquences animées, des cartons et des images.
-- **L'image change toutes les 3 à 8 secondes** : nouveau passage, zoom, carton, séquence. Un même plan qui dure plus de 10 s se coupe en deux passages ou reçoit un zoom.
+- **L'image change toutes les 3 à 8 secondes**, par un nouveau plan et non par des objets ajoutés dans le même ([`shared/attention.md`](../../../shared/attention.md)) : nouveau passage, zoom, carton, séquence. Un même plan qui dure plus de 10 s se coupe en deux passages ou reçoit un zoom.
 - **Une image ne se répète pas** (`plan` le signale), sauf un rappel voulu, noté dans `brief.md`.
 - **Pas d'image figée** : `plan` signale une image tenue plus de 1,5 s. Allonge le passage, ajoutes-en un, ou passe en `entier`. Au-delà de 0,6 s, l'image tenue reçoit d'elle-même un zoom lent.
 - **Pas d'accéléré illisible** : au-delà de ×2,5, vérifie sur la planche qu'on suit encore l'action.
@@ -44,7 +44,7 @@ refonte-youtube planche --apercu --de 0:30 --a 2:30 --pas 2   # puis le reste, p
 
 Ouvre chaque planche et fais deux passes, en notant chaque défaut dans « Contrôles » de `brief.md` :
 
-1. **Images.** Chaque plan montre-t-il ce que dit la réplique (compare avec `plan`) ? Y a-t-il un visage qui parle, une image figée, une coupe qui tombe au milieu d'un geste, une donnée personnelle, un bord noir inattendu ?
+1. **Images.** D'abord la relecture de spectateur d'`attention.md` (section 6) : où va l'œil, que peut-on enlever ? Puis : chaque plan montre-t-il ce que dit la réplique (compare avec `plan`) ? Y a-t-il un visage qui parle, une image figée, une coupe qui tombe au milieu d'un geste, une donnée personnelle, un bord noir inattendu ?
 2. **Textes.** Les mots forts se lisent-ils (taille, contraste) sans cacher ce qui compte à l'écran ? Sont-ils bien écrits ? Les cartes de chapitre et les cartons sont-ils lisibles et sans faute ?
 
 Corrige `script.md` ou `refonte.json`, relance `apercu` (seuls les plans modifiés sont rendus), regarde de nouveau.

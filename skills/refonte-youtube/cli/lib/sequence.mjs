@@ -6,8 +6,8 @@
 // times, a 1080×1920 page, parts in motion/<nom>-9x16-<n>.mp4, and nothing written into refonte.json or brief.md.
 import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
-import { join, relative, resolve } from 'node:path';
+import { copyFile, mkdir } from 'node:fs/promises';
+import { basename, join, relative, resolve } from 'node:path';
 import { projetMotion } from '../../../../shared/atelier.mjs';
 import { siblingCli } from '../../../../shared/proc.mjs';
 import { SR, decode, rmsDb } from '../../../../shared/dsp.mjs';
@@ -163,7 +163,10 @@ export function ficheText(fiche, assets) {
 function motionProject(root, cfg, asked, { save = true } = {}) {
 	if (asked && asked !== true) {
 		const dir = resolve(String(asked));
-		if (!existsSync(join(dir, 'videos')) || !existsSync(join(dir, 'theme.css'))) throw new Error(`${dir} n'est pas un projet pub-video (il lui faut videos/ et theme.css).`);
+		// A folder not there yet, empty, or holding only what « fiche » wrote becomes the project: « pub-video new . --fiche »
+		// fills it. Any other folder is someone else's.
+		const there = existsSync(dir) ? readdirSync(dir).filter((f) => !['fiches', 'assets'].includes(f)) : [];
+		if (there.length && (!existsSync(join(dir, 'videos')) || !existsSync(join(dir, 'theme.css')))) throw new Error(`${dir} n'est pas un projet pub-video (il lui faut videos/ et theme.css). Donne ce projet, ou un dossier vide ou nouveau.`);
 		const rel = relative(root, dir);
 		if (save && cfg.motion?.projet !== rel) {
 			cfg.motion = { ...cfg.motion, projet: rel };
@@ -438,6 +441,14 @@ export default async function (_cmd, a) {
 		const { fiche: own } = await currentFiche(root, cfg, base ?? nom);
 		const fiche = base ? ficheVerticale(own) : own;
 		await mkdir(join(motion, 'fiches'), { recursive: true });
+		// The video's font goes with the fiche: the skeleton declares it in theme.css.
+		const police = cfg.style.fichier_police && resolve(root, cfg.style.fichier_police);
+		if (police && existsSync(police)) {
+			const file = join('assets', 'fonts', basename(police));
+			await mkdir(join(motion, 'assets', 'fonts'), { recursive: true });
+			if (!existsSync(join(motion, file))) await copyFile(police, join(motion, file));
+			fiche.style.fichier_police = file;
+		}
 		writeJson(join(motion, 'fiches', `${nom}.json`), fiche);
 		const band = base ? `\nVersion 9:16 : laisse libre de tout texte la bande des sous-titres, y ${BANDE_SOUS_TITRES.haut}–${BANDE_SOUS_TITRES.bas}.` : '';
 		console.log(`Fiche ${nom} → ${relative(process.cwd(), join(motion, 'fiches', `${nom}.json`))}\n${ficheText(fiche, assetIndex(motion))}${band}`);

@@ -8,6 +8,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { master } from '../../../../shared/audio.mjs';
+import { decode } from '../../../../shared/dsp.mjs';
 import { FX, GAIN } from '../../../../shared/sfx.mjs';
 import { ffmpeg, loudness, probe, SR, writeMonoWav } from './util.mjs';
 
@@ -143,6 +144,31 @@ export function duckCurve(tl, cfg, out) {
 	return out;
 }
 
+// Where a sound effect comes too close to the voice it plays under: windows of 0.3 s, spoken ones only, where the effects
+// are less than NEAR_DB under the voice. The voice level of a window is its loudest within 0.6 s, so a sound between two
+// syllables is judged against the sentence. Returns [{ t, gap }], one per moment, `gap` its smallest distance in dB.
+export const NEAR_DB = 8;
+export function tooNear(voice, sfx, rate, spoken) {
+	const n = Math.round(0.1 * rate);
+	const level = (x) => Array.from({ length: Math.floor(x.length / n) - 2 }, (_, i) => {
+		let s = 0;
+		for (let k = i * n; k < (i + 3) * n; k++) s += x[k] * x[k];
+		return 10 * Math.log10(s / (3 * n) + 1e-12);
+	});
+	const [v, e] = [level(voice), level(sfx)];
+	const out = [];
+	for (let i = 0; i < Math.min(v.length, e.length); i++) {
+		const t = i * 0.1 + 0.15;
+		if (!spoken.some(([a, z]) => t >= a && t < z)) continue;
+		const gap = Math.max(...v.slice(Math.max(0, i - 3), i + 4)) - e[i];
+		if (gap >= NEAR_DB) continue;
+		const last = out.at(-1);
+		if (last && t - last.z < 0.5) Object.assign(last, { z: t, gap: Math.min(last.gap, gap) });
+		else out.push({ t, z: t, gap });
+	}
+	return out.map(({ t, gap }) => ({ t, gap }));
+}
+
 // Voice, music and effects → the master (.m4a at the target loudness). Returns the levels for the report.
 export async function mixAll(root, tl, cfg, work) {
 	await mkdir(work, { recursive: true });
@@ -170,9 +196,12 @@ export async function mixAll(root, tl, cfg, work) {
 		bus.push('[s]');
 	}
 	parts.push(bus.length > 1 ? `${bus.join('')}amix=inputs=${bus.length}:normalize=0:duration=first:dropout_transition=0[out]` : '[v]anull[out]');
+	const RATE = 8000;
+	const [vx, sx] = sfx ? await Promise.all([voice, sfx.file].map((f) => decode(f, { sr: RATE, mono: true }))) : [];
+	const near = sfx ? tooNear(vx.L, sx.L, RATE, tl.items.filter((it) => it.voice).map((it) => [it.voice.at, it.voice.at + it.voice.dur])) : [];
 	const mix = join(work, 'mix.wav');
 	await ffmpeg([...inputs, '-filter_complex', parts.join(';'), '-map', '[out]', '-c:a', 'pcm_f32le', mix]);
 	const out = join(work, 'son.m4a');
 	const m = await master(mix, out, { target: cfg.mixage.lufs ?? -14, ceiling: -1.5 });
-	return { file: out, voice: vLv.lufs, under, baisse: music ? cfg.mixage.baisse ?? 10 : null, musicStops: music?.stops ?? null, sfx: sfx?.count ?? 0, master: m.after };
+	return { file: out, voice: vLv.lufs, under, baisse: music ? cfg.mixage.baisse ?? 10 : null, musicStops: music?.stops ?? null, sfx: sfx?.count ?? 0, near, master: m.after };
 }

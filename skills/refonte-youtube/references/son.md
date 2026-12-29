@@ -44,13 +44,14 @@ Ils viennent de `pub-video` (`pub-video sfx list` donne la liste) :
 
 | Réglage (`bruitages` dans `refonte.json`) | Défaut | Quand |
 |---|---|---|
-| `mots_forts` | `pop` | à l'arrivée de chaque mot fort ; `null` pour aucun |
+| `mots_forts` | `swish` | à l'arrivée de chaque mot fort ; `null` pour aucun |
 | `chapitres` | `whoosh` | à chaque carte de chapitre |
 | `cartons` | `hit` | à chaque carton |
-| `sequences` | 0,45 | gain du son propre des séquences animées (pub-video le rend seul à −14 LUFS, trop fort sous la voix) |
-| `volume` | 1 | tous les bruitages ensemble |
+| `sequences` | 0,34 | gain du son propre des séquences animées (pub-video le rend seul à −14 LUFS, trop fort sous la voix) |
+| `volume` | 0,6 | tous les bruitages ensemble |
 
 - Dans le script, `son=ding` (ou `son=ding+0.6`, en secondes après le début de la réplique) ajoute un bruitage là où l'image montre une action : un clic, un résultat, une validation.
 - Une séquence animée garde ses propres bruitages, et sa musique si elle en avait une. Rends-la sans musique (voir [`motion.md`](motion.md)).
 - Un vrai enregistrement remplace un son synthétique : `pub-video sfx get <type> <id Mixkit>` le met dans `audio/sfx/<type>.wav`.
-- **Peu, mais juste** : un bruitage sans action à l'image se retire. Sur dix minutes, une quarantaine de mots forts avec chacun leur `pop`, c'est déjà beaucoup. Si les mots forts sont nombreux, passe `mots_forts` à `swish`, plus doux, ou baisse `volume` à 0,7.
+- **La voix reste devant** : `apercu` et `build` comparent les bruitages à la voix sur toute la vidéo et donnent les moments où l'écart passe sous 8 dB. Baisse le `v` du bruitage dans sa séquence, `mots_forts` ou `sequences`, jusqu'à ce que la liste soit vide ou que chaque moment restant ait sa raison.
+- **Peu, mais juste** : un bruitage sans action à l'image se retire. Si les mots forts sont nombreux, passe `mots_forts` à `null`.

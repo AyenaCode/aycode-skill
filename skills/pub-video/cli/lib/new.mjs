@@ -86,6 +86,13 @@ export default async function (_cmd, a) {
 		const css = await readFile(join(root, 'theme.css'), 'utf8');
 		if (paletteDuTheme(css) !== pal) await writeFile(join(root, 'theme.css'), themeDe(css, pal));
 	}
+	// And its font, copied by « refonte-youtube sequence <nom> fiche », as long as the theme names none.
+	const { police, fichier_police: fonte } = fiche?.style ?? {};
+	if (police && fonte && existsSync(join(root, fonte))) {
+		const css = await readFile(join(root, 'theme.css'), 'utf8');
+		const own = css.replace(/(--font-(?:display|text):\s*)system-ui;/g, (_, k) => `${k}'${police}';`);
+		if (own !== css) await writeFile(join(root, 'theme.css'), `@font-face { font-family: '${police}'; src: url('${fonte}'); font-weight: 100 900; }\n${own}`);
+	}
 	if (!existsSync(join(root, '.gitignore'))) await writeFile(join(root, '.gitignore'), 'render/\n');
 	const file = join(root, 'videos', `${video}.html`);
 	if (existsSync(file)) console.log(`  videos/${video}.html existe déjà : laissée telle quelle.`);

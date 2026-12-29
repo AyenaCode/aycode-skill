@@ -8,6 +8,7 @@ But : décider ce que la pub dit et montre, seconde par seconde, avant d'animer 
 
 - **Une promesse, une seule.** La pub entière sert une phrase que le spectateur peut répéter. Les autres qualités du produit restent pour une autre pub.
 - **Le spectateur d'abord.** L'accroche parle de sa situation (« Tu vends sur WhatsApp ? »), pas du produit.
+- **Une scène vécue plutôt qu'un argumentaire** ([`shared/attention.md`](../../../shared/attention.md), section 1) : quelqu'un veut quelque chose, ça coince, le produit débloque.
 - **Trois accroches, puis une.** Écris-en trois de natures différentes (une question, une scène vécue, un chiffre ou un contraste) et garde celle qui est la plus concrète et la plus visuelle.
 - **Un fil visuel.** Une forme, un geste ou un objet qui revient d'un bout à l'autre : la bulle de message, le téléphone, un cercle de la couleur de marque. Il fait d'une suite de scènes un seul film.
 

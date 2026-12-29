@@ -8,7 +8,7 @@ Lue par le skill publish-youtube à chaque journée. Modifie-la quand tu veux : 
 - Public : (qui, quel niveau, quels pays)
 - Positionnement : (ce que les vidéos doivent faire penser de toi ; vide si aucun)
 - Langue des vidéos : fr
-- Ton : tutoiement, direct et pédagogue
+- Ton : tutoiement, un ami drôle qui raconte ce qui t'arrive
 - Phrase de fin : (la même à chaque vidéo, par exemple l'abonnement ou la vidéo suivante ; vide si aucune)
 
 ## Règles
@@ -20,7 +20,7 @@ Lue par le skill publish-youtube à chaque journée. Modifie-la quand tu veux : 
 
 - Vidéos par jour : 1
 - Durée : 8 à 10 min
-- Validation : script (la journée s'arrête sur le script à relire ; « aucune » pour tout enchaîner)
+- Validation : script (la journée s'arrête sur le script à relire, puis sur l'extrait de 30 secondes ; « aucune » pour tout enchaîner)
 
 ## Voix
 

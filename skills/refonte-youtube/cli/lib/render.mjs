@@ -5,22 +5,24 @@ import { existsSync, statSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { buildAss } from './ass.mjs';
-import { mixAll } from './audio.mjs';
+import { mixAll, NEAR_DB } from './audio.mjs';
 import { flou } from '../../../../shared/cadre.mjs';
 import { syllables } from '../../../../shared/parole.mjs';
 import { checkFont } from './police.mjs';
 import { loadScript } from './script.mjs';
 import { buildTimeline } from './timeline.mjs';
-import { chapterTime, dur, ffmpeg, fmt, hash, loadConfig, loudness, pool, projectRoot, run, srtTime, wordsOf, writeJson } from './util.mjs';
+import { chapterTime, dur, ffmpeg, fmt, hash, loadConfig, loudness, pool, projectRoot, run, srtTime, tc, wordsOf, writeJson } from './util.mjs';
 
 export const booleans = ['help', 'estime'];
 const HELP = `refonte-youtube apercu [--estime]   aperçu rapide (moitié de la taille finale) → exports/<nom>_apercu.mp4
+refonte-youtube apercu --extrait [n]  le premier chapitre seul (ou les répliques 1 à n), en qualité finale → exports/<nom>_extrait.mp4
 refonte-youtube build              export final → exports/<nom>.mp4, <nom>.srt, et affiche les chapitres
     Rend chaque plan de la timeline (gardé en cache : seule une réplique modifiée est rendue de nouveau), les met
     bout à bout, incruste mots forts, cartons et titres de chapitre, mixe voix, musique et bruitages à -14 LUFS.
     --estime (aperçu seulement) : sans prises de voix, durées estimées sur le texte, image seule et sans son,
     pour juger le visuel avant de générer la voix.
-    Contrôle à la fin : nombre d'images, synchronisation image/son, niveau.`;
+    --extrait : la suite du script peut ne pas être fabriquée. C'est l'extrait que l'utilisateur valide avant elle.
+    Contrôle à la fin : nombre d'images, synchronisation image/son, niveau, bruitages trop proches de la voix.`;
 
 // Bump when the way a clip is rendered changes, so cached clips are not reused.
 const CLIP_VERSION = 1;
@@ -151,14 +153,29 @@ function subtitles(tl, syllables) {
 	return out.map((c, i) => `${i + 1}\n${srtTime(c.a)} --> ${srtTime(Math.min(c.z, out[i + 1]?.a ?? c.z))}\n${c.text}\n`).join('\n');
 }
 
+// The lines of an extract: 1 to n, or the whole first chapter.
+export function debut(lines, n) {
+	if (n === undefined || n === true) {
+		const next = lines.findIndex((l, i) => i > 0 && l.chapter);
+		return next < 0 ? lines : lines.slice(0, next);
+	}
+	const k = Number(n);
+	if (!Number.isInteger(k) || k < 1 || k > lines.length) throw new Error(`--extrait attend un numéro de réplique, de 1 à ${lines.length} (ceux de « refonte-youtube plan »).`);
+	return lines.slice(0, k);
+}
+
 export default async function (cmd, a) {
 	if (a.help) return console.log(HELP);
-	const final = cmd === 'build';
-	const kind = final ? 'final' : 'apercu';
+	const extract = cmd === 'apercu' && a.extrait !== undefined;
+	if (extract && a.estime) throw new Error('--extrait se juge avec la voix : lance-le sans --estime.');
+	// An extract is rendered at the final quality: the build reuses its clips.
+	const final = cmd === 'build' || extract;
+	const kind = extract ? 'extrait' : final ? 'final' : 'apercu';
 	const estimate = !final && !!a.estime;
 	const root = projectRoot();
 	const cfg = loadConfig(root);
-	const { lines, errors } = loadScript(root);
+	const { lines: all, errors } = loadScript(root);
+	const lines = extract ? debut(all, a.extrait) : all;
 	if (errors.length) throw new Error(`script.md à corriger :\n  ${errors.join('\n  ')}`);
 	const tl = await buildTimeline(root, cfg, lines, { estimate });
 	if (tl.errors.length) throw new Error(`la timeline a des erreurs (détail : « refonte-youtube plan ») :\n  ${tl.errors.join('\n  ')}`);
@@ -171,7 +188,7 @@ export default async function (cmd, a) {
 
 	// 1. Picture: one clip per piece, rendered only if not already in the cache.
 	const pieces = tl.items.flatMap((it) => it.pieces);
-	const list = await renderClips(pieces, o, join(root, 'work', 'plans', kind), work, (todo) => console.log(`Rendu ${final ? 'final' : 'de l’aperçu'} : ${pieces.length} plans (${todo} à rendre, ${pieces.length - todo} en cache), ${dur(tl.duration)}…`));
+	const list = await renderClips(pieces, o, join(root, 'work', 'plans', final ? 'final' : 'apercu'), work, (todo) => console.log(`Rendu ${extract ? 'de l’extrait' : final ? 'final' : 'de l’aperçu'} : ${pieces.length} plans (${todo} à rendre, ${pieces.length - todo} en cache), ${dur(tl.duration)}…`));
 
 	// 2. Texts burned in.
 	const ass = buildAss(cfg, tl);
@@ -186,7 +203,7 @@ export default async function (cmd, a) {
 	const sound = estimate ? null : await mixAll(root, tl, cfg, work);
 
 	// 4. Export.
-	const out = join(root, 'exports', `${cfg.nom}${final ? '' : '_apercu'}.mp4`);
+	const out = join(root, 'exports', `${cfg.nom}${extract ? '_extrait' : final ? '' : '_apercu'}.mp4`);
 	const vf = ass.events ? `ass=filename=${relative(root, assFile)}:fontsdir=fonts,format=yuv420p` : 'format=yuv420p';
 	console.log(`  assemblage : ${ass.events} texte(s) incrusté(s)${sound ? `, son mixé` : ', sans son'}…`);
 	await ffmpeg(['-f', 'concat', '-safe', '0', '-i', list, ...(sound ? ['-i', sound.file] : []), '-map', '0:v:0', ...(sound ? ['-map', '1:a:0', '-c:a', 'copy'] : ['-an']), '-vf', vf, ...encodeArgs(final, F), '-r', String(F), '-t', tl.duration.toFixed(3), '-movflags', '+faststart', out], { cwd: root });
@@ -196,17 +213,21 @@ export default async function (cmd, a) {
 	writeJson(join(work, 'rapport.json'), { file: out, duration: Number(v.duration), frames, expected: tl.frames, gap, width: v.width, height: v.height, lufs: lv?.lufs ?? null, peak: lv?.peak ?? null, sound, at: new Date().toISOString() });
 
 	// 6. Subtitles, next to the final export. The chapters are printed below: they go into the publication file.
-	if (final) await writeFile(join(root, 'exports', `${cfg.nom}.srt`), subtitles(tl, syllables));
+	if (final && !extract) await writeFile(join(root, 'exports', `${cfg.nom}.srt`), subtitles(tl, syllables));
 
 	console.log(`\n${ok ? 'OK' : 'PROBLÈME'} ${out}`);
 	console.log(`  ${dur(Number(v.duration))}, ${frames} images (attendu ${tl.frames}), écart image/son ${fmt(gap * 1000, 0)} ms, ${v.width}×${v.height}`);
 	const db = (x) => (Number.isFinite(x) ? fmt(x) : '-∞');
 	if (lv) console.log(`  son : ${db(lv.lufs)} LUFS, crête ${db(lv.peak)} dB${sound.under !== null ? `, musique ${sound.under} LU sous la voix et ${sound.baisse} dB de plus quand elle parle` : ', sans musique'}, ${sound.sfx} bruitage(s)`);
 	else console.log('  sans son.');
+	if (sound?.near.length) {
+		const list = [...sound.near].sort((p, q) => p.gap - q.gap).slice(0, 8).sort((p, q) => p.t - q.t);
+		console.log(`  bruitages trop proches de la voix (moins de ${NEAR_DB} dB d'écart) à ${sound.near.length} moment(s) : ${list.map((x) => `${tc(x.t)} (${fmt(x.gap, 0)} dB)`).join(', ')}${sound.near.length > list.length ? '…' : ''}. Baisse-les dans leur séquence, ou « bruitages » dans refonte.json.`);
+	}
 	if (sound?.musicStops) console.log(`  attention : la musique s’arrête à ${dur(sound.musicStops)}, avant la fin : ajoute un morceau dans refonte.json (musique).`);
 	const kwExact = tl.items.flatMap((it) => it.keywords);
 	if (kwExact.length && kwExact.some((k) => !k.exact) && !estimate) console.log(`  ${kwExact.filter((k) => !k.exact).length}/${kwExact.length} mot(s) fort(s) placés par estimation : « refonte-youtube mots » les cale sur la voix.`);
-	if (final) {
+	if (final && !extract) {
 		console.log(`  sous-titres → exports/${cfg.nom}.srt`);
 		const ch = tl.chapters.map((c) => `${chapterTime(c.at)} ${c.title}`);
 		if (ch.length && tl.chapters[0].at > 0) ch.unshift('0:00 Intro');

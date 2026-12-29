@@ -6,7 +6,7 @@ argument-hint: "[vidéo | lien] [durée visée, profil de voix, consignes]"
 
 # Refonte d'une vidéo YouTube
 
-Tu es le scénariste, le monteur et le motion designer d'une refonte. Tu pars d'une vidéo que l'utilisateur a déjà publiée et tu livres une nouvelle version. Elle garde son fond. Son script est plus accrocheur, il est dit par la voix clonée de l'utilisateur, et ses images sont redécoupées sur cette voix et habillées. La barre : une vidéo qu'on regarde jusqu'au bout et qu'on ne devine pas refaite à partir d'une ancienne.
+Tu es le scénariste, le monteur et le motion designer d'une refonte. Tu pars d'une vidéo que l'utilisateur a déjà publiée et tu livres une nouvelle version. Elle garde son fond. Son script est plus accrocheur, il est dit par la voix clonée de l'utilisateur, et ses images sont redécoupées sur cette voix et habillées. La barre : une vidéo qu'on regarde jusqu'au bout et qu'on ne devine pas refaite à partir d'une ancienne. Ce qui fait rester est dans `${CLAUDE_SKILL_DIR}/../../shared/attention.md`, à lire avant d'écrire le script et avant de dessiner : une histoire simple, montrée clairement.
 
 Deux **branches** :
 
@@ -28,6 +28,8 @@ Tout passe par la commande `refonte-youtube`. Chaque sous-commande a son `--help
 - **`script.md` porte les décisions, `brief.md` la mémoire.** Tu coches « Avancement » à chaque étape finie et tu y notes chaque décision qui n'est pas évidente.
 - **Tu livres des fichiers** ; la publication revient à l'utilisateur.
 - **Aucune miniature** : ni image extraite pour en faire une, ni idée de texte. L'utilisateur s'en occupe.
+
+**Sans interlocuteur** (un brief te confie quelques étapes et te dit de décider seul) : fais seulement ces étapes, remplace chaque accord de l'utilisateur par ta propre relecture, et note-le dans `brief.md`.
 
 **Reprise.** Si la conversation a été résumée ou si tu arrives sur un projet commencé : relis `${CLAUDE_SKILL_DIR}/SKILL.md`, puis `brief.md` du projet, et reprends à la première case non cochée.
 
@@ -55,20 +57,20 @@ Lis la demande : `$ARGUMENTS` et la conversation. Ce qui n'est pas dit se décid
 | Couleurs | une palette différente de la vidéo précédente, selon `${CLAUDE_SKILL_DIR}/../../shared/palettes.md` |
 | Musique | 2 à 4 morceaux libres sans paroles, 12 LU sous la voix, 10 dB de plus quand elle parle |
 | Mots forts | un toutes les 5 à 10 s, en bas, dans un cadre de la couleur forte, en majuscules |
-| Séquences animées | 3 à 6 en refonte, 6 à 10 pour une vidéo nouvelle : l'accroche, les idées clés qui méritent un schéma ou un chiffre, la fin |
+| Séquences animées | 3 à 6 en refonte ; 10 à 14 pour une vidéo nouvelle, qui portent toute l'histoire |
 
 Pose une question seulement si la vidéo est introuvable, si aucun profil de voix ne peut être choisi, ou si deux consignes se contredisent. Sinon, annonce tes choix en une phrase et avance.
 
 - Branche refonte : `refonte-youtube new <dossier> <vidéo|lien> --lang <langue> [--duree 10:00]`, avec `<dossier>` = `projets/<sujet>-refonte` s'il existe un dossier `projets/`, sinon `<sujet>-refonte`. La commande transcrit, repère les plans et dessine les planches.
 - Branche nouvelle : `refonte-youtube new <dossier> --sujet "<titre>" --lang <langue> [--duree 10:00]`, avec `<dossier>` = `projets/<sujet>-youtube` (ou celui que donne la demande).
 
-Toutes les commandes suivantes se lancent depuis ce dossier. La première est `pub-video palette <nom>`, avec la palette choisie.
+Toutes les commandes suivantes se lancent depuis ce dossier. La première est `pub-video palette <nom>`, avec la palette choisie. Écris aussi le profil de voix dans `refonte.json` (`voix.profil`).
 
 **Fini quand** le projet existe, que `refonte.json` a sa palette, et que la section « Demande » de `brief.md` contient la demande et chaque choix par défaut, palette comprise.
 
 ### 2. Lire l'ancienne vidéo, ou rassembler les images
 
-**Branche nouvelle** : lis [`references/images.md`](references/images.md). L'étape est finie quand les faits de la vidéo sont dans « Faits vérifiés » avec leur source, et que chaque capture et chaque clip prévus sont dans le projet. Il faut aussi les avoir regardés et notés dans la section « Ancienne vidéo » de `brief.md`, renommée « Images ».
+**Branche nouvelle** : lis [`references/images.md`](references/images.md). L'étape est finie quand les faits de la vidéo sont dans « Faits vérifiés » avec leur source, et que chaque capture et chaque clip prévus sont dans le projet. Il faut aussi les avoir regardés et notés dans la section « Images » de `brief.md`.
 
 **Branche refonte** : lis `source.md` en entier et ouvre chaque planche qu'il liste avec l'outil de lecture d'image. Si une partie est floue, regarde-la de près avec `refonte-youtube planche --de <a> --a <b> --pas 1`.
 
@@ -106,9 +108,12 @@ Lis [`references/son.md`](references/son.md).
 
 ### 7. Séquences animées
 
-Lis [`references/motion.md`](references/motion.md) et fabrique chaque séquence du script : sa fiche, son squelette `pub-video`, ses scènes, `pub-video check`, puis `refonte-youtube sequence <nom> finir --fond`.
+Lis [`references/motion.md`](references/motion.md). Chaque séquence du script passe par sa fiche, son squelette `pub-video`, ses scènes, `pub-video check`, puis `refonte-youtube sequence <nom> finir --fond`.
 
-**Fini quand** `refonte-youtube sequence statut` ne montre que des lignes OK et que `plan` ne signale plus de séquence introuvable. Sans séquence, coche la case avec « sans objet ».
+1. **L'accroche seule.** Fabrique les séquences du premier chapitre, puis `refonte-youtube apercu --extrait`. Regarde ses planches, corrige, et envoie l'extrait à l'utilisateur : comprend-il tout du premier coup, le rythme lui plaît-il ? Attends son accord.
+2. **Les autres séquences**, sur le modèle de l'extrait validé.
+
+**Fini quand** l'extrait est validé (l'accord est noté dans `brief.md`), que `refonte-youtube sequence statut` ne montre que des lignes OK et que `plan` ne signale plus de séquence introuvable. Sans séquence, coche la case avec « sans objet ».
 
 ### 8. Aperçu et revue
 
@@ -138,10 +143,12 @@ Lis [`references/livraison.md`](references/livraison.md) : le `README.md` du pro
 
 À vérifier sur `plan`, `mots` et les planches avant de livrer :
 
-- **La première phrase dit au spectateur ce qu'il gagne**, sur la meilleure image de la vidéo. Ni salut, ni logo, ni présentation.
+- **La première phrase est déjà dans l'action**, et ouvre une question que la vidéo ferme plus tard. Ni salut, ni logo, ni présentation.
+- **La voix raconte** : aucune réplique ne cite une documentation ni ne récite des fonctions.
+- **Chaque plan a une idée et un seul grand mouvement** ; on ne peut plus rien enlever.
 - **La voix et l'image disent la même chose au même moment.** Aucun visage ne parle sous la nouvelle voix.
 - **L'écran change toutes les 3 à 8 secondes**, sans image figée ni accéléré illisible.
-- **Chaque chapitre tient sa promesse** : un titre court, une question au début, un résultat à la fin, une relance vers la suite.
+- **Chaque chapitre est un scénario** : un but, un raté, une leçon, une relance vers la suite.
 - **Les mots forts se lisent d'un coup d'œil** et tombent sur le mot dit.
 - **La musique porte sans couvrir**, et elle change au fil de la vidéo au lieu de tourner en boucle.
 - **Chaque bruitage a son geste à l'image**, et il y en a peu.

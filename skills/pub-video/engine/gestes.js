@@ -87,6 +87,77 @@ export function animateur(s, decal = 0) {
 	return { va, pose0, vaut, oscille, tasse, secoue, jaillit, part, ecrase, bat, balance, vole, trace };
 }
 
+// ---- One continuous take ----------------------------------------------------------------------------------------
+// Positions worked out from the time alone: any frame can be drawn first, and every move leaves and lands softly.
+const borne = (u) => Math.max(0, Math.min(1, u));
+const eases = new Map();
+// Progress 0 → 1 of a move that starts at `a` and lasts `d`, seen at t.
+export const douceur = (t, a, d, ease = 'glide') => {
+	if (!eases.has(ease)) eases.set(ease, gsap.parseEase(ease));
+	return eases.get(ease)(borne((t - a) / d));
+};
+
+// Shots on one strip: the strip slides from one to the next, so two shots never cut nor cross-fade. `s` is the scene's
+// timeline. plan() adds a layer to draw in; glisse(avant, apres, at) slides from one to the other (absolute seconds).
+// A shot off the frame is not displayed. `haut`: height of the strip, to keep a floor or a keyword band still under it.
+export function film(parent, s, { haut = C.h, dur = 0.8 } = {}) {
+	const shots = [];
+	const DIR = { gauche: [-1, 0], droite: [1, 0], haut: [0, -1], bas: [0, 1] };
+	const plan = () => {
+		const cadre = h(parent, 'abs', '', { left: '0px', top: '0px', width: `${C.w}px`, height: `${haut}px`, overflow: 'hidden', display: 'none' });
+		// The strip moves `bande`, the page moves `el`: a camera on a shot does not fight its slide.
+		const bande = h(cadre, 'abs', '', { left: '0px', top: '0px', width: `${C.w}px`, height: `${haut}px` });
+		const el = h(bande, 'abs', '', { left: '0px', top: '0px', width: `${C.w}px`, height: `${haut}px` });
+		shots.push({ el, bande, cadre, entre: null, sort: null });
+		return el;
+	};
+	const of = (el) => shots.find((q) => q.el === el);
+	const glisse = (avant, apres, at, { vers = 'gauche', d = dur, ease = 'glide' } = {}) => {
+		of(avant).sort = of(apres).entre = { at, d, dir: DIR[vers], ease };
+	};
+	s.frame((_, t) => {
+		for (const { bande, cadre, entre, sort } of shots) {
+			const on = (!entre || t > entre.at) && (!sort || t < sort.at + sort.d);
+			cadre.style.display = on ? 'block' : 'none';
+			if (!on) continue;
+			const [i, o] = [entre ? douceur(t, entre.at, entre.d, entre.ease) - 1 : 0, sort ? douceur(t, sort.at, sort.d, sort.ease) : 0];
+			const [x, y] = [0, 1].map((k) => (i * (entre?.dir[k] ?? 0) + o * (sort?.dir[k] ?? 0)) * (k ? haut : C.w));
+			bande.style.transform = `translate(${x}px, ${y}px)`;
+		}
+	});
+	return { plan, glisse };
+}
+
+// A soft path: trajet(x, y, [[at, dur, x, y, haut], …]) returns t → [x, y]. `haut` lifts the move into an arc.
+export const trajet = (x0, y0, etapes) => (t) => {
+	let [x, y, px, py] = [x0, y0, x0, y0];
+	for (const [at, d, nx, ny, haut = 0, ease = 'glide'] of etapes) {
+		const u = douceur(t, at, d, ease);
+		x += (nx - px) * u;
+		y += (ny - py) * u - haut * Math.sin(Math.PI * u);
+		[px, py] = [nx, ny];
+	}
+	return [x, y];
+};
+
+// A camera on `el` (a layer the size of the frame): camera(el, [x, y, zoom], [[at, dur, x, y, zoom], …]) returns the
+// function to call at each frame. (x, y) is the point of the layer held at `centre` on screen; pan and zoom are joined
+// into one straight move, without the swerve of two separate tweens.
+export function camera(el, [x0, y0, k0], etapes, { centre = [C.w / 2, C.h / 2] } = {}) {
+	el.style.transformOrigin = '0 0';
+	return (t) => {
+		let [x, y, k] = [x0, y0, k0];
+		for (const [at, d, nx, ny, nk, ease = 'glide'] of etapes) {
+			const u = douceur(t, at, d, ease);
+			if (!u) continue;
+			const kk = k * (nk / k) ** u;
+			const p = Math.abs(nk / k - 1) < 0.01 ? u : (1 / k - 1 / kk) / (1 / k - 1 / nk);
+			[x, y, k] = [x + (nx - x) * p, y + (ny - y) * p, kk];
+		}
+		el.style.transform = `translate(${centre[0] - x * k}px, ${centre[1] - y * k}px) scale(${k})`;
+	};
+}
+
 // ---- Objects ----------------------------------------------------------------------------------------------------
 
 // A text block centred on cx, its top at y: texte(el, 'sticker', 'RETIENS', 960, 92).

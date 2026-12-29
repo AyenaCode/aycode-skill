@@ -1,6 +1,6 @@
 # Écrire le nouveau script
 
-Le script garde le fond de l'ancienne vidéo et change la forme. La barre : une vidéo qu'on regarde jusqu'au bout. Le spectateur sait dès la première phrase ce qu'il va gagner, et chaque minute lui donne une raison de rester.
+Lis d'abord [`shared/attention.md`](../../../shared/attention.md), section 1 : la vidéo raconte une histoire, elle ne récite pas un sujet. En refonte, le script garde le fond de l'ancienne vidéo et change la forme. La barre : une vidéo qu'on regarde jusqu'au bout, dont chaque minute donne envie de la suivante.
 
 ## 1. Partir de l'ancienne vidéo
 
@@ -13,13 +13,12 @@ Le script garde le fond de l'ancienne vidéo et change la forme. La barre : une 
 
 | Moment | Rôle | Durée sur 10 min |
 |---|---|---|
-| Accroche | le problème ou le résultat, montré, en une ou deux phrases ; puis la promesse de la vidéo | 0 à 30 s |
-| Plan annoncé | ce qu'on va voir, en une phrase, sans liste longue | 30 à 45 s |
-| Chapitres | une idée par chapitre ; chacun s'ouvre sur sa question et se ferme sur son résultat | 1 à 3 min chacun |
-| Relances | toutes les 60 à 90 s, une phrase qui ouvre la suite : « et c'est là que ça devient intéressant », une question, un teaser du chapitre suivant | quelques secondes |
+| Accroche | le moment le plus fort de l'histoire, coupé avant sa fin ; puis, en une phrase, ce qu'on va vivre et savoir faire | 0 à 30 s |
+| Chapitres | un scénario par chapitre : ce qu'on veut, ce qu'on tente, ce qui rate, ce qu'on retient | 1 à 3 min chacun |
+| Relances | toutes les 60 à 90 s, une phrase qui ouvre la suite par une conséquence de ce qu'on vient de voir, ou une question laissée en suspens | quelques secondes |
 | Fin | le résultat résumé en une phrase, puis une seule action demandée (abonnement, vidéo suivante, lien) | 15 à 30 s |
 
-- **L'accroche n'a ni salut, ni présentation, ni logo.** La première phrase dit au spectateur ce qu'il a à gagner ou à perdre. Elle s'appuie sur la meilleure image de la vidéo, ou sur une séquence animée.
+- **L'accroche n'a ni salut, ni présentation, ni logo.** La première phrase est déjà dans l'action, sur la meilleure image de la vidéo. Son raté reste ouvert : la leçon vient dans les chapitres.
 - Chaque chapitre a un titre court, celui que verra YouTube : 2 à 5 mots, une promesse plutôt qu'une étiquette (« Le réglage qui double la vitesse » plutôt que « Paramètres »). Le premier titre est à 0:00 (`# Intro` suffit). Il faut au moins 3 chapitres, de 10 s au moins chacun.
 - La durée visée vaut à 10 % près. `refonte-youtube plan` la mesure dès que le script existe.
 
@@ -27,9 +26,9 @@ Le script garde le fond de l'ancienne vidéo et change la forme. La barre : une 
 
 - **Une réplique = une ou deux phrases, 25 mots au plus.** Une réplique courte donne une meilleure prise de voix, et l'image change avec elle.
 - Des phrases courtes, au présent, en « tu » ou en « vous » selon l'ancienne vidéo ou la ligne éditoriale (`publish-youtube/ligne.md`, sinon `publish/ligne.md`, s'il existe). Un verbe d'action par phrase.
-- La ponctuation fait les pauses de la voix : une virgule donne une respiration, un point une vraie pause. Ni parenthèses, ni abréviations, ni émojis, ni symbole (`→`, `&`, `/`). Écris « pour cent », « euros », « par exemple ». Écris aussi en toutes lettres un nombre qui se lit mal à voix haute.
+- La ponctuation fait les pauses de la voix : une virgule donne une respiration, un point une vraie pause. Une chute drôle se laisse retomber : `pause=0.8` dans les crochets de sa réplique. Ni parenthèses, ni abréviations, ni émojis, ni symbole (`→`, `&`, `/`). Écris « pour cent », « euros », « par exemple ». Écris aussi en toutes lettres un nombre qui se lit mal à voix haute.
 - Les noms propres et les sigles s'écrivent comme ils se prononcent si la voix les déforme. `mots` le révèle, et la forme écrite exacte va dans « Noms et termes ».
-- Le débit visé tourne autour de 150 à 170 mots par minute parlée (`plan` l'affiche). Au-dessus, la voix se presse ; en dessous, la vidéo traîne.
+- Le débit se lit dans `plan`, qui compte les petits mots et enlève les silences : une vidéo rythmée y affiche 220 à 260 mots par minute parlée. Compte 95 à 110 mots pour 30 secondes, pauses comprises.
 
 ## 4. Les mots forts
 
@@ -41,11 +40,14 @@ Le script garde le fond de l'ancienne vidéo et change la forme. La barre : une 
 
 ## 5. Le visuel de chaque réplique
 
+Pour chaque réplique, remplis une ligne du tableau « Storyboard » de `brief.md` : ce que le spectateur doit comprendre, puis le seul plan qui le montre. Deux idées dans une ligne font deux répliques.
+
 Chaque ligne commence par ce qu'on voit (syntaxe : `refonte-youtube help script`). Choisis-le en écrivant, avec [`visuel.md`](visuel.md). La voix et l'image se répondent : la réplique dit ce que l'image montre, au même moment.
 
 ## 6. Critère de fin
 
 - Chaque réplique a son visuel, et chaque fait a sa ligne dans « Faits vérifiés ».
+- Une lecture entière à voix haute ne trouve plus de réplique récitée : ni source citée à l'antenne, ni liste de fonctions, ni phrase qu'on ne dirait pas à un ami. Chaque chapitre après l'accroche a son raté et sa leçon.
 - `refonte-youtube plan` sort sans erreur, et la durée tient dans la cible.
 - Les alertes de `plan` sont corrigées ou justifiées dans `brief.md`.
 - L'accroche, les titres de chapitre et la fin sont notés dans la section « Script » de `brief.md`.

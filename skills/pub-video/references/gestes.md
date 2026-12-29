@@ -48,6 +48,23 @@ Cale chaque geste sur un mot : `jaillit(bulle, mot('outils'))`. Un temps qui sui
 | `vole(cible, repos, de, a, at, dur, haut = 140)` | vol en arc d'un centre à un autre |
 | `trace(chemins, at, dur = 0.3)` | dessine des traits SVG de 0 à 100 % |
 
+## Une seule prise
+
+Pour enchaîner les plans sans coupe ni fondu. Tout se calcule depuis le temps `t`, en secondes absolues.
+
+| Appel | Fait |
+|---|---|
+| `film(el, s, { haut })` | une bande de plans : `const f = film(el, s)`, `const a = f.plan(), b = f.plan()`, puis `f.glisse(a, b, mot('café'))` glisse de l'un à l'autre (`vers: 'gauche'` par défaut, `d` 0,8 s). Un plan hors du cadre n'est plus dessiné. `haut` laisse un sol ou la bande des mots forts immobile dessous |
+| `trajet(x, y, [[at, dur, x, y, haut], …])` | un chemin en étapes douces ; `haut` le courbe en arc. Rend `t => [x, y]`, à poser dans `s.frame((_, t) => …)` |
+| `camera(plan, [x, y, zoom], [[at, dur, x, y, zoom], …])` | un seul mouvement de caméra, déplacement et zoom liés. Rend la fonction à appeler dans `s.frame((_, t) => …)` |
+| `douceur(t, at, dur, ease)` | la progression de 0 à 1 d'un geste, pour tout ce qui se dessine à la main |
+
+- Le mur, la table et le sol se dessinent sous la bande, une fois : ils restent immobiles, seul le sujet voyage.
+- Un objet garé hors du cadre d'un plan revient à l'image pendant le glissement : cache-le avec `autoAlpha`.
+- Pour garder les pieds sur le sol pendant un zoom k, vise y = SOL − SOL / (2k) avec `{ centre: [W / 2, SOL / 2] }`.
+- Un personnage présent dans deux plans qui se suivent va dans un calque au-dessus de la bande, sinon on en voit deux pendant le glissement.
+- Deux gestes qui se touchent sur la même propriété donnent un à-coup, que `check` signale (`fluide`) : écris-les en un seul `trajet`.
+
 ## Personnages
 
 `placer(parent, perso, [fx, fy], k, gauche = false)` pose un personnage par ses pieds au point (fx, fy), à l'échelle k, tourné à gauche ou non. Il se retourne autour de ses pieds, qui restent en place.

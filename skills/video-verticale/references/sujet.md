@@ -1,11 +1,11 @@
 # Branche sujet : motion design avec pub-video
 
-But : une vidéo verticale qui explique un sujet en motion design, fabriquée avec le moteur, la musique et les bruitages de `pub-video`. Le dossier du skill `pub-video` est celui qu'affiche `video-verticale doctor`. On le note ici `<pub-video>`.
+But : une vidéo verticale qui fait vivre un sujet en motion design, selon [`shared/attention.md`](../../../shared/attention.md) (à lire d'abord : raconter, montrer une idée par plan, bouger une chose à la fois), fabriquée avec le moteur, la musique et les bruitages de `pub-video`. Le dossier du skill `pub-video` est celui qu'affiche `video-verticale doctor`. On le note ici `<pub-video>`.
 
 ## 1. Le sujet et ses faits
 
 - Cherche le sujet dans des sources de premier rang : documentation officielle, institution, étude, article de référence. Un blog qui cite une source se remplace par la source.
-- Remplis la table « Faits vérifiés » du `brief.md` de `pub-video` : un fait par ligne, avec sa source et sa date. Un fait absent de la table reste hors de la vidéo, à l'écran comme dans la voix.
+- Remplis la table « Faits vérifiés » du `brief.md` de `pub-video` : un fait par ligne, avec sa source et sa date. Un fait absent de la table reste hors de la vidéo, à l'écran comme dans la voix. La source reste dans la table : la voix dit le fait comme une évidence.
 - Dans la section « Produit », écris le sujet : pour qui, sa question dans ses mots, la promesse (ce qu'il saura à la fin), la preuve, l'action demandée (suivre, commenter, essayer).
 
 ## 2. Le projet
@@ -30,9 +30,9 @@ Suis les étapes 4 à 8 du `SKILL.md` de `pub-video` et leurs références dans 
 
 | Moment | Durée | Rôle |
 |---|---|---|
-| Accroche | 0 à 2 s | une question ou un fait surprenant, en gros, dès la première image |
+| Accroche | 0 à 2 s | la situation au pire moment, ou un fait surprenant, dès la première image |
 | Promesse | 2 à 4 s | ce que le spectateur saura à la fin |
-| Points | 3 × 6 à 12 s | une idée par scène, une image par idée (schéma, chiffre animé, avant/après) |
+| Points | 3 × 6 à 12 s | ce que le personnage tente, ce qui rate, ce qui marche ; une idée et un plan à la fois |
 | Chute | 3 à 5 s | la leçon en une phrase |
 | Appel | 2 à 3 s | suivre, commenter, essayer |
 

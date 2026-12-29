@@ -8,7 +8,7 @@ Mémoire de la journée : chaque étape finie se coche, chaque décision s'écri
 - [ ] 1. Outils vérifiés, profil de voix prêt
 - [ ] 2. Sujet choisi (refonte : « sans objet »)
 - [ ] 3. Script écrit et validé
-- [ ] 4. Vidéo fabriquée : voix et musique, séquences animées, assemblage
+- [ ] 4. Vidéo fabriquée : voix et musique, extrait de l'accroche validé, séquences animées, assemblage
 - [ ] 5. Vidéo contrôlée
 - [ ] 6. Vidéo livrée, journal à jour
 
@@ -20,7 +20,7 @@ Mémoire de la journée : chaque étape finie se coche, chaque décision s'écri
 
 ## Sujet
 
-<!-- Titre et mot-clé, format, promesse, accroche, plan en chapitres, faits (source primaire, date), preuve de demande, images prévues, séquences animées prévues, palette. -->
+<!-- Titre et mot-clé, format, promesse, histoire (personnage, situation, but), accroche, un scénario par chapitre, faits (source primaire, date), preuve de demande, images prévues, séquences animées prévues, palette. -->
 
 ## Script
 

@@ -138,14 +138,25 @@ export default async function (_cmd, a) {
 	console.log('Suite : lis source.md et chaque planche, puis écris script.md. Les commandes se lancent depuis ce dossier.');
 }
 
-// A new video on a subject: no old video to read. Its pictures come from captures, clips and inserts.
+// brief.md of a new video: what speaks of an old one in the template becomes its subject and its pictures.
+export function pourNouvelle(brief, sujet) {
+	return brief
+		.replace('# Brief de refonte', '# Brief de la vidéo')
+		.replace('la mémoire de la refonte', 'la mémoire de la vidéo')
+		.replace('Ancienne vidéo lue : source.md et chaque planche', 'Faits vérifiés ; images prévues dans le projet et regardées')
+		.replace('- Ancienne vidéo : __SOURCE__ (__DUREE__)', () => `- Sujet : ${sujet}`)
+		.replace(/## Ancienne vidéo\n[\s\S]*?(?=\n## )/, '## Images\n\n<!-- Une ligne par capture ou clip : fichier, ce qu’il montre, où il sert. « Aucune » si tout est animé. -->\n')
+		.replace('Source (passage de l\'ancienne vidéo, page, réponse de l\'utilisateur)', 'Source (adresse, date)');
+}
+
+// A new video on a subject: no old video to read. Its pictures are the animated sequences, with a few captures and clips.
 async function fresh(root, sujet, a) {
 	const nom = root.split('/').pop().replace(/-(refonte|youtube)$/, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-') || 'video';
 	const cfg = defaults(nom, String(a.lang && a.lang !== true ? a.lang : 'fr'), a.duree ? parseTc(a.duree) : 600, null);
 	cfg.sujet = sujet;
 	if (!Number.isFinite(cfg.duree_visee)) throw new Error('--duree illisible : écris 10:00 ou 600.');
 	saveConfig(root, cfg);
-	const fill = (s) => s.replaceAll('__NOM__', nom).replaceAll('__SOURCE__', `aucune : vidéo nouvelle sur « ${sujet} »`).replaceAll('__DUREE__', '—').replaceAll('__VISEE__', dur(cfg.duree_visee));
+	const fill = (s) => pourNouvelle(s, sujet).replaceAll('__NOM__', nom).replaceAll('__VISEE__', dur(cfg.duree_visee));
 	await writeFile(join(root, 'brief.md'), fill(await readFile(join(SKILL, 'template', 'brief.md'), 'utf8')));
 	await writeFile(join(root, 'script.md'), fill(await readFile(join(SKILL, 'template', 'script.md'), 'utf8')));
 	try {
@@ -170,6 +181,6 @@ function defaults(nom, langue, duree, source) {
 		musique: [],
 		mixage: { lufs: -14, musique_sous_voix: 12, baisse: 10, fondu_musique: 3 },
 		style: { palette: null, police: null, fichier_police: null, licence_police: null, accent: '#FFD400', texte: '#FFFFFF', texte_sur_accent: '#111111', fond: '#0E0E10', majuscules: true, position_mots: 'bas', etiquette_chapitre: 'Chapitre' },
-		bruitages: { mots_forts: 'pop', chapitres: 'whoosh', cartons: 'hit', sequences: 0.45, volume: 1 }
+		bruitages: { mots_forts: 'swish', chapitres: 'whoosh', cartons: 'hit', sequences: 0.34, volume: 0.6 }
 	};
 }

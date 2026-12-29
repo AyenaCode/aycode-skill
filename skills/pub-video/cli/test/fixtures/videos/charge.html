@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>charge · essai</title>
+<link rel="stylesheet" href="/engine/base.css" />
+<link rel="stylesheet" href="../theme.css" />
+</head>
+<body>
+<script type="module">
+import { page } from '../assets/essai.js';
+// skydive, 2026-12-29: decoration that crosses the frame while the subject moves, half of it hidden behind data-deco.
+await page(3, (el, s, h) => {
+	s.cue(0.5, 'pop');
+	s.cue(3.5, 'pop');
+	for (let i = 0; i < 4; i++) {
+		const d = h(el, 'abs', '', { left: '100px', top: `${220 + i * 150}px`, width: '60px', height: '60px', background: '#888888' });
+		if (i % 2) d.dataset.deco = '1';
+		// Each hop starts and stops dead.
+		for (let k = 0; k < 10; k++) s.fromTo(d, { x: k % 2 ? 1500 : 0 }, { x: k % 2 ? 0 : 1500, duration: 0.45, ease: 'none', immediateRender: false }, i * 0.05 + k * 0.6);
+	}
+});
+</script>
+</body>
+</html>

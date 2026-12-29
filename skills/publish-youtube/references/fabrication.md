@@ -2,7 +2,7 @@
 
 La vidéo se fabrique avec le skill `refonte-youtube`, par étapes, chacune confiée à un sous-agent (outil Agent, type général), qui garde son travail hors de ton contexte. Le sous-agent ne connaît que son brief : remplis-le en entier, avec des chemins absolus. Sans outil de sous-agent, suis toi-même chaque brief, l'un après l'autre.
 
-Un sous-agent écrit à la fois. Les rendus des séquences passent par une file (`refonte-youtube sequence <nom> finir --fond`), sans sous-agent : une séquence se rend pendant que le sous-agent suivant écrit.
+Un sous-agent écrit à la fois. Les rendus des séquences passent par une file (`refonte-youtube sequence <nom> finir --fond`) ; le sous-agent rend la sienne et la corrige avant son rapport.
 
 Après chaque rapport :
 
@@ -25,11 +25,13 @@ Branche : <nouvelle | refonte>. Atelier : <chemin absolu de l'atelier>. Dossier 
 <Branche nouvelle> Sujet : <titre de travail>. Format : <format>.
 <Branche refonte> Ancienne vidéo : <fichier ou lien>.
 Promesse : <ce que le spectateur saura faire ou comprendre à la fin>
-Accroche, de 0 à 30 s : <phrase et image>
-Plan : <chapitres, avec ce que chacun montre>
+Histoire : <personnage, situation, but>
+Accroche, de 0 à 30 s : <moment fort, coupé avant sa fin ; image>
+Plan : <un scénario par chapitre : but, tentative, raté, leçon>
+Ton et images : <chemin du dossier shared>/attention.md, à lire avant d'écrire. La voix raconte, elle ne cite aucune documentation ; les sources restent dans brief.md.
 Faits vérifiés, les seuls autorisés à l'écran et dans la voix :
 - <fait> : <source primaire, adresse, date>
-Images prévues : <pages à capturer ; clips de l'utilisateur, chemins absolus>
+Images prévues : <vrais écrans à montrer, ou aucun ; clips de l'utilisateur, chemins absolus>
 Séquences animées prévues : <nom : ce qu'elle montre>
 Ligne éditoriale : <atelier>/publish-youtube/ligne.md (public, ton, phrase de fin, règles, style) ; lis aussi les références qu'elle liste.
 Langue : <langue>. Durée visée : <durée>. Profil de voix : <profil>. Palette : <nom>.
@@ -40,7 +42,7 @@ Tu travailles seul : tu décides chaque choix et tu le notes dans brief.md. Un f
 Rapport, avec ces points seulement :
 - le chemin de script.md et la durée estimée par plan ;
 - l'accroche telle qu'elle sera dite ;
-- les chapitres avec leur temps ;
+- les chapitres avec leur temps, leur raté et leur leçon ;
 - chaque séquence animée du script : nom, réplique, durée visée, ce qu'elle montre ;
 - les captures faites, les faits retirés, les alertes de plan restantes.
 ```
@@ -68,17 +70,26 @@ Un brief par séquence du script. Avant chacun, lance `refonte-youtube sequence 
 Fabrique la séquence animée « <nom> » de la vidéo du projet <projet absolu>, avec les commandes refonte-youtube et pub-video. Atelier : <chemin absolu>.
 Lis <chemin du skill refonte-youtube>/references/motion.md et suis les étapes 1 à 5 de sa section 2 : ce fichier dit quoi lire d'autre, au besoin ; les SKILL.md ne servent pas.
 Projet motion : <projet des séquences, absolu>. Palette : <nom>, déjà dans la fiche. Personnages de la chaîne : <atelier>/assets/motion/.
+Règles d'image, qui passent avant les autres : <chemin du dossier shared>/attention.md, sections 2 à 4 et 6. Une idée par plan, un seul grand mouvement, rien de gratuit.
+Modèle à suivre : <l'extrait validé : page et planches de la séquence d'accroche ; consignes de l'utilisateur. Pour l'accroche elle-même : aucun>.
 Ce qu'elle montre : <idée, étapes, chiffres, personnage ou non ; partie par partie si c'est déjà décidé>.
 Faits autorisés à l'écran : <faits vérifiés concernés, avec leur source>.
-La fiche donne les temps, les mots dits, les mots forts et les objets réutilisables : le brief.md de la vidéo et les pages des autres séquences restent fermés. Je suis la file de rendus : ta séquence est finie dès qu'elle y est.
+La fiche donne les temps, les mots dits, les mots forts et les objets réutilisables : le brief.md de la vidéo et les pages des autres séquences restent fermés. Attends la ligne « OK » de « refonte-youtube sequence statut » : un défaut du rendu se corrige avant ton rapport.
 Tu travailles seul : tes contrôles et ta revue de planche remplacent les validations.
 
 Rapport, avec ces points seulement :
-- la sortie de « finir --fond » ;
-- une ligne par partie sur ce qu'elle montre ;
+- la ligne de « sequence statut » ;
+- une ligne par partie : ce qu'on voit, et son mouvement principal ;
 - le résultat de pub-video check (avertissements gardés, avec leur raison) ;
-- les objets et personnages ajoutés.
+- ce que la relecture de spectateur a fait enlever ;
+- les objets et personnages ajoutés, et les pièges utiles aux séquences suivantes.
 ```
+
+Reporte ces pièges et ces objets dans le brief de la séquence suivante : chacune part de ce que les précédentes ont appris.
+
+## Extrait
+
+Sans sous-agent, dans le projet de la vidéo : `refonte-youtube apercu --extrait`, une fois que `sequence statut` montre OK pour les séquences du premier chapitre. La commande rend ce chapitre seul, en pleine qualité, avec la voix, la musique et les mots forts, dans `exports/<nom>_extrait.mp4`. Puis `refonte-youtube planche --fichier exports/<nom>_extrait.mp4 --pas 0.5`.
 
 ## Brief « Assemblage »
 

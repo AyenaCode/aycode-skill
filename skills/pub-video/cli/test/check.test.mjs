@@ -62,6 +62,20 @@ test('a text 0.8 s after the word it repeats, another 1.5 s before: warnings, no
 	assert.ok(near(f[1].t, 3) && /1\.5 s avant « réponse »/.test(f[1].msg), f[1].msg);
 });
 
+test('things that move all at once, decoration included, and moves that jerk', async () => {
+	const { found } = await runCheck(ROOT, 'charge', { fiche: fiche('charge') });
+	const of = (kind) => found.filter((x) => x.kind === kind);
+	assert.deepEqual(of('charge').map((x) => x.level), ['error'], JSON.stringify(found));
+	assert.match(of('charge')[0].msg, /\((4|5) : /, 'the data-deco squares count');
+	assert.deepEqual(of('fluide').map((x) => x.level), ['error']);
+});
+
+test('one soft move at a time: a strip of shots, a path, a camera', async () => {
+	const { found } = await runCheck(ROOT, 'calme', { fiche: fiche('calme') });
+	assert.deepEqual(found.filter((x) => ['charge', 'fluide', 'rendu', 'source'].includes(x.kind)), []);
+	assert.ok(!found.some((x) => /pas de musique/.test(x.msg)), 'a refonte sequence has no music of its own');
+});
+
 test('a page shorter than its fiche', async () => {
 	const { found } = await runCheck(ROOT, 'fige', { fiche: { ...fiche('fige'), images: 200, bars: 4 } });
 	assert.ok(found.some((x) => x.level === 'error' && x.kind === 'structure' && /dure 6\.00 s, moins que les 6\.67 s de la fiche : passe à bars 4/.test(x.msg)), JSON.stringify(found.map((x) => x.msg)));
@@ -70,7 +84,7 @@ test('a page shorter than its fiche', async () => {
 test('without a fiche, no refonte rule applies', async () => {
 	const { found } = await runCheck(ROOT, 'zone');
 	assert.deepEqual(found.filter((f) => REFONTE.includes(f.kind)), []);
-	assert.ok(found.every((f) => f.t === undefined));
+	assert.ok(found.every((f) => f.t === undefined || ['charge', 'fluide'].includes(f.kind)));
 });
 
 test('spokenForm: the words a text and the voice share', () => {

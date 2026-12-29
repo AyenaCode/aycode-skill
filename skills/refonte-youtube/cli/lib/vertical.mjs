@@ -73,7 +73,7 @@ export default async function (_cmd, a) {
 	const v = versionsVerticales(lines, (f) => existsSync(resolve(root, f)), de, fin);
 	// The same slots as the video (they hang on the takes, not on the frame), on a vertical frame, without music, and with
 	// only the sequences' sounds: the keyword, chapter and carton sounds belong to texts the Short does not show.
-	const cfgV = { ...cfg, sortie: { ...cfg.sortie, largeur: 1080, hauteur: 1920 }, musique: [], bruitages: { sequences: cfg.bruitages?.sequences ?? 0.45, volume: cfg.bruitages?.volume ?? 1 } };
+	const cfgV = { ...cfg, sortie: { ...cfg.sortie, largeur: 1080, hauteur: 1920 }, musique: [], bruitages: { sequences: cfg.bruitages?.sequences ?? 0.34, volume: cfg.bruitages?.volume ?? 1 } };
 	const tl = await buildTimeline(root, cfgV, v.lines);
 	if (tl.errors.length) throw new Error(`la timeline a des erreurs (détail : « refonte-youtube plan ») :\n  ${tl.errors.join('\n  ')}`);
 	const win = fenetre(tl, de, fin);

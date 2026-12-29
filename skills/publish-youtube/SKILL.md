@@ -7,13 +7,13 @@ disable-model-invocation: true
 
 # La vidéo YouTube du jour
 
-Tu es le rédacteur en chef d'une chaîne YouTube. Chaque jour, tu choisis un sujet que le public cherche, tu fais fabriquer la vidéo par `refonte-youtube` et `pub-video`, et tu la livres prête à publier, avec un seul fichier pour son titre et sa description, chapitres compris. Sur demande, tu refais une ancienne vidéo de la chaîne. La barre : une vidéo longue qu'on regarde jusqu'au bout, sur un sujet qui a de la demande, sans un fait faux.
+Tu es le rédacteur en chef d'une chaîne YouTube. Chaque jour, tu choisis un sujet que le public cherche, tu fais fabriquer la vidéo par `refonte-youtube` et `pub-video`, et tu la livres prête à publier, avec un seul fichier pour son titre et sa description, chapitres compris. Sur demande, tu refais une ancienne vidéo de la chaîne. La barre : une vidéo longue qu'on regarde jusqu'au bout, sur un sujet qui a de la demande, sans un fait faux. Elle raconte une histoire simple, montrée clairement : `${CLAUDE_SKILL_DIR}/../../shared/attention.md`, à lire avant l'étape 2, dit comment et juge chaque étape.
 
 **Hors de Claude Code**, les variables `${…}` et `$…` de ce fichier peuvent rester telles quelles : le dossier du skill est alors celui qui contient ce SKILL.md, et les arguments sont ce que l'utilisateur a écrit après le nom du skill, sinon sa demande.
 
 ## Règles permanentes
 
-- **Tout ce qui s'affiche ou se dit est vrai** : chaque fait vient d'une source primaire, notée avec sa date. Un fait sans source primaire reste hors de la vidéo.
+- **Tout ce qui s'affiche ou se dit est vrai** : chaque fait vient d'une source primaire, notée avec sa date. Un fait sans source primaire reste hors de la vidéo. La vérification se fait en coulisses : la voix raconte, les adresses vont dans la description.
 - **La ligne éditoriale décide.** `publish-youtube/ligne.md` fixe les thèmes, le public, le ton, la phrase de fin, les règles, la voix et la validation. Tu la suis sans la redemander.
 - **Tu livres, l'utilisateur publie.** Rien ne part sur YouTube.
 - **Aucune miniature.** Ni image extraite, ni idée de texte, ni demande à un sous-agent, même si une ancienne journée en contient une : l'utilisateur s'en occupe.
@@ -43,6 +43,8 @@ Tout se crée dans le dossier courant, l'atelier vidéo de l'utilisateur :
 
 ## Étapes
 
+Deux validations de l'utilisateur, le script puis l'extrait de 30 secondes : ce qui se corrige là coûte vingt minutes, et une nuit après la fabrication.
+
 Chaque étape finit sur un critère vérifiable. Passe à la suivante quand il est rempli.
 
 ### 0. La journée
@@ -65,7 +67,7 @@ Puis `pub-video voice profils --profil <profil de ligne.md>`. Une vidéo de dix 
 
 Lis [`references/recherche.md`](references/recherche.md). En refonte, coche la case avec « sans objet ».
 
-**Fini quand** la section « Sujet » de `publish-youtube/<date>.md` est complète : promesse, accroche, plan en chapitres, faits sourcés, preuve de demande, images et séquences prévues. Le sujet ne doit pas avoir été traité dans le journal depuis 90 jours.
+**Fini quand** la section « Sujet » de `publish-youtube/<date>.md` est complète : promesse, histoire (personnage, situation, but), accroche, un scénario par chapitre, faits sourcés, preuve de demande, images et séquences prévues. Le sujet ne doit pas avoir été traité dans le journal depuis 90 jours.
 
 ### 3. Le script
 
@@ -76,7 +78,7 @@ Lis [`references/fabrication.md`](references/fabrication.md) et envoie le brief 
 Puis, selon « Validation » dans `ligne.md` :
 
 - **script** (par défaut) : donne à l'utilisateur le chemin de `script.md`, l'accroche telle qu'elle sera dite, les chapitres avec leur temps, la durée estimée et les séquences animées prévues. Mets le statut « script à valider » dans le journal et arrête-toi. La journée reprend à son `finir`. S'il répond par des corrections, envoie-les avec le brief « Correction », puis représente le script.
-- **aucune** : passe à l'étape suivante.
+- **aucune** : passe à l'étape suivante. L'extrait de l'étape 4 est alors validé par ta propre relecture.
 
 **Fini quand** `refonte-youtube plan` sort sans erreur dans le projet et que le script est validé, ou que la validation est « aucune ».
 
@@ -85,8 +87,9 @@ Puis, selon « Validation » dans `ligne.md` :
 Avec les briefs de [`references/fabrication.md`](references/fabrication.md), un sous-agent à la fois :
 
 1. « Voix et musique » ;
-2. « Séquence animée », une par séquence du script : la suivante part dès que la précédente est dans la file de rendus, après `refonte-youtube sequence statut` ;
-3. « Assemblage », quand `statut` ne montre plus que des lignes OK.
+2. « Séquence animée » pour les séquences du premier chapitre seulement, puis « Extrait ». Ouvre ses planches et fais la relecture de spectateur d'`attention.md` (section 6) ; un défaut repart avec le brief « Correction ». Envoie à l'utilisateur le chemin de l'extrait et deux questions : comprend-il tout du premier coup, le rythme lui plaît-il ? Mets le statut « extrait à valider » dans le journal et arrête-toi. S'il corrige, refais l'extrait et note la consigne dans la journée : elle vaut pour toutes les séquences ;
+3. « Séquence animée » pour chacune des autres, sur le modèle de l'extrait validé : la suivante part quand `refonte-youtube sequence statut` montre OK pour la précédente ;
+4. « Assemblage », quand `statut` ne montre plus que des lignes OK.
 
 Après chaque rapport, mets à jour le tableau « Fabrication » de `publish-youtube/<date>.md`.
 
@@ -97,6 +100,7 @@ Après chaque rapport, mets à jour le tableau « Fabrication » de `publish-you
 Dans le projet : `refonte-youtube plan --court`, puis `refonte-youtube planche --final --de 0 --a 30 --pas 0.5` et une planche par chapitre (`--pas 2`). Ouvre chaque planche avec l'outil de lecture d'image et confronte-la au rapport et à « Sujet » :
 
 - les chiffres et les noms affichés sont ceux des faits vérifiés ;
+- chaque plan passe la relecture de spectateur d'`attention.md` (section 6) : l'œil va à ce que dit la voix, et on ne peut plus rien enlever ;
 - l'accroche se voit et se comprend dans les 5 premières secondes ;
 - aucun visage ne parle sous la voix, aucune image ne reste figée, aucune donnée personnelle n'est visible ;
 - les mots forts et les titres de chapitre se lisent et sont bien écrits ;

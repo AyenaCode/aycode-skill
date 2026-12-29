@@ -10,7 +10,7 @@ Ce fichier est la mémoire de la refonte : il se remplit au fil des étapes et p
 - [ ] 4. Script validé par l'utilisateur
 - [ ] 5. Voix générée ; `voix` et `mots` sans réplique à redire
 - [ ] 6. Musique choisie, licence notée
-- [ ] 7. Séquences animées rendues (sans séquence : « sans objet »)
+- [ ] 7. Extrait de l'accroche validé par l'utilisateur, puis toutes les séquences rendues (sans séquence : « sans objet »)
 - [ ] 8. Aperçu rendu et revu sur les planches
 - [ ] 9. Aperçu validé par l'utilisateur
 - [ ] 10. Export final contrôlé
@@ -43,6 +43,11 @@ Ce fichier est la mémoire de la refonte : il se remplit au fil des étapes et p
 - Accroche (les 30 premières secondes) :
 - Chapitres :
 - Décisions :
+
+## Storyboard
+
+| Réplique | Ce que le spectateur doit comprendre | Le seul plan qui le montre |
+|---|---|---|
 
 ## Voix
 

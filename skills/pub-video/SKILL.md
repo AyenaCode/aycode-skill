@@ -85,7 +85,7 @@ Lis [`references/son.md`](references/son.md). La musique se choisit avant d'anim
 
 ### 6. Construire les scènes
 
-Lis [`references/moteur.md`](references/moteur.md) (comment écrire la vidéo) et [`references/mouvement.md`](references/mouvement.md) (ce qui fait un mouvement de qualité). Les gestes, personnages et objets réutilisables sont dans [`references/gestes.md`](references/gestes.md). Construis une scène, regarde-la (`pub-video sheet <vidéo> --every 0.25 --from a --to b`), corrige, puis passe à la suivante. Chaque action visible reçoit son bruitage au même instant.
+Lis [`references/moteur.md`](references/moteur.md) (comment écrire la vidéo) et [`references/mouvement.md`](references/mouvement.md) (ce qui fait un mouvement de qualité), avec `${CLAUDE_SKILL_DIR}/../../shared/attention.md` (une idée par plan, un seul grand mouvement). Les gestes, personnages et objets réutilisables sont dans [`references/gestes.md`](references/gestes.md). Commence par l'accroche, seule, et amène-la au niveau final : elle sert de modèle aux autres. Construis une scène, regarde-la (`pub-video sheet <vidéo> --every 0.25 --from a --to b`), corrige, puis passe à la suivante. Chaque action visible reçoit son bruitage au même instant.
 
 **Fini quand** toutes les scènes du storyboard existent et que `pub-video check <vidéo>` sort sans erreur.
 
@@ -125,7 +125,7 @@ Lis [`references/livraison.md`](references/livraison.md) : le `README.md` du pro
 Ces points se vérifient sur les planches avant de livrer :
 
 - **La première seconde montre déjà quelque chose** qui concerne le spectateur ; le produit apparaît avant 3 s, la marque avant 5 s.
-- **Une idée par scène, un seul point où regarder.** L'œil est guidé d'un élément au suivant.
+- **Une idée par scène, un seul point où regarder, un seul grand mouvement à la fois.** On ne peut plus rien enlever sans perdre l'idée.
 - **Tout tombe sur la musique.** Les scènes changent sur les mesures, la révélation tombe sur le drop, les accents sur les temps.
 - **Chaque transition a une cause** à l'image, et il y en a de 3 à 5 sortes dans toute la pub.
 - **Le mouvement a du caractère** : arrivées longues et douces, sorties courtes et accélérées, décalages entre éléments, un rien de dépassement sur les objets, jamais sur l'opacité.

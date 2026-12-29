@@ -136,7 +136,10 @@ Si un dossier `exports/` existe au-dessus du projet, copie les fichiers livrés 
 
 ## Ce qui fait une vidéo verticale qui tient
 
-À vérifier sur les planches et le `check` avant de livrer :
+À vérifier sur les planches et le `check` avant de livrer. Pour une vidéo dessinée, `${CLAUDE_SKILL_DIR}/../../shared/attention.md` passe avant toute autre règle d'écriture et d'image :
+
+- **Une histoire, pas un exposé** : quelqu'un vit la situation, et rien ne cite une documentation.
+- **Une idée par plan** : un sujet, un seul grand mouvement, rien qui bouge sans raison.
 
 - **La première seconde dit pourquoi rester** : une promesse, une question ou un résultat, à l'écran et dans la voix.
 - **Aucun temps mort** : pas d'introduction, pas de blanc qu'on remarque.

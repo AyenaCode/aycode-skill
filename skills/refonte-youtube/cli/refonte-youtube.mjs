@@ -13,7 +13,7 @@ const COMMANDS = {
 	mots: ['mots.mjs', 'mots : transcrit la voix générée, cale les mots forts, signale les prises ratées'],
 	police: ['police.mjs', 'police "<famille>" : police des textes incrustés (Google Fonts)'],
 	sequence: ['sequence.mjs', 'sequence <nom> fiche|finir [--fond] · sequence statut : fiche d’une séquence animée ; rendu, découpe et contrôle de ses parties, file de rendus ; <nom>-9x16 : sa version verticale'],
-	apercu: ['render.mjs', 'apercu [--estime] : aperçu rapide avec le son'],
+	apercu: ['render.mjs', 'apercu [--estime] : aperçu rapide avec le son ; apercu --extrait [n] : le début seul, fini, à valider'],
 	build: ['render.mjs', 'build : export final et sous-titres .srt ; affiche les chapitres YouTube'],
 	vertical: ['vertical.mjs', 'vertical --de <n> --a <m> --sortie <f> : un passage rendu en 9:16 pour un Short, voix seule'],
 	help: [null, 'cette aide ; « help script » : la syntaxe de script.md']

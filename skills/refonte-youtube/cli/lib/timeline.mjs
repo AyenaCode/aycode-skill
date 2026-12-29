@@ -172,7 +172,7 @@ export async function buildTimeline(root, cfg, lines, { estimate = false } = {})
 			if (media) {
 				it.pieces = [{ kind: 'motion', file: media.file, ss: 0, len: media.duration, k: 1, outDur: media.duration, frames: N, zoom: null }];
 				// Its sound was mastered alone at -14 LUFS by pub-video: brought down under the voice.
-				if (media.audio) it.sons.push({ file: media.file, t: it.start, gain: cfg.bruitages?.sequences ?? 0.45 });
+				if (media.audio) it.sons.push({ file: media.file, t: it.start, gain: cfg.bruitages?.sequences ?? 0.34 });
 				if (slot - media.duration > 1) warn(`la séquence (${media.duration.toFixed(1)} s) est plus courte que la réplique : sa dernière image reste ${(slot - media.duration).toFixed(1)} s.`);
 			}
 		} else if (v.kind === 'image') {

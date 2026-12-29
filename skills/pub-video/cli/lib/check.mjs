@@ -22,6 +22,8 @@ const HELP = `pub-video check <vidéo> [--json] [--fiche fiches/<vidéo>.json]
       zones      texte à lire hors de la zone sûre de la plateforme
       collisions deux textes l'un sur l'autre
       visibilité texte caché derrière un élément, ou sans contraste avec son fond
+      charge     trois choses ou plus en mouvement à la fois, trop souvent (décor data-deco compris)
+      fluide     objet qui change de vitesse d'un coup : saut, arrêt net, départ sans élan
       rendu      la même seconde donne une image différente selon le chemin (non déterministe)
     Séquence d'une vidéo refonte-youtube, quand fiches/<vidéo>.json existe (ou --fiche) :
       mots forts texte lisible pendant un mot fort ; élément dans la bande d'un mot fort (± 0,2 s)
@@ -101,6 +103,30 @@ const PROBE = `(() => {
 		}
 		return labelIds.get(n);
 	};
+	// Everything drawn, decoration included: what the eye sees move, whatever its role (checks « charge » and « fluide »).
+	const drawn = [...painted];
+	for (const el of stage.querySelectorAll('[data-deco], [data-deco] *')) {
+		if (el.closest('.layer.glow, .layer.grain, .guides, #__pv_label, script, style, defs, clipPath, mask, symbol, marker, pattern, linearGradient, radialGradient')) continue;
+		if (el instanceof SVGElement ? SHAPES.has(el.tagName.toLowerCase()) : !/^(transparent|rgba\\(0, 0, 0, 0\\))$/.test(getComputedStyle(el).backgroundColor) || getComputedStyle(el).backgroundImage !== 'none' || el.tagName === 'IMG' || el.tagName === 'CANVAS') drawn.push(el);
+	}
+	// The visible box of each drawn element in the frame, or null. A full-width backdrop does not count.
+	const boxes = () => {
+		const f = stage.getBoundingClientRect();
+		const memo = new Map();
+		const shown = (n) => {
+			if (!n || n === stage.parentElement) return 1;
+			if (!memo.has(n)) memo.set(n, Number(getComputedStyle(n).opacity) * shown(n.parentElement));
+			return memo.get(n);
+		};
+		return drawn.map((el) => {
+			const r = el.getBoundingClientRect();
+			if ((r.width < 2 && r.height < 2) || r.right <= f.left || r.left >= f.right || r.bottom <= f.top || r.top >= f.bottom) return null;
+			if (r.width >= 0.9 * f.width && r.height >= 0.5 * f.height) return null;
+			if (getComputedStyle(el).visibility === 'hidden' || shown(el) < 0.05) return null;
+			return [r.left - f.left, r.top - f.top, r.right - f.left, r.bottom - f.top];
+		});
+	};
+	const past = [];
 	const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 	window.__pv = {
 		blocks: () => blocks.map((b, id) => ({ id, text: b.text, device: b.device, scene: b.scene, fam: b.fam, system: !loaded.has(b.fam) })),
@@ -191,6 +217,40 @@ const PROBE = `(() => {
 			return out;
 		},
 		labels: () => labels,
+		// How many separate things moved since two samples ago, and their names. Pieces that touch, or that share one
+		// displacement (a camera move, a row that slides), are one thing. Counted with the decoration and without it, the
+		// worse of the two kept: a large backdrop that moves touches everything and would hide the rest.
+		moving(u) {
+			const now = boxes();
+			past.push(now);
+			if (past.length > 3) past.shift();
+			if (past.length < 3) return [0, []];
+			const all = [];
+			now.forEach((r, i) => {
+				const q = past[0][i];
+				if (!r || !q) return;
+				const [dx, dy] = [(r[0] + r[2] - q[0] - q[2]) / 2, (r[1] + r[3] - q[1] - q[3]) / 2];
+				if (Math.hypot(dx, dy) > 6 * u || Math.max(Math.abs(r[2] - r[0] - q[2] + q[0]), Math.abs(r[3] - r[1] - q[3] + q[1])) > 8 * u) all.push({ r, dx, dy, i });
+			});
+			const [p, q] = [this.things(all.filter((x) => x.i < painted.length), u), this.things(all, u)];
+			return p[0] >= q[0] ? p : q;
+		},
+		things(m, u) {
+			const up = m.map((_, i) => i);
+			const top = (i) => (up[i] === i ? i : (up[i] = top(up[i])));
+			const g = 12 * u;
+			for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) {
+				if (top(i) === top(j)) continue;
+				const [a, b] = [m[i], m[j]];
+				const v = Math.hypot(a.dx, a.dy);
+				if ((a.r[0] - g < b.r[2] && b.r[0] - g < a.r[2] && a.r[1] - g < b.r[3] && b.r[1] - g < a.r[3]) || (v > 6 * u && Math.hypot(a.dx - b.dx, a.dy - b.dy) < 0.2 * v)) up[top(i)] = top(j);
+			}
+			const heads = [...new Set(m.map((_, i) => top(i)))];
+			return [heads.length, heads.slice(0, 6).map((i) => labelOf(drawn[m[i].i]))];
+		},
+		// The centre of each drawn element, for the change of speed from one frame to the next.
+		centres: () => boxes().map((r) => r && [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]),
+		nameOf: (i) => labels[labelOf(drawn[i])],
 		// Share of the block's box whose topmost element belongs to something else (a first, cheap sign of cover).
 		covered(id) {
 			const el = blocks[id].el;
@@ -287,7 +347,8 @@ export async function runCheck(root, name, { fiche = null } = {}) {
 	});
 	if (sc.length && sc.at(-1).end < duration - 1.5 / fps) add('warn', 'structure', `la dernière scène finit à ${fmt(sc.at(-1).end)} s, avant la fin de la vidéo (${fmt(duration)} s).`);
 	if (sc.length && sc[0].start > 1.5 / fps) add('warn', 'structure', `la première scène commence à ${fmt(sc[0].start)} s : l'image est vide avant.`);
-	if (!meta.music?.src) add('warn', 'structure', 'pas de musique déclarée dans setup({ music }).');
+	// A refonte-youtube sequence never has one: the video's plays over it.
+	if (!meta.music?.src && !fiche) add('warn', 'structure', 'pas de musique déclarée dans setup({ music }).');
 	if (!meta.cues.length) add('warn', 'structure', 'aucun repère son : la vidéo n’aura aucun bruitage.');
 	const cueTimes = [0, ...meta.cues.map((c) => c.t), duration];
 	for (let i = 1; i < cueTimes.length; i++) if (cueTimes[i] - cueTimes[i - 1] > 3) add('info', 'structure', `aucun bruitage entre ${fmt(cueTimes[i - 1], 1)} et ${fmt(cueTimes[i], 1)} s : y a-t-il une action à l'écran sans son ?`);
@@ -321,9 +382,15 @@ export async function runCheck(root, name, { fiche = null } = {}) {
 	const sigs = [];
 	const moves = [];
 	const inBand = [];
+	const busy = [];
+	const unit = Math.min(W, H) / 1080;
+	// Every frame, on two pages of their own while this one plays at 10 samples a second.
+	const half = Math.floor((duration * fps) / 2);
+	const smooth = Promise.all([[0, half], [half - 2, Math.floor(duration * fps)]].map(([a, z]) => joltsOf(root, name, { server, browser }, { a: Math.max(0, a), z, fps, unit }))).then((l) => l.flat(), (error) => ({ error }));
 	for (const t of times) {
 		await v.render(t);
-		const [state, [sig, move], zone] = await v.page.evaluate((band) => [window.__pv.state(), window.__pv.signature(), band && window.__pv.inBand(...band)], band);
+		const [state, [sig, move], zone, moving] = await v.page.evaluate(([band, u]) => [window.__pv.state(), window.__pv.signature(), band && window.__pv.inBand(...band), window.__pv.moving(u)], [band, unit]);
+		busy.push(moving);
 		rows.push(state);
 		sigs.push(sig);
 		moves.push(move);
@@ -393,7 +460,6 @@ export async function runCheck(root, name, { fiche = null } = {}) {
 			const held = [...over].sort((p, q) => q.px - p.px)[3];
 			add(held.px > 40 ? 'error' : 'warn', 'zones', `${where} dépasse la zone sûre de ${Math.round(held.px)} px ${held.side} pendant ${fmt(over.length * step, 1)} s, dès ${fmt(over[0].t, 1)} s (zone « ${meta.safe} » : x ${safe.x0}–${safe.x1}, y ${safe.y0}–${safe.y1}).`);
 		}
-		const unit = Math.min(W, H) / 1080;
 		const minPx = unit * 30;
 		if (n && small < minPx) add(small < unit * 22 ? 'error' : 'warn', 'lecture', `${where} fait ${Math.round(small)} px de haut de caractère : trop petit sur un téléphone (minimum ${Math.round(minPx)} px).`);
 	}
@@ -458,6 +524,12 @@ export async function runCheck(root, name, { fiche = null } = {}) {
 		else if (st.contrast < 3) add('warn', 'visibilité', `${where} a un contraste faible (${fmt(st.contrast, 1)}:1).`);
 	}
 
+	// ---- Too many things moving at once, and moves that jerk
+	charge(busy, { times, step, labels: await v.page.evaluate(() => window.__pv.labels()), level: fiche ? 'error' : 'warn', add });
+	const jolts = await smooth;
+	if (jolts.error) throw jolts.error;
+	fluide(jolts, { duration, level: fiche ? 'error' : 'warn', add });
+
 	// ---- Still image for too long
 	let run = 0;
 	for (let i = 1; i <= moves.length; i++) {
@@ -507,6 +579,68 @@ export default async function (_cmd, a) {
 	const nw = found.filter((f) => f.level === 'warn').length;
 	console.log(`\n${texts} textes contrôlés sur ${fmt(duration, 1)} s${fiche ? ', avec la fiche de la séquence' : ''} : ${ne} erreur(s), ${nw} avertissement(s).${ne + nw ? '' : ' Rien à signaler.'}`);
 	if (ne) process.exit(1);
+}
+
+// ---- One thing moves at a time -----------------------------------------------------------------
+// Share of the time when three separate things or more move at once. Measured on 2026-12-29 on the 14 sequences of one
+// video, before and after its author found them overloaded and had them redrawn: 9 to 40 % before (12 of 14 at 18 % or
+// more), 5 to 15 % after.
+const BUSY = 3;
+const BUSY_WARN = 0.12;
+const BUSY_ERROR = 0.18;
+function charge(busy, { times, step, labels, level, add }) {
+	const over = busy.filter(([n]) => n >= BUSY).length / busy.length;
+	if (over <= BUSY_WARN) return;
+	const runs = [];
+	busy.forEach(([n, ids], i) => {
+		if (n < BUSY) return;
+		const last = runs.at(-1);
+		// Two stretches less than 0.3 s apart are one moment to look at.
+		const r = last && times[i] - last.z < 0.3 ? last : runs[runs.push({ a: times[i], n: 0, ids: [], k: 0 }) - 1];
+		r.z = times[i] + step;
+		r.k++;
+		if (n > r.n) Object.assign(r, { n, ids });
+	});
+	const worst = runs.sort((p, q) => q.k * q.n - p.k * p.n).slice(0, 5).sort((p, q) => p.a - q.a);
+	const where = worst.map((r) => `${fmt(r.a, 1)}–${fmt(r.z, 1)} s (${r.n} : ${[...new Set(r.ids.map((id) => labels[id]))].slice(0, 3).join(', ')})`).join(' ; ');
+	add(over >= BUSY_ERROR ? level : 'warn', 'charge', `trois choses ou plus bougent en même temps pendant ${Math.round(over * 100)} % de la vidéo (vise 12 % au plus) : l'œil ne sait plus où aller. Garde le mouvement dont parle la voix, immobilise, retire ou décale le reste. Les pires moments : ${where}.`, worst[0].a);
+}
+
+// A move that jerks: from one frame to the next, a drawn thing changes speed by more than 40 px (on a 1080 px frame) and
+// by more than 60 % of its speed. Frames where it appears or leaves do not count; one jolt per 0.3 s. On the same 14
+// sequences: 78 to 137 a minute before, 0 to 15 after.
+const JOLT_PX = 40;
+const JOLT_SHARE = 0.6;
+const JOLTS_A_MINUTE = 30;
+async function joltsOf(root, name, o, { a: from, z, fps, unit }) {
+	const v = await openVideo(root, name, o);
+	await v.page.evaluate(PROBE);
+	const hits = [];
+	let [a, b] = [null, null];
+	for (let f = from; f < z; f++) {
+		await v.render(f / fps);
+		const c = await v.page.evaluate(() => window.__pv.centres());
+		if (a) for (const [i, p] of c.entries()) {
+			if (!p || !b[i] || !a[i]) continue;
+			const px = Math.hypot(p[0] - 2 * b[i][0] + a[i][0], p[1] - 2 * b[i][1] + a[i][1]);
+			const speed = Math.max(Math.hypot(p[0] - b[i][0], p[1] - b[i][1]), Math.hypot(b[i][0] - a[i][0], b[i][1] - a[i][1]));
+			if (px <= JOLT_PX * unit || px <= JOLT_SHARE * speed) continue;
+			const last = hits.at(-1);
+			if (last && f / fps - last.t < 0.3) { if (px > last.px) Object.assign(last, { px, i }); }
+			else hits.push({ t: f / fps, px, i });
+		}
+		[a, b] = [b, c];
+	}
+	for (const h of hits) h.name = await v.page.evaluate((i) => window.__pv.nameOf(i), h.i);
+	await v.close();
+	return hits;
+}
+function fluide(hits, { duration, level, add }) {
+	if (!hits.length) return;
+	const rate = (hits.length * 60) / duration;
+	const worst = [...hits].sort((p, q) => q.px - p.px).slice(0, 6).sort((p, q) => p.t - q.t);
+	const where = worst.map((h) => `${fmt(h.t)} s (${h.name}, ${Math.round(h.px)} px)`).join(' ; ');
+	add(rate > JOLTS_A_MINUTE ? level : 'warn', 'fluide', `${hits.length} à-coup(s), soit ${Math.round(rate)} par minute${rate > JOLTS_A_MINUTE ? ` (${JOLTS_A_MINUTE} au plus)` : ''} : un objet change de vitesse d'une image à l'autre. Allonge le départ ou l'arrivée, ou fais un seul geste au lieu de deux bouts. Les plus forts : ${where}.`, worst[0].t);
 }
 
 // ---- Refonte rules -----------------------------------------------------------------------------

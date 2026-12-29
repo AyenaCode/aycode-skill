@@ -1,12 +1,14 @@
 # Rassembler les images d'une vidéo nouvelle
 
-Sans ancienne vidéo, rien n'est filmé. L'image vient de trois sources : les captures des pages qui prouvent ce que dit la voix, les clips que l'utilisateur fournit, et les séquences animées qui racontent ce qui ne se capture pas. Le spectateur doit sentir une vidéo construite, pas un diaporama.
+Sans ancienne vidéo, rien n'est filmé. L'histoire est portée par les séquences animées : un personnage, son écran dessiné, ce qui lui arrive. Les clips de l'utilisateur et quelques captures s'y ajoutent quand voir la vraie chose aide à la refaire. Les règles d'image sont dans [`shared/attention.md`](../../../shared/attention.md), section 2.
 
 ## 1. Les faits d'abord
 
-Chaque fait dit ou affiché a sa source primaire : annonce officielle, documentation, page produit, étude. Il entre dans « Faits vérifiés » de `brief.md` avec l'adresse et la date. Cette source sert deux fois : elle prouve le fait, et sa capture le montre.
+Chaque fait dit ou affiché a sa source primaire : annonce officielle, documentation, page produit, étude. Il entre dans « Faits vérifiés » de `brief.md` avec l'adresse et la date, puis dans la description de la vidéo. Le spectateur n'a pas à voir la page : la preuve reste en coulisses.
 
 ## 2. Les captures
+
+Une capture montre un écran que le spectateur aura devant lui : un réglage à trouver, un résultat, un avant/après. Une page de documentation, un communiqué ou un article se racontent.
 
 Depuis le dossier du projet, en lecture seule (la commande ouvre et fait défiler les pages, rien de plus) :
 
@@ -26,7 +28,7 @@ Les vidéos que l'utilisateur fournit (captures d'écran filmées, démonstratio
 
 ## 4. Les séquences animées
 
-Elles portent ce qui ne se capture pas : l'accroche, une idée abstraite, un chiffre, un parcours, un tuto, une comparaison. Pour une vidéo nouvelle, compte 6 à 10 séquences sur 10 minutes. Lis [`motion.md`](motion.md), y compris sa section sur les personnages et les objets.
+Elles portent l'histoire : l'accroche, chaque scénario, la fin. Pour une vidéo nouvelle, compte 10 à 14 séquences de 20 à 60 secondes sur 10 minutes, avec le même personnage et le même décor du début à la fin. Lis [`motion.md`](motion.md), y compris sa section sur les personnages et les objets.
 
 ## 5. Le dosage
 
@@ -34,11 +36,11 @@ Sur 10 minutes, environ :
 
 | Images | Part du temps |
 |---|---|
-| captures (zoom ou défilement) et clips | la moitié |
-| séquences animées | un tiers |
-| cartons et images fournies | le reste, un carton par minute au plus |
+| séquences animées | les trois quarts au moins, et toute la vidéo si l'histoire se passe sur un écran dessiné |
+| captures et clips | le reste, là où le vrai écran aide à refaire le geste |
+| cartons | un par minute au plus, pour une rupture |
 
-Deux captures fixes ne se suivent pas plus de deux fois de suite. Entre elles, un clip, une séquence ou un carton relance l'œil.
+Deux captures ne se suivent pas : entre elles, on revient au personnage.
 
 ## Critère de fin
 
