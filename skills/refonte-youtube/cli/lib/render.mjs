@@ -7,11 +7,11 @@ import { join, relative } from 'node:path';
 import { buildAss } from './ass.mjs';
 import { mixAll, NEAR_DB } from './audio.mjs';
 import { flou } from '../../../../shared/cadre.mjs';
-import { syllables } from '../../../../shared/parole.mjs';
 import { checkFont } from './police.mjs';
 import { loadScript } from './script.mjs';
-import { buildTimeline } from './timeline.mjs';
-import { chapterTime, dur, ffmpeg, fmt, hash, loadConfig, loudness, pool, projectRoot, run, srtTime, tc, wordsOf, writeJson } from './util.mjs';
+import { buildTimeline, loadMots } from './timeline.mjs';
+import { chapterTime, dur, ffmpeg, fmt, hash, loadConfig, loudness, pool, projectRoot, run, tc, writeJson } from './util.mjs';
+import { srt, sousTitres } from './srt.mjs';
 
 export const booleans = ['help', 'estime'];
 const HELP = `refonte-youtube apercu [--estime]   aperçu rapide (moitié de la taille finale) → exports/<nom>_apercu.mp4
@@ -112,47 +112,6 @@ export async function verifyExport(out, expected, F) {
 	return { v, frames, gap, lv, ok: Math.abs(frames - expected) <= 1 && gap <= 1 / F + 0.05 };
 }
 
-// Subtitles: each line in cues of two lines of 42 characters at most, timed on the voice.
-function subtitles(tl, syllables) {
-	const out = [];
-	for (const it of tl.items) {
-		if (!it.voice) continue;
-		const ws = wordsOf(it.line.text);
-		const chunks = [];
-		let cur = [];
-		for (const w of ws) {
-			if (cur.length && [...cur, w].join(' ').length > 84) {
-				chunks.push(cur);
-				cur = [];
-			}
-			cur.push(w);
-			// Break after a sentence or a clause once the cue is long enough.
-			if (/[.!?…;:]$/.test(w) || (/,$/.test(w) && cur.join(' ').length > 40)) {
-				chunks.push(cur);
-				cur = [];
-			}
-		}
-		if (cur.length) chunks.push(cur);
-		const total = syllables(it.line.text) || 1;
-		let done = 0;
-		for (const c of chunks) {
-			const text = c.join(' ');
-			const a = it.voice.at + (it.voice.dur * done) / total;
-			done += syllables(text);
-			const z = it.voice.at + (it.voice.dur * done) / total;
-			// Two lines, broken at the space nearest the middle.
-			let shown = text;
-			if (text.length > 42) {
-				const mid = text.length / 2;
-				const cut = [...text.matchAll(/ /g)].map((m) => m.index).reduce((b, i) => (Math.abs(i - mid) < Math.abs(b - mid) ? i : b), text.indexOf(' '));
-				shown = `${text.slice(0, cut)}\n${text.slice(cut + 1)}`;
-			}
-			out.push({ a, z, text: shown });
-		}
-	}
-	return out.map((c, i) => `${i + 1}\n${srtTime(c.a)} --> ${srtTime(Math.min(c.z, out[i + 1]?.a ?? c.z))}\n${c.text}\n`).join('\n');
-}
-
 // The lines of an extract: 1 to n, or the whole first chapter.
 export function debut(lines, n) {
 	if (n === undefined || n === true) {
@@ -213,7 +172,7 @@ export default async function (cmd, a) {
 	writeJson(join(work, 'rapport.json'), { file: out, duration: Number(v.duration), frames, expected: tl.frames, gap, width: v.width, height: v.height, lufs: lv?.lufs ?? null, peak: lv?.peak ?? null, sound, at: new Date().toISOString() });
 
 	// 6. Subtitles, next to the final export. The chapters are printed below: they go into the publication file.
-	if (final && !extract) await writeFile(join(root, 'exports', `${cfg.nom}.srt`), subtitles(tl, syllables));
+	if (final && !extract) await writeFile(join(root, 'exports', `${cfg.nom}.srt`), srt(sousTitres(tl.items, loadMots(root).takes)));
 
 	console.log(`\n${ok ? 'OK' : 'PROBLÈME'} ${out}`);
 	console.log(`  ${dur(Number(v.duration))}, ${frames} images (attendu ${tl.frames}), écart image/son ${fmt(gap * 1000, 0)} ms, ${v.width}×${v.height}`);

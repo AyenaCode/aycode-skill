@@ -51,7 +51,7 @@ function frames(pieces, N, F) {
 
 // Where a keyword is said, in seconds from the start of its take: from the take's transcription when there
 // is one, else from the share of syllables before it.
-function keywordAt(line, kw, words, D, syllables) {
+export function keywordAt(line, kw, words, D, syllables) {
 	const said = wordsOf(line.text);
 	if (words?.length) {
 		const want = said.slice(kw.start, kw.start + 3).map(bare);
