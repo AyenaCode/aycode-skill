@@ -1,6 +1,7 @@
-// The subtitles of the export (.srt): the script as it is written, punctuation included, in cues of two lines of 42
+// The subtitles of the export (.srt): the script, punctuation included and French numbers in digits, in cues of two lines of 42
 // characters at most, timed on the words of the voice and long enough to be read.
 import { syllables } from '../../../../shared/parole.mjs';
+import { enChiffres } from './chiffres.mjs';
 import { keywordAt } from './timeline.mjs';
 import { srtTime } from './util.mjs';
 
@@ -60,12 +61,19 @@ function reunir(cues) {
 	return out;
 }
 
-// items: those of the timeline; takes: the transcribed words of each take (work/mots.json). Returns [{ a, z, text }].
-export function sousTitres(items, takes = {}) {
+// items: those of the timeline; takes: the transcribed words of each take (work/mots.json); langue: the one of
+// refonte.json. Returns [{ a, z, text }].
+export function sousTitres(items, takes = {}, langue = 'fr') {
+	const french = !langue || /^(auto|fr)/i.test(langue);
 	const cues = [];
 	for (const { voice, line } of items) {
 		if (!voice) continue;
-		const parts = morceaux(motsPonctues(line.text));
+		const words = motsPonctues(line.text);
+		const shown = french ? enChiffres(words) : words.map((text) => ({ text, n: 1 }));
+		// Cut on what is shown; timed on the words as they are said.
+		const rank = [0];
+		for (const { n } of shown) rank.push(rank.at(-1) + n);
+		const parts = morceaux(shown.map((t) => t.text)).map((p) => ({ words: p.words, start: rank[p.start] }));
 		let last = 0;
 		const starts = parts.map(({ start }, i) => {
 			if (!i) return 0;

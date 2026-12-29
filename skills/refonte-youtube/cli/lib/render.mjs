@@ -172,7 +172,7 @@ export default async function (cmd, a) {
 	writeJson(join(work, 'rapport.json'), { file: out, duration: Number(v.duration), frames, expected: tl.frames, gap, width: v.width, height: v.height, lufs: lv?.lufs ?? null, peak: lv?.peak ?? null, sound, at: new Date().toISOString() });
 
 	// 6. Subtitles, next to the final export. The chapters are printed below: they go into the publication file.
-	if (final && !extract) await writeFile(join(root, 'exports', `${cfg.nom}.srt`), srt(sousTitres(tl.items, loadMots(root).takes)));
+	if (final && !extract) await writeFile(join(root, 'exports', `${cfg.nom}.srt`), srt(sousTitres(tl.items, loadMots(root).takes, cfg.langue)));
 
 	console.log(`\n${ok ? 'OK' : 'PROBLÈME'} ${out}`);
 	console.log(`  ${dur(Number(v.duration))}, ${frames} images (attendu ${tl.frames}), écart image/son ${fmt(gap * 1000, 0)} ms, ${v.width}×${v.height}`);
